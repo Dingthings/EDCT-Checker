@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.0.0">
+<meta name="app-version" content="2.1.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -109,19 +109,22 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
     <div class="tabs">
       <button id="tFlight" class="on" type="button">By flight number</button>
       <button id="tAircraft" type="button">By aircraft</button>
+      <button id="tManual" type="button" title="Add without an FAA lookup, for release (p-time) tracking only">Manual</button>
     </div>
     <form id="f" autocomplete="off">
       <div class="grid">
         <div id="gAirline"><label for="airline">Airline (ICAO or IATA)</label><input id="airline" maxlength="3" placeholder="UAL"></div>
-        <div id="gFlight"><label for="flight">Flight number</label><input id="flight" maxlength="5" placeholder="1153" inputmode="numeric"></div>
-        <div id="gCallsign" class="hidden full"><label for="callsign">Callsign / tail (e.g. N123AB, EJA456)</label><input id="callsign" maxlength="7" placeholder="N123AB"></div>
+        <div id="gFlight"><label for="flight">Flight number</label><input id="flight" maxlength="6" placeholder="1153 / 123L" autocapitalize="characters"></div>
+        <div id="gCallsign" class="hidden full"><label for="callsign">Callsign / tail (e.g. N123AB, EJA456)</label><input id="callsign" maxlength="8" placeholder="N123AB"></div>
+        <div id="gPtime" class="hidden full"><label for="mPtime">Release P-time (UTC, HHMM, optional, can be added later)</label><input id="mPtime" maxlength="5" placeholder="1430" inputmode="numeric"></div>
       </div>
       <div class="route">
         <div><label for="dep">Departure (optional)</label><input id="dep" maxlength="4" placeholder="any"></div>
         <div class="arrow">→</div>
-        <div><label for="arr">Arrival airport</label><input id="arr" maxlength="4" placeholder="EWR"></div>
+        <div><label for="arr" id="arrLbl">Arrival airport</label><input id="arr" maxlength="4" placeholder="DEN" title="Left blank = DEN"></div>
       </div>
       <button class="go" id="go">ADD</button>
+      <div class="hint hidden" id="manHint">Manual flights are not looked up in FAA data and are not refreshed. They only track the 2-hour release from the p-time (yellow flag + alert). Use this when the flight can't be fetched.</div>
       <div class="hint" id="kbHint"><kbd>Tab</kbd> switches airline ↔ flight number · <kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away.</div>
     </form>
     <div id="addLog"></div>
@@ -199,10 +202,15 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.0.0';
-const BUILD_DATE = '2026-11-20';
+const APP_VERSION = '2.1.1';
+const BUILD_DATE = '2026-11-24';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.1.1', date: '2026-11-24', notes: [ 'Arrival airport defaults to DEN: leave the box blank (it shows DEN in grey) and DEN is used.' ] },
+  { v: '2.1.0', date: '2026-11-24', notes: [
+    'New Manual tab: add a flight without an FAA lookup (callsign, optional route and p-time) to use as a release-expiry tracker. Manual flights are not refreshed; click one for a "Try FAA lookup" button.',
+    'Flights whose lookup fails (FAA unreachable, HTTP error) now stay in the list instead of only showing in the add log, so a p-time can still be tracked.',
+    'Letter-suffix flight numbers (stub-amended / re-filed, e.g. UAL123L): the flight-number box no longer forces a numbers-only keypad on phones and takes up to 6 characters. If the exact callsign is not in the FAA feed, the flight is matched by airline + number ignoring the suffix (and leading zeros), preferring a non-cancelled filing; the details say when this happened.' ] },
   { v: '2.0.0', date: '2026-11-20', notes: [
     'Alerts now follow the departure time (ETD) of flights the FAA is controlling, whether by a published EDCT or a CTA arrival slot. Windows are short (\"ETD EARLIER by 30 min - UAL1 ORD→EWR\" / \"New ETD 1400Z, was 1430Z\", no local time) and colour-coded: red = later, green = earlier. New switch to turn all alerts off; the Test button reports whether the system notification was delivered.',
     'Fixed notifications: no more false \"removed\" alerts for flights that departed, were cancelled or dropped out of the feed, and one error can no longer stop auto refresh.',
@@ -261,6 +269,7 @@ const CHANGELOG = [
     'Initial release: EDCT/flight lookup using the FAA AADC arrival-demand API.' ] }
 ];
 const REFRESH_MS = 10 * 60 * 1000;
+const DEFAULT_ARR = 'DEN';   // used when the arrival box is left blank
 const MAX_FLIGHTS = 50;
 let mode = 'flight';
 
@@ -299,13 +308,19 @@ function setMode(m){
   mode = m;
   $('tFlight').classList.toggle('on', m==='flight');
   $('tAircraft').classList.toggle('on', m==='aircraft');
+  $('tManual').classList.toggle('on', m==='manual');
   $('gAirline').classList.toggle('hidden', m!=='flight');
   $('gFlight').classList.toggle('hidden', m!=='flight');
-  $('gCallsign').classList.toggle('hidden', m!=='aircraft');
+  $('gCallsign').classList.toggle('hidden', m==='flight');
+  $('gPtime').classList.toggle('hidden', m!=='manual');
   $('kbHint').classList.toggle('hidden', m!=='flight');
+  $('manHint').classList.toggle('hidden', m!=='manual');
+  $('arrLbl').textContent = m === 'manual' ? 'Arrival (optional)' : 'Arrival airport';
+  $('go').textContent = m === 'manual' ? 'ADD MANUALLY' : 'ADD';
 }
 $('tFlight').onclick = () => { setMode('flight'); $('airline').focus(); };
 $('tAircraft').onclick = () => { setMode('aircraft'); $('callsign').focus(); };
+$('tManual').onclick = () => { setMode('manual'); $('callsign').focus(); };
 
 // AADC uses 3-letter FAA LIDs. Strip leading K from US ICAO codes (KDTW -> DTW).
 function toLid(code){
@@ -381,24 +396,37 @@ const isGdp = (apt, control) => !!(nasGdp && nasGdp.has(toLid(apt)));
 const allFlights = j => (j.timeBuckets || []).flatMap(b => b.flights || []);
 
 // Find the flight. Departure is optional: without it, prefer the next flight that has not arrived.
+// Airline-style callsign: 3 letters, 1-4 digits, optional 1-2 letter suffix (stub-amended / re-filed, e.g. UAL123L).
+const AL_RE = /^([A-Z]{3})(\d{1,4})([A-Z]{0,2})$/;
+const fltCore = s => { const m = AL_RE.exec(s || ''); return m ? m[1] + (+m[2]) : null; };   // "UAL0123L" -> "UAL123"
+const altOf = f => (f.majorAirline && f.acid.slice(0,3) !== f.majorAirline) ? f.majorAirline + f.acid.slice(3) : '';
+// Returns {f, fuzzy} or null. Exact callsign first; if none, same airline + number ignoring suffix letters / leading zeros.
 function findFlight(j, callsign, dep){
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
-  const m = allFlights(j).filter(f => {
-    const alt = (f.majorAirline && f.acid.slice(0,3) !== f.majorAirline) ? f.majorAirline + f.acid.slice(3) : '';
-    return (f.acid === callsign || alt === callsign) && (!dep || f.origin === dep);
-  });
-  if(m.length <= 1) return m[0] || null;
+  const pool = allFlights(j).filter(f => !dep || f.origin === dep);
+  let m = pool.filter(f => f.acid === callsign || altOf(f) === callsign), fuzzy = false;
+  if(!m.length){
+    const c = fltCore(callsign);
+    if(c){
+      m = pool.filter(f => fltCore(f.acid) === c || fltCore(altOf(f)) === c);
+      fuzzy = m.length > 0;
+      const live = m.filter(f => !(f.cancelled === true || f.status === 'CANCELLED'));
+      if(live.length) m = live;   // a stub/re-file usually replaces a cancelled original
+    }
+  }
+  if(!m.length) return null;
+  if(m.length === 1) return { f: m[0], fuzzy };
   const t = f => parseTfms(f.eta, ref)?.date.getTime() || 0;
   const open = m.filter(f => f.eta[0] !== 'A').sort((a, b) => t(a) - t(b));
-  return open[0] || m.sort((a, b) => t(b) - t(a))[0];
+  return { f: open[0] || m.sort((a, b) => t(b) - t(a))[0], fuzzy };
 }
 
 // Returns a plain, storable result object.
 async function check(q, fresh){
   const [j] = await Promise.all([fetchAadc(q.arr, fresh), loadNas(fresh)]);
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
-  const hit = findFlight(j, q.callsign, q.dep);
-  const res = { checked: Date.now(), program: j.control || 'Unknown', gdp: isGdp(q.arr, j.control), gdpSrc: nasOk ? 'nas' : 'aadc', aptName: j.name, dataStamp: j.dateTime, found: !!hit };
+  const match = findFlight(j, q.callsign, q.dep), hit = match && match.f;
+  const res = { checked: Date.now(), program: j.control || 'Unknown', gdp: isGdp(q.arr, j.control), gdpSrc: nasOk ? 'nas' : 'aadc', aptName: j.name, dataStamp: j.dateTime, found: !!hit, fuzzy: !!(match && match.fuzzy) };
   if(hit){
     const etd = parseTfms(hit.etd, ref), eta = parseTfms(hit.eta, ref);
     Object.assign(res, {
@@ -454,7 +482,8 @@ function renderDetail(q, res){
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
   else banner = '<div class="banner b-ok">No ATC control shown in FAA arrival demand data</div>';
-  out.innerHTML = `<div class="card">${close}${programBanner(res)}${banner}
+  const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
+  out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
       <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(res.acid)}</span>${res.major && res.major !== res.acid.slice(0,3) ? ` <span class="small">for ${esc(res.major)}</span>`:''}</td></tr>
       <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
@@ -465,8 +494,40 @@ function renderDetail(q, res){
 }
 $('out').addEventListener('click', e => {
   if(e.target.dataset.close){ $('out').innerHTML = ''; delete $('out').dataset.k; return; }
+  if(e.target.dataset.lookup){
+    const r = getRecent().find(x => keyOf(x) === $('out').dataset.k);
+    if(r && r.arr) lookup({callsign: r.callsign, dep: r.dep, arr: r.arr});
+    return;
+  }
   if(e.target.closest('.chg') && $('out').dataset.k) acknowledge($('out').dataset.k);
 });
+
+function renderManual(r){
+  const out = $('out');
+  out.dataset.k = keyOf(r);
+  const p = pInst(r);
+  out.innerHTML = `<div class="card"><div class="dhead"><h2 style="margin:0">Details</h2><button class="x" data-close="1" title="Close details">×</button></div>
+    <div class="banner b-ok">Manual entry: release tracking only (no FAA data)</div>
+    <table class="kv">
+      <tr><td>Callsign</td><td><span class="cs">${esc(r.callsign)}</span></td></tr>
+      <tr><td>Route</td><td>${esc(r.dep || '?')} → ${esc(r.arr || '?')}</td></tr>
+      <tr><td>Release</td><td>${p == null ? '<span class="small">No p-time yet: type it in the box under the flight number.</span>'
+        : `p-time <span class="zt">${fmtHM(new Date(p))}</span> · expires <span class="zt">${fmtHM(new Date(p + RELEASE_MIN * 60000))}</span>`}</td></tr>
+    </table>
+    ${r.arr ? '<p style="margin:10px 0 0"><button class="btn" data-lookup="1" type="button">Try FAA lookup</button> <span class="small">turns it into a normal tracked flight if found; the p-time is kept</span></p>' : '<p class="small" style="margin:10px 0 0">Add an arrival airport (remove and re-add) to enable an FAA lookup.</p>'}</div>`;
+}
+function addManual(q, ptimeStr){
+  const p = ptimeStr ? parsePtime(ptimeStr) : null;
+  const done = logAdd(`${q.callsign} (manual)`);
+  if(ptimeStr && !p){ done(false, `${q.callsign}: p-time must be HHMM in UTC, e.g. 1430`); return false; }
+  const prev = getRecent().find(x => sameQ(x, q)) || {};
+  const {res, err, base, baseK, ack, ...keep} = prev;
+  const e = {...keep, callsign: q.callsign, dep: q.dep, arr: q.arr, manual: true};
+  if(p){ Object.assign(e, {ptime: p.norm, pAt: ptimeMs(p.norm, Date.now()), pAtV: 2}); delete e.pNotified; }
+  saveRecent(e); checkRelease();
+  done(true, `${q.callsign} ${q.dep || '?'}→${q.arr || '?'} added manually${p ? ', p-time ' + p.norm + 'Z' : ''}`);
+  return true;
+}
 
 // ---- Add log (feedback for rapid entry) ----
 function logAdd(text){
@@ -487,7 +548,9 @@ async function lookup(q, opts = {}){
     const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
     done(res.found, res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`);
   }catch(e){
-    done(false, `${q.callsign} → ${q.arr}: ${e.message}`);
+    const prev = getRecent().find(x => sameQ(x, q));
+    if(!prev || !prev.manual) saveRecent(prev ? {...prev, err: e.message} : {callsign: q.callsign, dep: q.dep, arr: q.arr, err: e.message});
+    done(false, `${q.callsign} → ${q.arr}: ${e.message} (kept in the list; add a p-time to track the release)`);
   }
 }
 
@@ -611,6 +674,7 @@ function startDrag(e, tr){
 }
 
 function statusPill(r){
+  if(r.manual) return '<span class="pill p-none" title="Added manually: not looked up in FAA data">Manual</span>';
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
@@ -639,7 +703,7 @@ function checkRelease(){
     const exp = relExpired(r);
     if(exp && !r.pNotified){
       changed = true;
-      if(nSet.pOn) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r)}→${r.arr}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info');
+      if(nSet.pOn) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info');
       return {...r, pNotified: true};
     }
     if(!exp && r.pNotified){ changed = true; return {...r, pNotified: false}; }
@@ -704,7 +768,7 @@ function drawRecent(){
   $('recent').innerHTML = list.map(r => {
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
     const ci = changeInfo(r);
-    let dep = '<span class="small">—</span>';
+    let dep = r.manual ? '<span class="small">manual · no FAA data</span>' : '<span class="small">—</span>';
     if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
@@ -713,7 +777,7 @@ function drawRecent(){
     }
     const alias = res && res.found && res.acid && res.acid !== r.callsign ? `<br><span class="small">${esc(res.acid)}</span>` : '';
     const k = esc(keyOf(r));
-    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td><span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(r.callsign)}</span>${alias}<br>${ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr)}</td><td>${dep}</td>
+    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td><span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(r.callsign)}</span>${alias}<br>${ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
       <td class="hide-sm">${statusPill(r)}</td><td><button class="x" data-del="1" title="Remove">×</button></td></tr>`;
   }).join('');
   $('recent').querySelectorAll('.pt-in').forEach(inp => {
@@ -729,7 +793,7 @@ function drawRecent(){
       if(e.target.dataset.del !== undefined){ removeRecent(tr.dataset.k); return; }
       const r = getRecent().find(x => keyOf(x) === tr.dataset.k);
       if(!r) return;
-      if(r.res) renderDetail(r, r.res); else lookup(r);
+      if(r.manual) renderManual(r); else if(r.res) renderDetail(r, r.res); else lookup(r);
       $('out').scrollIntoView({behavior: 'smooth', block: 'nearest'});
     };
   });
@@ -912,7 +976,7 @@ $('nTest').onclick = () => {
 drawNotifyUi();
 
 async function refreshAll(){
-  const list = getRecent();
+  const list = getRecent().filter(r => !r.manual);   // manual flights are never fetched
   if(refreshing || !list.length) return;
   refreshing = true; $('refresh').disabled = true; updateStatus();
   try{
@@ -948,7 +1012,7 @@ document.addEventListener('visibilitychange', () => {
 }));
 $('f').onsubmit = e => {
   e.preventDefault();
-  const dep = toLid($('dep').value), arr = toLid($('arr').value);
+  const dep = toLid($('dep').value), arr = toLid($('arr').value) || DEFAULT_ARR;   // blank arrival box = DEN
   let callsign;
   if(mode === 'flight'){
     const al = toIcaoAirline($('airline').value), num = $('flight').value.trim().toUpperCase();
@@ -958,6 +1022,11 @@ $('f').onsubmit = e => {
   }else{
     callsign = $('callsign').value.trim().toUpperCase();
     if(!callsign){ $('callsign').focus(); return; }
+  }
+  if(mode === 'manual'){
+    if(addManual({callsign, dep, arr}, $('mPtime').value.trim())){ $('callsign').value = ''; $('dep').value = ''; $('mPtime').value = ''; $('callsign').focus(); }
+    else $('mPtime').focus();
+    return;
   }
   if(!arr){ $('arr').focus(); logAdd('Enter an arrival airport')(false, 'Enter an arrival airport first'); return; }
   lookup({callsign, dep, arr});
