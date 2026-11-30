@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.1.1">
+<meta name="app-version" content="2.1.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -191,6 +191,7 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
     </table>
     <div class="small hidden" id="sortNote" style="margin-top:6px"></div>
     <div class="small" style="margin-top:6px">Auto-refreshes every 10 min while this page is open. Click a row for details. Drag ⋮⋮ to reorder.</div>
+    <details class="small" style="margin-top:8px"><summary><b>Key</b>: time letters (A, C, E, L, M…) and status</summary><div id="timeKey"></div></details>
   </div>
 </div>
 </div>
@@ -202,10 +203,13 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.1.1';
-const BUILD_DATE = '2026-11-24';
+const APP_VERSION = '2.1.2';
+const BUILD_DATE = '2026-11-30';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.1.2', date: '2026-11-30', notes: [
+    'GDP detection: the FAA NAS Status, OIS and advisory pages cannot be read from a page hosted elsewhere (browser blocks them), so when NAS Status is unreadable the AADC control field is now trusted: anything other than "No GDP" counts as a ground delay program (shown as "per FAA AADC"). SFO/LAS-type GDPs now get the yellow banner and the main Quick select group instead of "possible GDP".',
+    'New key under the flight list explaining the time letters (A, C, E, L, M, N, P, S, T) and the status pills.' ] },
   { v: '2.1.1', date: '2026-11-24', notes: [ 'Arrival airport defaults to DEN: leave the box blank (it shows DEN in grey) and DEN is used.' ] },
   { v: '2.1.0', date: '2026-11-24', notes: [
     'New Manual tab: add a flight without an FAA lookup (callsign, optional route and p-time) to use as a release-expiry tracker. Manual flights are not refreshed; click one for a "Try FAA lookup" button.',
@@ -390,8 +394,10 @@ function loadNas(fresh){
   nasCache = { t: Date.now(), p };
   return p;
 }
-// A GDP is only ever claimed when the NAS Status list was actually read. If it can't be read, nothing is called a GDP.
-const isGdp = (apt, control) => !!(nasGdp && nasGdp.has(toLid(apt)));
+// GDP source: the NAS Status list when it can be read; otherwise the AADC control field
+// ("No GDP" when there is none). OIS, advisories and NAS Status all refuse cross-origin reads.
+const aadcSaysGdp = control => !!control && !/^\s*(no gdp|none|no program|n\/a)?\s*$/i.test(control);
+const isGdp = (apt, control) => nasGdp ? nasGdp.has(toLid(apt)) : aadcSaysGdp(control);
 
 const allFlights = j => (j.timeBuckets || []).flatMap(b => b.flights || []);
 
@@ -460,8 +466,8 @@ function timeRow(label, ms, type, zone, code, ci){
 
 function programBanner(res){
   const src = res.gdpSrc === 'nas' ? 'FAA NAS Status' : 'FAA AADC';
-  if(res.gdp) return `<div class="banner b-warn" title="Source: ${src}">Ground Delay Program in effect at ${esc(res.aptName)}</div>`;
-  if(res.gdpSrc !== 'nas') return `<div class="small" style="margin-bottom:8px">GDP status for ${esc(res.aptName)} could not be verified (FAA NAS Status not readable from this page; AADC control field: ${esc(res.program || '—')}).</div>`;
+  if(res.gdp) return `<div class="banner b-warn" title="Source: ${src}">Ground Delay Program in effect at ${esc(res.aptName)}${res.gdpSrc === 'nas' ? '' : ` <span style="font-weight:400">(per FAA AADC: ${esc(res.program)})</span>`}</div>`;
+  if(res.gdpSrc !== 'nas') return `<div class="small" style="margin-bottom:8px">No ground delay program shown at ${esc(res.aptName)} (FAA AADC: ${esc(res.program || '—')}).</div>`;
   return `<div class="small" style="margin-bottom:8px">No ground delay program published at ${esc(res.aptName)}.</div>`;
 }
 
@@ -1065,7 +1071,7 @@ async function scanPrograms(force){
       const c = JSON.parse(localStorage.getItem(SCAN_KEY) || 'null');
       if(c && Date.now() - c.t < SCAN_TTL && Array.isArray(c.airports)){
         qs.airports = c.airports; qs.scanned = c.t; drawQsAirports();
-        $('qsState').textContent = `Using the scan from ${Math.max(0, Math.round((Date.now() - c.t) / 60000))} min ago (press ↻ to rescan)` + (c.nasOk ? '' : ` · NAS Status not readable (${c.nasErr || 'unknown'}); "possible" airports are unverified`);
+        $('qsState').textContent = `Using the scan from ${Math.max(0, Math.round((Date.now() - c.t) / 60000))} min ago (press ↻ to rescan)` + (c.nasOk ? '' : ' · GDPs per FAA AADC control field');
         return;
       }
     }catch{}
@@ -1097,7 +1103,7 @@ async function scanPrograms(force){
     const nG = found.filter(x => x.gdp).length;
     const nM = found.filter(x => x.maybe).length;
     $('qsState').textContent = (nasOk ? `${nG} airport${nG === 1 ? '' : 's'} with a ground delay program (per FAA NAS Status)`
-      : `NAS Status not readable (${nasErr}); GDPs unconfirmed, ${nM} airport${nM === 1 ? '' : 's'} flagged "possible" from the AADC control field`) + ` · scanned ${new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}`;
+      : `${nG} airport${nG === 1 ? '' : 's'} with a ground delay program (per FAA AADC control field; NAS Status not readable: ${nasErr})`) + ` · scanned ${new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}`;
   }catch(e){
     $('qsState').textContent = 'Program scan failed: ' + e.message;
     $('qsApt').innerHTML = '<option value="">Scan failed — press ↻</option>';
@@ -1180,6 +1186,28 @@ $('diagBtn').onclick = diagnose;
 $('ver').textContent = 'v' + APP_VERSION;
 $('ver2').textContent = `v${APP_VERSION} (${BUILD_DATE})`;
 $('changelog').innerHTML = CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
+const KEY_NOTES = {
+  A: 'The event happened: wheels-off (departure) or wheels-on (arrival) recorded.',
+  C: 'Assigned by ATC traffic management. On a departure this is the EDCT; on an arrival it is the CTA (controlled arrival slot).',
+  E: 'TFMS computer estimate from the flight plan, position and winds.',
+  L: 'Time sent by the airline (CDM carriers update their own departure estimates).',
+  M: 'Set by time-based metering (TBFM) rather than a ground delay program.',
+  N: 'Flight is known but not yet active in TFMS; times are provisional.',
+  P: 'Proposed time from the filed flight plan.',
+  S: 'Scheduled time from the published airline schedule (OAG); no flight plan yet.',
+  T: 'Taxied: the aircraft has left the gate, departure estimate follows from that.'
+};
+$('timeKey').innerHTML = `<p style="margin:6px 0">The letter before a time (or in the Status column) says where that time comes from. All times are runway times (wheels-off / wheels-on), not gate times.</p>
+  <table>${Object.keys(KEY_NOTES).map(k => `<tr><td style="width:28px"><b>${k}</b></td><td><b>${esc(PREFIX[k] || '')}</b><br>${esc(KEY_NOTES[k])}</td></tr>`).join('')}</table>
+  <p style="margin:8px 0 4px"><b>Status pills</b></p>
+  <table>
+    <tr><td><span class="pill p-edct">EDCT</span></td><td>Departure time controlled: an EDCT (C on the departure) or a CTA arrival slot.</td></tr>
+    <tr><td><span class="pill p-none">E · Estimated</span></td><td>Not controlled; letter + source of the departure time.</td></tr>
+    <tr><td><span class="pill p-none">Manual</span></td><td>Added by hand, no FAA data; release tracking only.</td></tr>
+    <tr><td><span class="pill p-miss">Not found</span></td><td>No FAA arrival record for that callsign / airports (re-checked every 10 min).</td></tr>
+    <tr><td><span class="cs rel-exp">UAL123</span></td><td>Yellow flight number: release (2 h after the p-time) is about to expire.</td></tr>
+  </table>
+  <p style="margin:8px 0 0">Letters at the end of a flight number (e.g. UAL123<b>L</b>) are part of the callsign, set by the airline when a flight is re-filed; they are not time letters.</p>`;
 document.title = baseTitle();
 setMode('flight');
 drawRecent();
