@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.4.7">
+<meta name="app-version" content="2.4.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -225,10 +225,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.4.7';
+const APP_VERSION = '2.4.8';
 const BUILD_DATE = '2026-12-04';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.4.8', date: '2026-12-04', notes: [ 'Flight details no longer show tower hours for the origin and destination; tower hours stay in the Tower hours window.' ] },
   { v: '2.4.7', date: '2026-12-04', notes: [ 'Source box: heading renamed "Source"; flights line shows the live AADC feed address with DEN as the example (the feed uses FAA codes, not K-prefixed ICAO).' ] },
   { v: '2.4.6', date: '2026-12-04', notes: [ 'Data sources box reformatted into a labelled list (flights & EDCTs, ground delay programs, tower hours, time zones) with links to the FAA sources; the confirm-with-airline note is set apart.' ] },
   { v: '2.4.5', date: '2026-12-04', notes: [ 'Tower hours: "FAA NASR 28-day data" in the Source line now links to the FAA NASR subscription page for that cycle.' ] },
@@ -537,8 +538,6 @@ function renderDetail(q, res){
       <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
-      ${res.origin ? `<tr><td>Tower ${esc(res.origin)}</td><td>${towerLine(res.origin)}</td></tr>` : ''}
-      ${res.dest ? `<tr><td>Tower ${esc(res.dest)}</td><td>${towerLine(res.dest)}<br><span class="small">${esc(TWR_DISCLAIMER)}</span></td></tr>` : ''}
       <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataStamp)}Z (DDHHMM)</td></tr>
     </table></div>`;
 }
