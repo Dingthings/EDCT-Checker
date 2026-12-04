@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.1.2">
+<meta name="app-version" content="2.4.4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -18,9 +18,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-app
 header{background:var(--pri);color:var(--pri-fg);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 header .sp{flex:1}
-header,header h1,#ver,#utcClock,#themeBtn,#betaSwitch{font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
-header h1,#ver,#utcClock,#themeBtn,#betaSwitch{display:inline-flex;align-items:center;height:30px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid currentColor;border-radius:16px;font-size:13px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-#themeBtn,#betaSwitch{background:transparent;color:inherit;cursor:pointer}
+header,header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn{font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn{display:inline-flex;align-items:center;height:30px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid currentColor;border-radius:16px;font-size:13px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#themeBtn,#betaSwitch,#twrBtn{background:transparent;color:inherit;cursor:pointer}
 .layout{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
 .col{min-width:0}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -91,6 +91,8 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
 .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px}
 @media (max-width:560px){.hide-sm{display:none}.zt{font-size:18px}.zt-lg{font-size:24px}}
+dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
+dialog#twrDlg::backdrop{background:rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -98,6 +100,7 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
   <h1>Flight Lookup (EDCT)</h1><span id="ver"></span>
   <span id="utcClock" title="Current UTC (Zulu) day and time"></span>
   <span class="sp"></span>
+  <button id="twrBtn" type="button" title="Tower hours (FAA data)">🗼 Tower hours</button>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark">◐ Auto</button>
 </header>
@@ -195,6 +198,13 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
   </div>
 </div>
 </div>
+<dialog id="twrDlg"><div class="card" style="margin:0">
+  <div class="dhead"><h2 style="margin:0">Tower hours</h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
+  <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button></div>
+  <div id="twrOut" style="margin-top:10px"></div>
+  <div class="small" id="twrSrc" style="margin-top:8px"></div>
+  <div class="small" id="twrDisc" style="margin-top:6px"></div>
+</div></dialog>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -203,10 +213,27 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.1.2';
-const BUILD_DATE = '2026-11-30';
+const APP_VERSION = '2.4.4';
+const BUILD_DATE = '2026-12-04';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.4.4', date: '2026-12-04', notes: [ 'Tower hours window: "Zulu" row renamed "Hours".' ] },
+  { v: '2.4.3', date: '2026-12-04', notes: [ 'Tower hours show Zulu only (local time in brackets and the "Local" row removed); the window keeps the Zulu, FAA text and Local time rows.' ] },
+  { v: '2.4.2', date: '2026-12-04', notes: [ 'Seasonal tower hours (e.g. KVGT "0600-2000 OCT-MAR; 0600-2100 APR-SEP") now pick the schedule for today\'s date and show OPEN / CLOSED with Zulu times. Also handles date ranges like "1 NOV-15 MAR" / "OCT 1-APR 30" and DST-based schedules ("DALGT TIME" / "STANDARD TIME", "EST / EDT"). Schedules that still can\'t be read reliably are shown as the FAA text.' ] },
+  { v: '2.4.1', date: '2026-12-04', notes: [ 'Tower hours show Zulu first (e.g. "CLOSED now · 1400-0400Z (0700-2100 MST)"), with a separate Zulu row in the Tower hours window. Zulu equivalents are for today\'s date, so they shift by an hour when DST starts or ends.' ] },
+  { v: '2.4.0', date: '2026-12-04', notes: [
+    'Tower hours are now built in: the FAA NASR tower-hours table (737 towers, effective 2026-11-26; the same FAA data AirNav shows) is embedded, so no PDF and no links. Look up any airport, and flight details show OPEN / CLOSED for origin and destination.',
+    'Times shown in airport local time with the Zulu equivalent. FAA "Z++" hours are moved 1 hour earlier during DST; weekday/weekend schedules are handled. Seasonal or special schedules are shown as the FAA text.',
+    'Removed: Chart Supplement PDF upload / link loading and the AirNav links. The page warns when the embedded data is older than one 28-day cycle.' ] },
+  { v: '2.3.1', date: '2026-12-04', notes: [
+    'AirNav link (opens airnav.com in a new tab) for every airport in the Tower hours window and for the origin and destination in flight details, so tower hours can be checked even without a loaded Chart Supplement. AirNav shows tower hours in local time, already adjusted for DST.',
+    'Disclaimer added: tower hours are for reference only, not for operational use.',
+    'Parser fixes from testing on a real Chart Supplement page: ICAO codes printed with spaces, "svc continuous" towers, cycle dates read from the page footer, page-break text no longer runs into the airspace line.' ] },
+  { v: '2.3.0', date: '2026-12-03', notes: [
+    'New Tower hours button (header): load the FAA Chart Supplement PDF (single airport page or a regional volume) and look up any airport\'s tower / Class D hours, shown in Zulu and local with OPEN / CLOSED now.',
+    'Hours marked ‡ are moved 1 hour earlier while Daylight Saving Time is in effect at that airport (Chart Supplement rule); unmarked hours are used as printed.',
+    'Loaded airports are remembered in this browser; flight details show the origin and destination tower status when available. The cycle\'s expiry date is shown and flagged when out of date.',
+    'Version 2.3.0 (2.2.x numbers were used by builds that were reverted).' ] },
   { v: '2.1.2', date: '2026-11-30', notes: [
     'GDP detection: the FAA NAS Status, OIS and advisory pages cannot be read from a page hosted elsewhere (browser blocks them), so when NAS Status is unreadable the AADC control field is now trusted: anything other than "No GDP" counts as a ground delay program (shown as "per FAA AADC"). SFO/LAS-type GDPs now get the yellow banner and the main Quick select group instead of "possible GDP".',
     'New key under the flight list explaining the time letters (A, C, E, L, M, N, P, S, T) and the status pills.' ] },
@@ -495,6 +522,8 @@ function renderDetail(q, res){
       <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
+      ${res.origin ? `<tr><td>Tower ${esc(res.origin)}</td><td>${towerLine(res.origin)}</td></tr>` : ''}
+      ${res.dest ? `<tr><td>Tower ${esc(res.dest)}</td><td>${towerLine(res.dest)}<br><span class="small">${esc(TWR_DISCLAIMER)}</span></td></tr>` : ''}
       <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataStamp)}Z (DDHHMM)</td></tr>
     </table></div>`;
 }
@@ -1181,6 +1210,151 @@ async function diagnose(){
   out.textContent = lines.join('\n'); btn.disabled = false;
 }
 $('diagBtn').onclick = diagnose;
+
+// ---- Tower hours (FAA NASR 28-day data, built in) ----
+// Source: FAA NASR "ATC_BASE" TWR_HRS field (same data AirNav shows). Times are LOCAL unless marked Z;
+// "Z++" = UTC, one hour earlier during Daylight Saving Time. The FAA does not let other sites download NASR,
+// so the table is embedded and refreshed with each 28-day cycle (rebuild the file).
+const TWR_DATA = {"eff":"2026-11-26","hrs":{"24":"ABE ABI ABQ ACY ADW AEX AFW AGC ALB ANC APA ATL AUS AVP BDL BFI BGR BHM BIL BLV BNA BOI BOS BUF BUR BWI CAE CAK CHS CLE CLT CMH COS CRP CRW CVG CVS CYVR DAB DAL DAY DCA DEN DET DFW DJT DLH DOV DPA DSM DTW DYS EDF EFD ELP EWR FAI FAR FAT FAY FFO FLL FMH FTW FTY FWA FXE GEG GRK GSN GSO GTB GTF GUM HNL HOP HOU HRT HST HTS HUF IAD IAH ICT ILN IND JAX JFK LAL LAN LAS LAX LBB LCK LEX LGA LHD LIT LRF LSV MCF MCI MCO MDT MDW MEM MHT MIA MKC MKE MSP MSY MYNN NGU NKT NTU NUW OAK OFF OKC OMA ONT ORD ORF PDX PHL PHX PIA PIT POB PSM RDU RFD RIC RIV RNO ROA ROC RVR SAN SAT SDF SEA SFO SGF SHV SJU SKA SKF SLC SMF STL SUU SWF SYR TCM TEB TIK TOL TPA TUL TUS TYS UAM VPS WRB WRI YIP YNG","0800-1600 MON-FRI.":"06FA","BY NOTAM":"13NC","0900-0100 MON-FRI, OTHER TIMES BY NOTAM.":"22XS","OPS DURING TRAINING ONLY":"2CB","0800-2000":"ABY AHN ARB EMT MCN OLM RNM SDM TIW WHP","0600-2200 MAY 15-SEP 30; 0600-2100 OCT 1-MAY 14":"ACK","0600-0000":"ACT AMA BGM BRO DVT ELM ERI HFD HRL HSV MAF MFE PTK RDG RSW SAV SJC SRQ TRI","0700-2300 MON-FRI; 0700-1700 SAT-SUN":"ADM","0630-2000 1 OCT-31 MAR, 0700-2200 1 APR-30 SEP.":"ADQ","0600-2200":"ADS AEG APF BJC BMI BPT CWA CWF CYS DBQ DEC DTO DTS ECP ESN EWN FMN FYV GGG GJT HHR HIO HLN HUT HVN HYA ITO IXD JRF KOA LCH LEB LIH LWS MHK MIE MLU MSO MTN MWH OWB PIH PRC PSC PUB RAP RDM SAW SGR SPI TKI TTN TUP TXK UNV YKM","OPR SR OR 1245Z++ (WHICHEVER IS LATER) TO SS MON-FRI, 1430Z++ TO 2130Z++ SAT, EXCLUDING SUN AND HOL.":"AFF","0645-2300":"AGS","0830-1630 MON-SAT":"AID","0800-2000 1 AUG-14 JUN. 0800-2200 15 JUN- 31 JUL.":"AKN","0700-2200":"ALN BAF BKV CCR CRQ DTN DWH DXR EDC EVB FMY GMU GON GTU HGR ISM LOU LWM MOT MRI OAJ ORL OUN PWA RHV RVS SSF STX SUA TTD VCT VLD","0600-2000":"ALO FIN GTR HND LOT PDT RYN SBP SFF SMX UGN VCV","0600-1830":"ALW MKK","0700-2100 OCT-APR; 0700-2200 MAY-SEP":"ANE","0700-2000":"APC ASE FWS GRI IDA LMT OCF OGD RAL STS TCL TOA UAO","0800-1600 WKDAYS; EXCP HOLS (ANG).":"APN","0600-2100":"ARA ASG CHD CXO GYR JLN JVL LSE MFR MRY MYF OXC PGD ROW SAC SDL TWF UES","0700-2100":"ARR ASH BAZ BBG CFO CMA CNO COU CRE CXY ENW EYW FDK FPR FUL GCK GKY GYH HKS HKY HQZ HSA HWD HWO HXD JKA JWN JXN LAF LVK LZU MDH MER MOD MWC NEW OJC OLV OTH OXR PAE PAO PMP POC PVU RBD RME SAF SBD SCK SEE SGJ SJT SLE SMO SPG SQL TIX TME WJF","0530-2300":"ATW FSM PNS XNA","0700-2100 MON-FRI; 0800-1700 SAT & SUN":"AUO","0630-2300":"AVL ILG SFB","0600-2300":"AZO BFL CHO CMI EVV GPT GYY HPN ILM LNS MBS MFD MGM MKG MOB MSN MYR PAH PHF PIE PNE PSP SBA SUS TLH","OPR H24 FR 1400Z++ MON THRU 0600Z++ SAT, AND/OR BY NOTAM; CLSD WKEND AND HOL.":"BAB","OPR 1300-0400Z++ MON-FRI 1400-2200Z++ WKENDS; CLSD AFGSC FAMILY DAYS & FEDERAL HOL AND 1200-1500Z++ THIRD FRI MONTHLY FOR A-G MAINT.":"BAD","0630-2200":"BAK BDR CPS EWB FLO ISO","0700-2300":"BCT BED BTL CDW CEF CGF CKB CNW FOK FRG IAG JQF JST LUK MGW OPF OSU PKB RYY SLN STC SUN TMB","0700-1730 MON-FRI":"BEC","0700-2200 1 APR - 31 OCT; 0700-2000 1 NOV - 31 MAR.":"BET","0700-1900 SUN; 0700-2200 MON; 0330-2200 TUE THRU FRI; 0400-1900 SAT.":"BFM","1500-0700Z++ MON-SUN EXC HOLS":"BIF","1700-0100Z++ MON-FRI; EXC FED HOL":"BIG","0600-2400":"BIS ISP LRD MLB","MON-FRI 1400-0500Z++, CLSD HOLS.":"BIX","OPR 1330-0530Z++ TUE-SAT, 1500-2300Z++ SUN-MON.":"BKF","0700-1800 MON-FRI EXC HOL, OT BY OPE NEC ONLY.":"BKH","0700 MON TO 2300 FRI; 0700-2300 SAT; SUN 0800-0000":"BKL","MON-FRI 1300-2100Z++; EXC FED HOLS; OT BY NOTAM.":"BKT","0700-2230":"BLI","0630-2130":"BMG RDD TYR","0730-1730":"BOW","SUN THRU SAT 1100-0100Z AND OTHER TIMES BY NOTAM.":"BQN","1715-0100Z MON-FRI":"BSF","0500-0000":"BTR FSD","0530-0000":"BTV GRR","0730-1930 MON-FRI; CLSD SAT-SUN.":"BVI","0700-2100 15 MAY-31 OCT; 0700-2000 01 NOV-14 MAY":"BVY","0530-0030":"BZN","0700-1900 MON-FRI, 1200-1700 SUN, CLSD SAT & HOLS.":"CBM","0700-1900 MON-FRI; 0700-1700 SAT-SUN":"CGI","0600-2350":"CHA","0700-1900":"CIC GLH GYI LEE MKL MWA OMN SIG TOP","0500-2330":"CID","0800-2100":"CLL","1400-2200Z++ MON-FRI EXCP FED HOL.":"CMY","1300-0500Z++ MON-FRI; SAT-SUN CLSD; HOL CLSD. AIR FIELD CLSD THIRD FRI OF MONTH.":"COF","0500-2100":"CPR MHR","0600-2300 MON-FRI; 0700-2200 SAT-SUN":"CRG","0900-2100":"CSG","0900-0100 MON-FRI ; EXCEPT FEDERAL HOL.":"CSM","1500-0700Z++":"CYPK CYXX NUQ","1500-0500Z++":"CYXY","1400-0800Z++":"CYYJ","1100-0230Z++ MON-FRI EXC HOL.":"DAA","0600-2100 MON-FRI; 0800-2000 SAT & SUN.":"DHN","1300-0100Z++ MON-FRI; 2100-2359Z SUN EXCP HOLS":"DLF","M-F 1200-0700Z; WKEND, HOL, AND ACC DOWN DAYS 1500-0000Z.":"DMA","0530-2030":"EAU","1200-0300Z++.":"ECG","OPR 1400-0600Z++MON-FRI, 1400-2200Z++ SAT, CLSD SUN AND HOL.":"EDW","0700-1900 HRS.":"EGE","1445-0600Z++ MON-FRI EXC HOL, OT SEE FAR PART 93.83 SPECIAL AIR TRAFFIC RULES.":"EGI","1600-0800Z++":"EIL","0700-2100 MON-FRI, 0800-1800 SAT-SUN.":"EKM","0600-2200 MAY 1 - SEP 30; 0700-2100 OCT 1 - APR 30":"ENA","1300-0200Z++WKD, 1900-2300Z++ SUN ; CLSD SAT & FEDERAL HOL. GND CTL AND CLNC DEL SVC AVBL 15 MIN PRIOR TO AFLD OPENING. OTHER TIMES BY NOTAM":"END","OPR HX, CTC BASE OPS FOR INFO. DSN 635-6122 FOR PPR-6115.":"EOD","0600-2330":"EUG GFK","MON-THU 0700-1800, FRI 0800-1200.":"EZM","1200-0400Z++ MON-FRI EXC FEDERAL HOL.":"FAF","1310-0500Z++ MON-SAT. CLSD HOL, OTR TIMES BY NOTAM.":"FBG","1700-0800Z++ MON-FRI; EXC HOL.":"FBK","0600-2100, 1ST SUN IN NOV-2ND SAT IN MAR; 0600-2200, 2ND SUN IN MAR-1ST SAT IN NOV.":"FCM","1400-0900Z++ MON-THU, 1500-0100Z++ FRI; CLSD WKENDS & HOLS":"FCS","MAY 15-AUG 15 0530-2100, AUG 16-MAY14 0600-2100.":"FFZ","1400-2300Z++MON-FRI, EXC HOL.":"FHK","0600Z MON-0600Z SAT; EXCP HOL, OTHER TIMES BY NOTAM.":"FHU","0600-2100 (1 APR-30 SEP); 0700-1900 (1 OCT-31 MAR)":"FLG","1500-0100Z++":"FNL","0545-2330":"FNT","0545-2200":"FOE","OPR 1400++ - 0700Z++ MON-THU; 1400-2200Z++ FRI, EXC HOL.":"FRI","1500-0700Z++ MON-FRI EXCEPT FED HOLS.":"FRN","CLSD PERMLY":"FSI","1230-0400Z++ MON-SAT; CLSD WKENDS & HOL. CONTACT GODMAN ADVISORY.":"FTK","JUN 1 - SEP 30 - 0600-2000, OCT 1 - MAY 31 0700-1900":"GCN","0600-2030 MON-FRI; 0700-1900 SAT & SUN":"GEU","0600-1800":"GLS HOB","0645-2230":"GNV MMU","OPR 1200-2200Z TUE-FRI OR BY NOTAM":"GOV","0800-0000":"GPI","0700-2100 DALGT TIME; 0800-1800 STANDARD TIME":"GPM","0530-2330":"GRB","OPR H24 MON-FRI, CLSD WKENDS & HOLS.":"GRF","1200-0400Z++":"GSB MGE","0600-2345":"GSP","1500-0600Z++ 01 JAN- 31 DEC MON-FRI; CLSD HOL.":"GUR","1230-0400Z++, CLSD FED HOLS.":"GUS","0730-1600 MON-FRI, IRREGULAR OTHER HOURS":"GVT","0800-1800":"GWO IFP","OPR 1430-0630Z MON-FRI, 1500-2359Z WKEND, CLSD HOL.":"GXF","1200-0400Z++ EXCLD HOL.":"HBE","0800-1600":"HDC","0630-2230":"HEF IPT LYH","OPR 1130-0545Z++ OR TIL MISSION CMPLT, MON-FRI EXC HOL, OT CTC CAIRNS TWR.":"HEY","1310-0500Z++MON-SAT, EXC FED HOL.":"HFF","OPR 1730-0900Z MON-FRI EXC HOL AND WKEND; OT BY NOTAM.":"HHI","OPR 1500-0700Z++ MON-SAT; 1600-0000Z++ SAT-SUN. CLSD FED HOL.":"HIF","0700-2200 MON-FRI; 1000-2000 SAT-SUN":"HLG","OPR 1400-0600Z++ MON-FRI EXC HOL, OT CTC ROBERT GRAY TWR 120.75 285.5 AIRBORNE;133.85 225.4 ON GND.":"HLR","0900Z++ MON THRU 0100Z++FRI; SAT 1500-2200Z++, EXC FOR FINAL SAT OF EV MONTH. CLSD SUN & FEDERAL HOL.":"HMN","OPR 1330-2130Z++ MON-FRI EXC HOLS.":"HUA","0600-1900":"HUM","0700-2100 EFF 01 APR 2021":"HYI","24 EXC BY NOTAM":"IAB","OPR H24 0630Z++ MON THRU 0615Z++ SAT; CLSD WKEND AND HOL.":"INS","0645 - 2130":"INT","0530-2100":"ITH","0500-2400":"IWA","0700-2130":"JAC","1200-0500Z++":"JAN","0600-2130":"JEF SUX","1 APR - SEP 30 0600 - 2300, 1 OCT - MAR 31, 0700 - 2000.":"JNU","1230-2230Z++MON-FRI; 24 HRS PPR.":"JPN","0800-2000; OPRS SAT BFR MEMORIAL DAY TO SUN AFT LABOR DAY.":"JPX","0800-SS MON-FRI, 0800-SS SAT-SUN AS REQ":"JSD","1300-2300Z++":"JYO","2000-0400Z TUE-SAT, EXCLD FED HOL":"KWA","0800-1900":"LAW","0615-2200":"LBE","0800-1630 MON-FRI":"LCQ","OPR 1100-0300Z++ MON-FRI; 1300-2100Z++ WK END TO SUPPORT REG SKED DRILL (RSD) GUARD WK END ONCE A MONTH;CLSD FEDERAL HOL AND ACC DOWN DAYS UNLESS OPS APV BY 1 FWCC.":"LFI","0530-2230":"LFT MLI","0615-2345":"LGB","0600-1600 MON-FRI, CLSD HOL, O/T BY NOTAM.":"LGF","1230-0400Z++ M-F, EXCEPT HOLIDAYS.":"LHW","0600 - 2200":"LNK","0700-2330 MON-FRI EXCP HOLS":"LOR","1230++MON-0400Z++ SAT, EXC HOLIDAYS.":"LSF","1500-0830Z++ MON-FRI; CLSD WKEND AND HOL.":"LTS","1330-0530Z MON-THU; 1330-0130Z FRI; CLSD WKENDS, HOLS, & ACC FAMILY DAYS":"LUF","0900-1900":"LWB","1100-0100Z++ UTC-5(-4DT); OTR HRS ON REQ.":"MBGT","1100-0100Z++ UTC-5(-4DT). OTR HRS ON REQ.":"MBPV","0600-2200, OTR TIMES BY NOTAM":"MEI","0700-1700 MON-FRI":"MHV","OPERATES 24 HRS FROM 1200Z++ MON THRU 0400Z++ FRI. SAT & SUN 1500-2300Z++.":"MIB","0700-2100 OCT 1-APR 30; 0700-2200 MAY 1-SEP 30":"MIC","1300-0400Z++ MON-FRI EXC HOL, 1300-2100Z++ SAT-SUN":"MMT","0700-2200 MON-FRI, 0700-1900 SAT-SUN":"MQY","1200-0400Z++; OT BY NOTAM":"MRB","1230-0400Z++ EXC HOLS":"MTC","TWR OPR 1400-0600Z++ MON-FRI; CLSD WKEND & HOL.":"MUI","1400 - 0700Z++ MON - THU; 1400 - 0100Z++ FRI; 1500 - 2300Z++ SAT - SUN; CLSD HOL.":"MUO","0600-2200 MAY 15 - OCT 31; 0700-1700 NOV 1 MAY14":"MVY","1400-0400Z++ WKDAYS; 1600-0000Z++ WKENDS, CLSD FED HOLS.":"MXF","1100-0300Z++ UTC-5(-4DT) OT PPR":"MYGF","OPR 1200-0400Z++ MON-THU, 1200-2400Z++ FRI, 2000-2200Z++ SUN, CLSD SAT AND HOL, OT BY NOTAM.":"NBC","1300-0500Z++ MON-FRI, 1500-2300Z++ SAT,SUN; CLSD HOL EXC BY NOTAM.":"NBG","OPR 1 OCT-30 APR 1300-0600Z++ MON-THU; 1300-2400Z++ FRI; 1 MAY-30 SEP 1400-0700Z++ MON-THU; 1400-0100Z++ FRI":"NCA","1300-0400Z++ MON-THU; 1400-0400Z++ FRI; 2300-0300Z++ SUN; CLSD SAT & HOL OR NOTAM.":"NDZ","MON-WED 1300-1700Z++ THU-FRI 1300-0100Z++.":"NEL","SEE RMRKS":"NEN","1600-0800 MON-THU, 1600-0100Z++ FRI; CLSD SAT, SUN AND HOL.":"NFG","1530-0700Z++ MON-FRI, SAT 1800-0200Z++, SUN 2000-0200Z++, CLDS HOL, OT BY NOTAM":"NFL","1300-0500Z++ MON-FRI; 1500-2300Z++ SAT & SUN, OT BY NOTAM.":"NFW","0830-1700 MON; 0830-0100 TUE-FRI; 2100-0100 SAT; CLSD SUN & HOLS":"NGF","1300-0500Z++ MON-THU; 1300-0100Z++ FRI; CLSD SAT, SUN & HOL.":"NGP","1400-0500Z++ MON-THU; 1400-0100Z++ FRI; (DT 1300-0400Z MON-THU; 1300-0000Z FRI).":"NGW","24 HRS++ MON-SUN, OTHER TIMES BY NOTAM.":"NHK","M-F 0800-2300 CLOSED SAT, SUN AND ALL FEDERAL HOLIDAYS.":"NHU","1530-0630Z++ MON-FRI; CLSD ALTN FRI. 2300-0000Z++ SUN. OPN 1530-2030Z++, CLSD 2030Z++, OPN 2300-0000Z++ 1ST WORKING/ NON-HOL FRI OF THE MONTH. SAT-SUN OPR BY PPR/LCL USE ONLY.":"NID","24 HRS. SEE FLIP AP/1 SUPPLEMENT ARPT INFO. CLOSURES PUBLISHED VIA NOTAM.":"NIP","1500-0700Z++ MON-THU; 1500-0200Z++ FRI; 1500-2300Z++ SAT; CLSD SUN AND HOL.":"NJK","OPNS HRS PUBLISHED BY 2ND MARINE AIR WING; CTC AIR OPS REQ SCHEDULE/USAGE DSN 582-0674. C252-466-0674.":"NJM","0800-1730 MON-FRI":"NJW","1530-0800Z MON-THU; 1630-0200Z++ FRI; CLSD SAT; 2200-0200Z++SUN. FLD CLSD NATL HOLS.":"NKX","1600-0800Z++ MON-FRI, 1800-0200Z++ SAT-SUN":"NLC","OPR 1300-0500Z++ MON-THUR; 1300-2300Z++ FRI, CLSD SAT, SUN & HOLS EXC BY NOTAM. .":"NMM","1330-2130Z++ MON-FRI; CLSD SAT, SUN AND HOL BY NOTAM; HRS SUBJECT TO CHG IN SUPPORT OF TRAWING-2 FLT OPR.":"NOG","1300-0300Z++ MON-FRI; CLSD SAT; 2100-0230Z++ SUN, HOL BY NOTAM.":"NPA","0900-0200++ MON; 0800-0200++ TUE-FRI; 0700-0200++ SAT; 0700-1900++ SUN":"NQA","1345-0600Z++ MON-THU 1345-2345Z++ FRI; CLSD SAT, SUN & HOL EXC BY NOTAM. HRS SUBJECT TO CHG.":"NQI","1200-0300Z++, OTHER TIMES BY NOTAM.":"NQX","1300-0400Z (DT 1200-0400) MON-THU; 1300-2300Z++ FRI; CLSD SAT, SUN AND FEDERAL HOLS.":"NRB","1600-0630Z MON-THU (1500-0600Z DT) AND 1600-0200Z++ FRI. CLSD FR 0200Z++ DAY PRIOR TIL 1600Z++ DAY FLW GOVT HOL.":"NRS","1245-0445Z++ MON-FRI, CLSD SAT, SUN & HOL; OTR BY NOTAM.":"NSE","0700-1630 MON-FRI":"NSI","1500-0700Z++, CLSD HOL, OT CTC LOS ANGELES CENTER":"NTD","0800-1800 MON-THU; 0800-1600 FRI; CLSD WKEND & HOL, OTHER TIMES BY NOTAM.":"NUC","MON-FRI, EXC HOL, OT O/R, 1400-2200Z++ OR SS, WHICHEVER OCCURS FIRST.":"NUI","1330Z++-SS MON-FRI":"NWL","IREG":"NY22","1300-0200Z++ MON-THU; 1300-2200Z++ FRI; OPR SAT, SUN, AND HOL BY NOTAM ONLY.":"NYG","1430-0600Z DLY, CLSD HOL. MIL AVN OPS NOT AUTHORIZED 1430-1500Z DLY DUE TO AFLD MAINT.":"NYL","1430Z++ MON- 0600Z++ SAT; 1600Z++ SAT- 0600Z++ SUN; 1600Z++ SUN- 0600Z++ MON. CLSD 0200Z++ DAY PRIOR TO 1430Z++ DAY FOLLOWING ALL FEDERAL HOLIDAYS. SEE FLIP AP/1 SUPPLEMENTARY ARPT INFO.":"NZY","0600-2300 (MAR-NOV) 0600-2400 (NOV-MAR)":"OGG","MON-FRI 0800-2300; SAT-SUN 0900-1800; CLSD HOLS.":"OQU","0630-2100":"ORH WDG","16 MAR-31 OCT 0600-2200, 1 NOV-15 MAR 0600-2100":"OSH","0700-2000 1 NOV - 30 APR, 0700-2200 1 MAY - 31 OCT":"OWD","1200-0700Z++MON-FRI":"OZR","1200-0400Z++ MON-FRI, 1500-2300Z++ SAT-SUN, CLSD THANKSGIVING/CHRISTMAS DAY.":"PAM","0800L-0000L MON-FRI, CLSD SAT-SUN & HOL.":"PCA","0630-2300 MON-FRI 0700-2300 SAT & SUN":"PDK","OPR 1330-0600Z++.":"PMD","1300-0500Z++ DLY":"POE","0700-2200 (15 MAY-14 SEP); 0700-2100 (15 SEP- 14 MAY)":"POU","MON-FRI 0600-2000; SAT-SUN 0800-1800.":"PQL","SUN-FRI 0530-0030 SAT 0530-0000":"PVD","0600-2200 MON-FRI & 0700-2200 SAT-SUN":"PWK","0545-0000":"PWM","1400-0730Z++ MON-THU, 1400-0100Z++ FRI, CLSD SAT, SUN, GLOBAL STRIKE COMD DOWN DAYS, & HOL.":"RCA","OPR 1200-0530Z++; CLSD HOL.":"RDR","MON-FRI 1300-0100Z++, CLSD WEEKEND & FEDERAL HOL.":"RND","OCT 1-APR 30 0700-2000; MAY 1-SEP 30 0700-2100":"RNT","0530-1930 MON-FRI; 0800-1900 SAT-SUN":"ROG","0500-2300":"RST","1300-0445Z++ MON-THU, 1400-2200Z++ FRI, CLSD HOL.":"RYM","0530-0000 SUN-FRI, 0530-2345 SAT.":"SBN","0600-2230":"SBY","0730-2230 MON-FRI; 0730-2100 WKNDS AND HOLS; CLSD THANKSGIVING & CHRISTMAS; OTR TIMES BY NOTAM.":"SCH","0700-1900 MON-FRI; 0900-1700 SAT & SUN":"SEM","TUE-THU 1030-2300, FRI 0730-1600. FOR WEEKEND HOURS CALL 601-558-4603, DSN 286-4603.":"SH1","1500-2400Z++ FRI-MON; 1500-0600Z++ TUE-THU; CLSD ALL FEDERAL HOLS; EXP CLOSURE OR RDCD SVC PER NOTAM":"SLI","0630-1500":"SLJ","0615-2300":"SNA","0600-1900 OCT-MAR; 0500-1900 APR-SEP":"SNS","OPR 1200-0200Z++ MON-FRI; 1800-2300Z++ SUN; CLSD SAT AND HOL, OT USE CTAF.":"SPS","OPR 1100-0300Z++ MON-FRI, 1300-2100Z++ SAT-SUN, CLSD FED HOL, AND ACC FAMILY DAYS.":"SSC","WED-THU 0800-0000, FRI-TUE 0800-1800, OT BY NOTAM":"STJ","0600-2200 MON-FRI, 0700-2200 SAT-SUN":"STP","0700-2230, ATCT CLOSES 1 HR EARLIER DRG DALGT SAVINGS TIME.":"STT","1230Z ++ MON-0400Z ++ SAT, EXC HOL.":"SVN","0800-2200":"SWO","1230-0000Z++MON-FRI EXC HOL.":"SXS","24, CLSD HOL.":"SZL","1300-0400Z++ MON-FRI EXC HOL":"TBN","1100-0100Z UTC-4":"TNCM","OPR H24 FM 1300Z++ MON THRU 0305Z++ FRI, CLSD WKEND AND HOL; OTR TIMES BY NOTAM.":"TNX","1400-2200Z++ MON-FRI EXCP HOLS.":"TOI","1100-0200Z UTC-4":"TQPF TUPJ","MAR 15-APR 30 0700-1930; MAY 1-AUG 31 0700-2000; SEP 1-30 0700-1900; OCT 1-MAR 14 0700-1800.":"TRK","0800-1700 MON-FRI, EXC HOL.":"TTS","0700 - 2100 EST; 0700 - 2200 EDT":"TVC","1100-0300Z++ UTC-4(-3DT)":"TXKF","0730-1930":"TZR","1300-0600Z++ MON-THU, 1300-0000Z++ FRI, CLSD SAT, SUN AND HOL, AND ACC FAMILY DAYS.":"VAD","0800-1700 EXCPT SAT-SUN & HOLIDAYS":"VBG","0600-2000 OCT-MAR; 0600-2100 APR-SEP":"VGT","0600-2245":"VNY","1400-2200Z++ MON-FRI; EXC HOL, CLOSED OTHER TIMES EXCEPT VALIDATED OVERSEAS OR ANG MSN, CK NOTAM FOR CURRENT AFLD HR.":"VOK","0700-2300 MON-FRI, 0700-2100 SAT-SUN.":"VQQ","0700-0100":"VRB","1300-2230Z++ OR BY NOTAM.":"VUJ","OPR 1200-2200Z++ MON-FRI EXC FED HOL AND BY NOTAM.":"WAL","NO SPECIFIC WORK HOURS MON-FRI; CLSD SAT, SUN & HOLIDAYS.":"XMR"},"alias":{"PADQ":"ADQ","PAKN":"AKN","PANC":"ANC","PABE":"BET","PABI":"BIG","PHBK":"BKH","TJBQ":"BQN","PHSF":"BSF","PAED":"EDF","PAEI":"EIL","PAEN":"ENA","PAFA":"FAI","PAFB":"FBK","PAFR":"FRN","PGSN":"GSN","PGUM":"GUM","PHHI":"HHI","PHNL":"HNL","PHTO":"ITO","PAJN":"JNU","PHJR":"JRF","PHKO":"KOA","PKWA":"KWA","PALH":"LHD","PHLI":"LIH","PHMK":"MKK","PAMR":"MRI","PHNG":"NGF","PHOG":"OGG","TJRV":"RVR","TJIG":"SIG","TJSJ":"SJU","TIST":"STT","TISX":"STX","PGUA":"UAM"}};
+const TWR_EFF = Date.UTC(+TWR_DATA.eff.slice(0,4), +TWR_DATA.eff.slice(5,7) - 1, +TWR_DATA.eff.slice(8,10), 9, 1);
+const TWR = {};
+const TWR_TZ = { CFO: 'America/Denver', FIN: 'America/New_York', LOR: 'America/Chicago', NHU: 'America/New_York', SIG: 'America/Puerto_Rico', STX: 'America/St_Thomas', STT: 'America/St_Thomas' };   // towers missing from the time-zone table
+for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
+const twrKey = code => { code = (code || '').trim().toUpperCase(); if(TWR[code]) return code; if(TWR_DATA.alias[code]) return TWR_DATA.alias[code]; const l = toLid(code); return TWR[l] ? l : null; };
+const TWR_DISCLAIMER = 'For reference only, not for operational use. Tower hours change and holidays, NOTAMs and temporary closures are not included: always confirm with the current FAA Chart Supplement, NOTAMs and ATC.';
+const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const BLOCK_RE = /\bSR\b|\bSS\b|\bTHRU\b|\bTO\b|\bFR\b|\bFM\b|OTR? HRS ON REQ|IREG|SEE RMRKS|BY NOTAM$|CLSD PERMLY|TRAINING ONLY|NO SPECIFIC|OPR HX|PUBLISHED BY|\bDT\b|\bUTC-/;
+const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const SEASON_RE = /\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b|DALGT|STANDARD TIME|\b[ECMP][SD]T\b/;
+const TIME_RG = /\d{4}-\d{4}Z?(?:\+\+)?/g;
+// Season of one schedule piece: {test(monthIdx, day, dst) -> bool, label} or null
+function seasonOf(txt){
+  if(/DALGT|\b[ECMP]DT\b|2ND SUN IN MAR-1ST SAT IN NOV/.test(txt)) return { label: 'daylight saving time', test: (m, d, dst) => dst };
+  if(/STANDARD TIME|\b[ECMP]ST\b|1ST SUN IN NOV-2ND SAT IN MAR/.test(txt)) return { label: 'standard time', test: (m, d, dst) => !dst };
+  const M = '(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)';
+  const re = new RegExp(`(?:(\\d{1,2}) ?)?${M}(?: ?(\\d{1,2}))?-(?:(\\d{1,2}) ?)?${M}(?: ?(\\d{1,2}))?`);
+  if((txt.match(new RegExp(M + '[^A-Z]*-', 'g')) || []).length > 1) return null;   // two seasons in one piece ("(MAR-NOV) … (NOV-MAR)")
+  const same = new RegExp(`\\b${M} (\\d{1,2})-(\\d{1,2})\\b`).exec(txt);         // "SEP 1-30"
+  if(same && !re.test(txt)){ const mo = MON3.indexOf(same[1]), a = +same[2], b = +same[3]; return { label: same[0], test: (m2, day) => m2 === mo && day >= a && day <= b }; }
+  const m = re.exec(txt); if(!m) return null;
+  const m1 = MON3.indexOf(m[2]), d1 = +(m[1] || m[3] || 1), m2 = MON3.indexOf(m[5]), d2 = +(m[4] || m[6] || 31);
+  const s = m1 * 100 + d1, e = m2 * 100 + d2;
+  return { label: m[0].replace('-', '–'), test: (mo, day) => { const x = mo * 100 + day; return s <= e ? (x >= s && x <= e) : (x >= s || x <= e); } };
+}
+// Seasonal schedules: keep only the piece whose season covers today (airport local date). Returns {text, label} or null.
+function pickSeason(t, loc, dst){
+  let segs = t.split(/;|,|\.\s+(?=\S)/).map(x => x.replace(/[()]/g, ' ').trim()).filter(Boolean)
+    .map(x => ({ x, times: (x.match(TIME_RG) || []).length, season: seasonOf(x.replace(TIME_RG, ' ')) }));
+  const merged = [];   // "1 OCT-MAR 31, 0700-2000": a season-only piece followed (or preceded) by a time-only piece
+  for(const g of segs){
+    const last = merged[merged.length - 1];
+    if(last && ((last.season && !last.times && g.times && !g.season) || (last.times && !last.season && g.season && !g.times))){ last.x += ' ' + g.x; last.times += g.times; last.season = last.season || g.season; }
+    else merged.push({...g});
+  }
+  const timed = merged.filter(g => g.times);
+  if(!timed.length || timed.some(g => !g.season)) return null;
+  const hit = timed.filter(g => g.season.test(loc.getUTCMonth(), loc.getUTCDate(), dst));
+  if(hit.length !== 1) return null;   // none or overlapping seasons: let the FAA text speak
+  const g = hit[0], body = g.x.replace(TIME_RG, tm => ` ${tm} `).replace(/(?:\b\d{1,2} ?)?\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)(?: ?\d{1,2}\b)?(?:-\d{1,2}\b)?/g, ' ').replace(/\b(DALGT|DAYLIGHT|STANDARD|TIME|SAVINGS|[ECMP][SD]T|1ST|2ND|SUN IN|SAT IN)\b/g, ' ').replace(/(^|\s)-(\s|$)/g, ' ');
+  return { text: body, label: g.season.label };
+}
+function parseDays(s){
+  s = s.replace(/\bM-F\b|\bWKDAYS?\b|\bWKD\b/g, 'MON-FRI').replace(/\bWKENDS?\b|\bWKNDS\b|\bWK END\b/g, 'SAT-SUN').replace(/\bDLY\b/g, 'SUN-SAT').replace(/\s*&\s*/g, ', ');
+  const re = /\b(SUN|MON|TUE|WED|THU|FRI|SAT)[A-Z]*\.?(?:\s*-\s*(SUN|MON|TUE|WED|THU|FRI|SAT)[A-Z]*)?/g; let m, set = null;
+  while((m = re.exec(s))){ if(/CLSD\s*$/.test(s.slice(Math.max(0, m.index - 6), m.index))) continue;
+    set = set || new Set(); const a = DOW.indexOf(m[1]), b = m[2] ? DOW.indexOf(m[2]) : a; for(let i = a; ; i = (i + 1) % 7){ set.add(i); if(i === b) break; } }
+  return set;
+}
+const hm2min = x => Math.floor(x / 100) * 60 + x % 100;
+const min2hm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
+function zoneOffsetMin(zone, d){
+  try{ const p = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' }).formatToParts(d).find(x => x.type === 'timeZoneName').value;
+       const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(p); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +(m[3] || 0)) : 0; }catch{ return null; }
+}
+function zoneAbbr(zone, d){ try{ return new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'short' }).formatToParts(d).find(x => x.type === 'timeZoneName').value; }catch{ return ''; } }
+// Parse FAA TWR_HRS text into local-time ranges. Returns {kind:'h24'|'ranges'|'text', ranges:[{s,e,days}]} (minutes, airport local time)
+function parseTwr(raw, zone, d){
+  let t = raw.toUpperCase().replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim();
+  if(/^(OPR )?(H)?24\b(?! ?MON|\d)/.test(t) && !/\d{4}-\d{4}/.test(t)) return { kind: 'h24' };
+  const off = zone ? zoneOffsetMin(zone, d) : null;
+  const dst = zone ? off !== zoneOffsetMin(zone, new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) : false;
+  let season = '', early = 0;
+  t = t.replace(/\bEFF \d{1,2} [A-Z]{3} \d{4}\b/, '').trim();   // "0700-2100 EFF 01 APR 2021": effective date, not a season
+  if(/CLOSES 1 HR EARLIER DRG DALGT/.test(t)){ t = t.replace(/,?\s*ATCT CLOSES 1 HR EARLIER DRG DALGT SAVINGS TIME\.?/, ''); if(dst){ early = 60; season = 'daylight saving time (closes 1 h earlier)'; } }
+  if(SEASON_RE.test(t)){
+    if(off == null) return { kind: 'text' };
+    const pick = pickSeason(t, new Date(d.getTime() + off * 60000), dst);
+    if(!pick) return { kind: 'text' };
+    t = pick.text; season = pick.label;
+  }
+  if(BLOCK_RE.test(t) || SEASON_RE.test(t) || !/\d{4}-\d{4}/.test(t)) return { kind: 'text' };
+  const ranges = [];
+  for(const seg of t.split(/;|,(?![^(]*\))/)){
+    // days belong to the range they precede ("MON-FRI 0800-2300") or follow ("0700-2300 MON-FRI"), decided by the segment's first words
+    const RG = /(\d{4})-(\d{4})(Z)?(\+\+)?/g, pieces = seg.split(/\d{4}-\d{4}Z?(?:\+\+)?/), daysFirst = !!parseDays(pieces[0]);
+    const re = RG; let m, k = 0;
+    while((m = re.exec(seg))){
+      const days = parseDays(pieces[daysFirst ? k : k + 1] || '') || (pieces.length === 2 ? parseDays(pieces.join(' ')) : null); k++;
+      let a = hm2min(+m[1]), b = hm2min(+m[2]);
+      if(m[3] || m[4]){ if(off == null) return { kind: 'text' }; const sh = (m[4] && dst ? -60 : 0) + off; a += sh; b += sh; }
+      b -= early;
+      ranges.push({ s: ((a % 1440) + 1440) % 1440, e: ((b % 1440) + 1440) % 1440, days });
+    }
+  }
+  return ranges.length ? { kind: 'ranges', ranges, season } : { kind: 'text' };
+}
+function towerInfo(code, d = new Date()){
+  const key = twrKey(code);
+  if(!key) return { kind: 'none', code };
+  const raw = TWR[key], zone = tzOf(key) || tzOf(code) || TWR_TZ[key] || null;
+  let p = parseTwr(raw, zone, d); if(p.kind === 'ranges' && !zone) p = { kind: 'text' };   // no time zone: show the FAA text, don't guess
+  const info = { key, raw, zone, kind: p.kind, season: p.season || '', abbr: zone ? zoneAbbr(zone, d) : '' };
+  if(p.kind !== 'ranges') return info;
+  const off = zoneOffsetMin(zone, d), loc = new Date(d.getTime() + off * 60000), nowL = loc.getUTCHours() * 60 + loc.getUTCMinutes(), dow = loc.getUTCDay();
+  info.ranges = p.ranges.map(r => {
+    const over = r.e <= r.s;   // runs past local midnight (0600-0000, 2100-0100)
+    const on = day => !r.days || r.days.has(day);
+    const open = r.s === r.e ? on(dow) : !over ? (on(dow) && nowL >= r.s && nowL < r.e) : ((on(dow) && nowL >= r.s) || (on((dow + 6) % 7) && nowL < r.e));
+    return { ...r, open, zs: r.s - off, ze: r.e - off };
+  });
+  info.open = info.ranges.some(r => r.open);
+  return info;
+}
+const dayList = s => { if(!s) return ''; const a = [...s].sort(); const nm = i => DOW[i][0] + DOW[i].slice(1).toLowerCase();
+  return a.length === 5 && [1,2,3,4,5].every(i => s.has(i)) ? 'Mon-Fri' : a.length === 2 && s.has(0) && s.has(6) ? 'Sat-Sun' : a.map(nm).join('/'); };
+function towerText(i){
+  if(i.kind === 'none') return { cls: '', head: 'No tower hours in FAA data (likely non-towered)', sub: '' };
+  if(i.kind === 'h24') return { cls: 'ok', head: 'OPEN · tower 24 h', sub: i.raw !== '24' ? i.raw : '' };
+  if(i.kind === 'text') return { cls: '', head: 'Hours: ' + i.raw, sub: 'Seasonal / special schedule: read the FAA text above' };
+  const r = i.ranges.map(r => `${min2hm(r.zs)}-${min2hm(r.ze)}Z${r.days ? ' ' + dayList(r.days) : ''}`).join(', ');
+  return { cls: i.open ? 'ok' : 'no', head: `${i.open ? 'OPEN' : 'CLOSED'} now · ${r}`, sub: i.season ? `Seasonal schedule: ${i.season} hours in effect today` : '' };
+}
+function towerLine(code){
+  const i = towerInfo(code), t = towerText(i);
+  return `<span class="${t.cls}"><b>${esc(t.head)}</b></span>${t.sub ? `<br><span class="small">${esc(t.sub)}</span>` : ''}`;
+}
+const twrStale = () => Date.now() > TWR_EFF + 28 * 86400000;
+function twrRender(code){
+  const box = $('twrOut'); code = (code || '').trim().toUpperCase();
+  if(!code){ box.innerHTML = ''; return; }
+  const i = towerInfo(code), t = towerText(i);
+  const banner = i.kind === 'none' ? 'b-warn' : i.kind === 'text' ? 'b-warn' : t.cls === 'ok' ? 'b-ok' : 'b-bad';
+  box.innerHTML = `<div class="banner ${banner}">${esc(code)}: ${esc(t.head)}</div>
+    ${i.kind === 'none' ? '' : `<table class="kv">
+      ${i.ranges ? `<tr><td>Hours</td><td><span class="zt">${esc(i.ranges.map(r => `${min2hm(r.zs)}-${min2hm(r.ze)}Z${r.days ? ' ' + dayList(r.days) : ''}`).join(', '))}</span></td></tr>
+` : ''}
+      <tr><td>FAA text</td><td>${esc(i.raw)} <span class="small">(${/Z/.test(i.raw) ? 'Z = UTC, Z++ = 1 h earlier in DST' : 'local time'})</span></td></tr>
+      <tr><td>Local time</td><td>${esc(i.abbr || 'time zone unknown')}${i.zone ? ' · ' + esc(i.zone) : ''}</td></tr>
+    </table>`}
+    ${t.sub && i.kind !== 'text' ? `<div class="small" style="margin-top:6px">${esc(t.sub)}</div>` : ''}`;
+}
+$('twrBtn').onclick = () => { $('twrDlg').showModal(); $('twrApt').focus(); };
+$('twrClose').onclick = () => $('twrDlg').close();
+$('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twrDlg').close(); });
+$('twrGo').onclick = () => twrRender($('twrApt').value);
+$('twrApt').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); twrRender($('twrApt').value); } };
+$('twrDisc').innerHTML = '<b>Disclaimer:</b> ' + esc(TWR_DISCLAIMER);
+$('twrSrc').innerHTML = `Source: FAA NASR 28-day data, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}`;
 
 // ---- Start ----
 $('ver').textContent = 'v' + APP_VERSION;
