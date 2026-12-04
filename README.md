@@ -5,11 +5,20 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.1.2** | 2026-11-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.4.4** | 2026-12-04 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.4.7** | 2026-12-04 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.4.7 (2026-12-04)
+- Source box: heading renamed "Source"; flights line shows the live AADC feed address with DEN as the example (the feed uses FAA codes, not K-prefixed ICAO).
+
+### v2.4.6 (2026-12-04)
+- Data sources box reformatted into a labelled list (flights & EDCTs, ground delay programs, tower hours, time zones) with links to the FAA sources; the confirm-with-airline note is set apart.
+
+### v2.4.5 (2026-12-04)
+- Tower hours: "FAA NASR 28-day data" in the Source line now links to the FAA NASR subscription page for that cycle.
 
 ### v2.4.4 (2026-12-04)
 - Tower hours window: "Zulu" row renamed "Hours".

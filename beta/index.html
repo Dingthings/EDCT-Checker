@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.4.4">
+<meta name="app-version" content="2.4.7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -93,6 +93,12 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
 @media (max-width:560px){.hide-sm{display:none}.zt{font-size:18px}.zt-lg{font-size:24px}}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
 dialog#twrDlg::backdrop{background:rgba(0,0,0,.45)}
+.src dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 8px}
+.src dt{font-weight:600;color:var(--fg)}
+.src dd{margin:0}
+.src a{color:var(--pri)}
+.src p{margin:6px 0 0}
+.src .warnline{font-weight:600;color:var(--fg)}
 </style>
 </head>
 <body>
@@ -158,10 +164,16 @@ dialog#twrDlg::backdrop{background:rgba(0,0,0,.45)}
     <label class="inl" style="margin-top:6px"><input id="pOn" type="checkbox" checked style="width:auto"> also send an alert when a release is about to expire</label>
   </div>
 
-  <div class="card small">
-    Data: FAA ATCSCC Airport Arrival Demand Chart (AADC) API, <code>fly.faa.gov/aadc/api/airports</code>, read live by your browser.
-    Times are TFMS runway (wheels-off / wheels-on) times, not gate times. Airlines in FAA CDM (e.g. United and its regionals) get their EDCTs privately; for those the FAA publishes only the controlled arrival time (CTA).
-    Airport time zones: embedded table (mwgg/Airports, IANA zones). Always confirm departure time with the airline / ATC.
+  <div class="card small src">
+    <h2>Source</h2>
+    <dl>
+      <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA ATCSCC Airport Arrival Demand Chart (AADC)</a>, read live by your browser every 10 min, e.g. <a href="https://www.fly.faa.gov/aadc/api/airports/DEN" target="_blank" rel="noopener"><code>fly.faa.gov/aadc/api/airports/DEN</code></a>.</dd>
+      <dt>Ground delay programs</dt><dd>AADC airport control field (FAA NAS Status when readable).</dd>
+      <dt>Tower hours</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
+      <dt>Time zones</dt><dd>Embedded table (mwgg/Airports, IANA zones).</dd>
+    </dl>
+    <p>Times are TFMS runway times (wheels-off / wheels-on), not gate times. Airlines in FAA CDM (e.g. United and its regionals) receive EDCTs privately; for them the FAA publishes only the controlled arrival time (CTA).</p>
+    <p class="warnline">Always confirm departure time with the airline / ATC.</p>
   </div>
   <div class="card small"><details><summary>Connection test (FAA data sources)</summary>
     <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
@@ -213,10 +225,13 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.4.4';
+const APP_VERSION = '2.4.7';
 const BUILD_DATE = '2026-12-04';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.4.7', date: '2026-12-04', notes: [ 'Source box: heading renamed "Source"; flights line shows the live AADC feed address with DEN as the example (the feed uses FAA codes, not K-prefixed ICAO).' ] },
+  { v: '2.4.6', date: '2026-12-04', notes: [ 'Data sources box reformatted into a labelled list (flights & EDCTs, ground delay programs, tower hours, time zones) with links to the FAA sources; the confirm-with-airline note is set apart.' ] },
+  { v: '2.4.5', date: '2026-12-04', notes: [ 'Tower hours: "FAA NASR 28-day data" in the Source line now links to the FAA NASR subscription page for that cycle.' ] },
   { v: '2.4.4', date: '2026-12-04', notes: [ 'Tower hours window: "Zulu" row renamed "Hours".' ] },
   { v: '2.4.3', date: '2026-12-04', notes: [ 'Tower hours show Zulu only (local time in brackets and the "Local" row removed); the window keeps the Zulu, FAA text and Local time rows.' ] },
   { v: '2.4.2', date: '2026-12-04', notes: [ 'Seasonal tower hours (e.g. KVGT "0600-2000 OCT-MAR; 0600-2100 APR-SEP") now pick the schedule for today\'s date and show OPEN / CLOSED with Zulu times. Also handles date ranges like "1 NOV-15 MAR" / "OCT 1-APR 30" and DST-based schedules ("DALGT TIME" / "STANDARD TIME", "EST / EDT"). Schedules that still can\'t be read reliably are shown as the FAA text.' ] },
@@ -1354,7 +1369,7 @@ $('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twr
 $('twrGo').onclick = () => twrRender($('twrApt').value);
 $('twrApt').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); twrRender($('twrApt').value); } };
 $('twrDisc').innerHTML = '<b>Disclaimer:</b> ' + esc(TWR_DISCLAIMER);
-$('twrSrc').innerHTML = `Source: FAA NASR 28-day data, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}`;
+$('twrSrc').innerHTML = `Source: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${esc(TWR_DATA.eff)}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}`;
 
 // ---- Start ----
 $('ver').textContent = 'v' + APP_VERSION;
