@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.5.5">
+<meta name="app-version" content="2.5.6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -303,10 +303,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.5.5';
+const APP_VERSION = '2.5.6';
 const BUILD_DATE = '2026-12-06';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.5.6', date: '2026-12-06', notes: [ 'D-ATIS fixes from a check of every airport on the live feed: "RNAV OFF THE GROUND DEPTG RWY 8R" is a departure, not landing (ATL; the nearest landing / departure word wins); "SIMUL DEPS IN USE, EXPECT 19L, 18" (CLT); "ARVNG AND DEPG" (BUR); "LND RY 4" (LGA); "7R, 7L APPROACHES IN USE" (ANC); "APPCHS" (MCO).', 'Not runways in use (no highlight): tower frequency notes "TWR FREQ FOR RWY 10L" (FLL, PDX), "RUNWAY 8L/26R IS NOT GROOVED" and "HOLD SHORT OF RWY 9 IS 8100FT" (MIA).' ] },
   { v: '2.5.5', date: '2026-12-06', notes: [ 'Airport closed ("ARPT CLSD", "AD CLSD", "AIRPORT CLOSED") shown as a red AIRPORT CLOSED banner at the top of the ATIS with that NOTAM line; the phrase is red in the text, and the "runways not detected" box is hidden.', 'Tower hours note shortened ("For reference only" is already at the top).', 'Airport list matched to atis.info: Long Beach, Tucson and Fresno removed (no D-ATIS there), Van Nuys added, Palm Beach is KDJT (typing PBI still finds it). Autocomplete matches airport codes only (FAA or ICAO). List is A-Z; airports you have loaded 3+ times show first under "Frequent" (also first in suggestions), each with a plain-text preview of the runways in use (e.g. Ldg 34R 35L · Dep 25 34L).', 'When landing and departing runways are the same, they show as one row: Landing & departing (Ldg/Dep in the preview). Partly different runways stay as two rows.', 'More runway wordings from a check of all 76 airports on atis.info: "RY26L & RY26R", "VIS APR", "JETS DEPART RUNWAYS" (ONT), lists without commas "RY 18R 18C 18L" (MEM), "RWY 16 L/R" (VNY), "RWY 01" shown as 1 (ALB). Not runways in use: taxiway closures between runways (HNL), "NO CAT 3 ILS RUNWAY 30" (OAK), "PAPIS NOT INSTALLED" (OKC), condition codes without the word ("RWY 7L 5 5 5", ANC). "FIELD IS CLOSED" (SAN) also shows AIRPORT CLOSED.', 'Arresting gear / approach-end notes ("RWY 1R APPROACH END BAK14, OTS") no longer highlight the runway.' ] },
   { v: '2.5.4', date: '2026-12-06', notes: [ 'D-ATIS shown as the raw ATIS text: information-letter tile, ARR/DEP label and time header removed. The opening section up to the end of the METAR (after the altimeter) is highlighted; the rest is plain text. Landing / departing runway boxes stay above the text.', 'Source box: D-ATIS source (atis.info) and disclaimer added.', 'Runway detection now reads RUNWAY, RY, "R WY" / "R Y" (broken spacing), RWY25 (no space), "17R AND LEFT" (= 17L) and spelled-out runways such as "RUNWAY 3 4 LEFT", also with "FULL LENGTH" / "AT BRAVO" between runways. Runways in use (landing / departing) are highlighted in the text again; other runway mentions (equipment out of service, obstacles, condition reports and braking action) stay plain.', '"Highlight runways" checkbox under the ATIS (window and pop-out) to turn runway highlighting off; remembered.', 'When no runways are found, the box still shows Arrival or Departure.', 'Loaded time and refresh link moved next to the Highlight runways checkbox.', 'Pop out button in Tower hours too: opens the small window on the Tower hours tab.', 'D-ATIS footer: source, Canada link and Full tool on separate lines.', 'Link to the NAV CANADA ATIS page (AeroView) in the D-ATIS footer, and in the message when a Canadian airport (CY.. / CZ..) is looked up.', 'Pop-out window: tabs to switch between D-ATIS and Tower hours (the airport carries over). On the full site they stay separate pop-ups.', 'Light / dark button in the pop-out window, with its own setting independent of the main tool.', 'D-ATIS footer (window and pop-out) shows the source; "⚠️ For reference only" sits at the top of the Tower hours and D-ATIS windows and the pop-out. Tower hours disclaimer marked with ⚠️.', 'Airport box: list of US airports with D-ATIS drops straight down as you type, with the best match as grey ghost text (LA → LAX, KLA → KLAX, or a city such as Denver). Tab or → accepts, ↑/↓ picks from the list, Enter loads. ▾ button at the right of the box opens the full list.', 'Runways are now assigned to landing or departing by the nearest landing / departure word (also "APP"), so one sentence with approaches and departures (LAX) is split correctly; runways without "RWY" after an approach word ("RNP APCHS 6R", "DEPARTURES IN PROG 25R", "ARR 6, DEP 1", "DEPS EXPECT 1L", "RNAV X 33L") are read too; "ILS RWY 10L IN USE" counts as landing. Not treated as runways in use (no highlight, not in the boxes): taxiway notes ("TWY C NORTH RWY 28R CLOSED" is not a runway closure), cautions, hold-short notes, approaches NOT AUTHORIZED, IM / OM and centerline lights OTS, DISREGARD notes, RAIL / REIL lights, marking / lead-off / centerline notes ("CL MARKINGS OBSCURED"), midpoint RVR, noise-sensitive notes, frequency notes ("RWY 17R AND RWY 17C TWR FREQ"), departure turn instructions ("RWY 20L DEPTS TURN LEFT") and "for correct RWY identification" notes; a closed runway never shows as in use. "RUNWAY 9R HOLDING PAD CLSD" (holding pad, exit, shoulder, lights, ILS closed) is not a runway closure. Approach line removed from the runway box (runways only).', 'Closed runways (e.g. "RWY 16R CLSD") highlighted in red; closed taxiways are not highlighted.' ] },
   { v: '2.5.3', date: '2026-12-05', notes: [ 'D-ATIS simplified: decoded weather chips and flight-category badge removed (the original METAR text is shown); landing and departing runways stay as bold boxes; closed-runway row and CLSD / caution highlighting removed. Runway numbers in the text stay highlighted.' ] },
@@ -1590,6 +1591,8 @@ const rwList = s => (s.match(/\b\d{1,2}[LRC]?\b/g) || []).map(x => x.replace(/^0
 // Runway wording variants -> "RWY 34L": RUNWAY, RWY25 (no space), spelled digits "3 4", LEFT/RIGHT/CENTER.
 const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)\b/g, 'RWY$1').replace(/\bR ?Y(S?)(?=\b|\d)/g, 'RWY$1')
   .replace(/\b(APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)((?: EXPECT| EXP| XPECT)?) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|NM|SM)\b))/g, '$1$2 RWY ')
+  .replace(/\b(EXPECT|EXP|XPECT) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\b))/g, '$1 RWY ')
+  .replace(/^((?:\d{1,2}[LRC]?\s*(?:,|AND|&)?\s*)+)(?=(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\b)/, 'RWY $1')
   .replace(/\b(\d{1,2}[LRC]?) (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\d*)\b/g, '$1').replace(/\b(RWYS?)(\d)/g, '$1 $2')
   .replace(/\b(RWYS?[ ,]+)(\d) (\d)\b/g, '$1$2$3').replace(/\b(\d{1,2}) ?(LEFT|RIGHT|CENTER)\b/g, (m, n, d) => n + d[0])
   .replace(/((?:,|AND|&|\/)\s*(?:RWYS?\s*)?)(\d) (\d)\b/g, '$1$2$3')
@@ -1599,10 +1602,10 @@ const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)
 // Context of one runway mention. before: sentence text before it; after: text after it.
 // 'closed' = runway closure; 'info' = not a runway in use (taxiway note, caution, condition report,
 // equipment out of service, approach not authorized); null = normal mention.
-const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPIS?|VASIS?|REILS?|RAILS?|INSTALLED|ALIGNMENT|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE SENSITIVE|NSE SENSI|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED|APPROACH END|APCH END|DEPARTURE END|DEP END|BAK\d*|MAAS|ARRESTING|CABLE|EMAS)\b/;
+const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPIS?|VASIS?|REILS?|RAILS?|INSTALLED|ALIGNMENT|GROOVED|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE SENSITIVE|NSE SENSI|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED|APPROACH END|APCH END|DEPARTURE END|DEP END|BAK\d*|MAAS|ARRESTING|CABLE|EMAS)\b/;
 function rwCtx(before, after){
   const clause = before.split(/[.,]/).pop();
-  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT|BTN|BTWN|BETWEEN|NO)\b/.test(clause)) return 'info';
+  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT|BTN|BTWN|BETWEEN|NO|TWR|TOWER|FREQ|FREQUENCY|HOLD SHORT)\b/.test(clause)) return 'info';
   const cm = /^([^.]{0,40}?)\b(CLSD|CLOSED)\b/.exec(after);
   if(cm && !/\b(TWY|TWYS|TAXIWAY|BTN|BETWEEN|AT|FM|FROM|HOLDING|HOLD|PAD|PADS|RAMP|APRON|EXIT|SHOULDER|SHOULDERS|LGTS|LIGHTS|SIGN|SIGNS|MARKINGS?|PAPI|ALS|ILS|LOC|GS)\b/.test(cm[1])) return 'closed';
   // Condition reports also after a comma ("RWY 10L, COND CODE 5 5 5"); weaker words (TWR FREQ) only without one.
@@ -1619,8 +1622,17 @@ function atisParse(t){
   const land = new Set(), dep = new Set(), clsd = new Set(), appr = [];
   // Each runway is assigned by the nearest landing / departure word before it in the sentence
   // (or after it, e.g. "ILS RY 28R APP IN USE"). Condition reports, equipment notes and closures are not "in use".
-  const KW_L = /\b(ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|APCHS?|APPS?|APRS?|APPROACH(?:ES)?|LDG|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTS?|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
-  const modeOf = seg => ({ L: KW_L.test(seg), D: KW_D.test(seg) });
+  const KW_L = /\b(ILS|RNAV(?! OFF THE GROUND)|RNP|LOC|LDA|GPS|VISUAL|APCHS?|APPCHS?|APPS?|APRS?|ARVNG|ARVG|APPROACH(?:ES)?|LDG|LND|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTS?|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
+  // Landing or departing, from the words before a runway. If both kinds appear, the one nearest the runway wins,
+  // unless they are joined (\"LNDG AND DEPG\", \"LDG/DEPG\"): then both.
+  const lastAt = (re, seg) => { let i = -1, m; const g = new RegExp(re.source, 'g'); while((m = g.exec(seg))) i = m.index + m[0].length; return i; };
+  const modeOf = seg => {
+    const l = lastAt(KW_L, seg), d = lastAt(KW_D, seg);
+    if(l < 0 || d < 0) return { L: l >= 0, D: d >= 0 };
+    const lo = Math.min(l, d), between = seg.slice(lo, Math.max(l, d)).replace(new RegExp((l < d ? KW_D : KW_L).source + '\\s*$'), '');
+    if(/^(?:\s|AND|&|\/|,)*$/.test(between)) return { L: true, D: true };
+    return l > d ? { L: true, D: false } : { L: false, D: true };
+  };
   for(const sen of body.split(/\.\s+|\.\.\./)){
     const sx = rwNorm(sen.trim()); if(!sx) continue;
     const ap = /\b((?:SIMUL(?:TANEOUS)? )?(?:(?:ILS|RNAV|VISUAL|LOC|VOR|GPS|RNP)(?:\s*(?:,|\bOR\b|\bAND\b|\/)\s*)*)+\s*(?:APCHS?|APPROACHES?))/.exec(sx); if(ap) appr.push(ap[1]);
@@ -1665,7 +1677,7 @@ function atisParse(t){
 }
 // Highlight runway numbers in raw ATIS text (escaped HTML in, HTML out), keeping the original wording.
 const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
-const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=\\d{1,2}[LRC]\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
+const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=\\d{1,2}[LRC]\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
 const RW_ONE = /(?:(?<!\d)(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
 // A runway list followed (same sentence, within a few words, no taxiway in between) by CLSD/CLOSED is shown red.
 // Only runways in use (inUse set, e.g. {'34L','25'}) are highlighted blue; other mentions stay plain.
