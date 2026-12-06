@@ -5,11 +5,27 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.1.2** | 2026-11-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.4.8** | 2026-12-04 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.5.3** | 2026-12-05 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.5.3 (2026-12-05)
+- D-ATIS simplified: decoded weather chips and flight-category badge removed (the original METAR text is shown); landing and departing runways stay as bold boxes; closed-runway row and CLSD / caution highlighting removed. Runway numbers in the text stay highlighted.
+
+### v2.5.2 (2026-12-05)
+- Fixed the D-ATIS pop-out window switching back to the full tool when snapped or resized: a popped-out window now stays ATIS-only at any size (also after reload), with a "Full tool" link to leave it.
+
+### v2.5.1 (2026-12-05)
+- D-ATIS made readable at a glance: big information letter, flight category (VFR/MVFR/IFR/LIFR), runways in use pulled out (landing / departing / closed) and the approach in use, the METAR part highlighted with altimeter, wind, visibility, weather, sky and temperature as chips. Runways, closures and cautions (LAHSO, wind shear, bird activity) are highlighted in the text.
+- ATIS-only view: when the window is small (e.g. snapped into a corner, about 720 x 620 or less) the page shows just the D-ATIS and refreshes every 2 minutes; it goes back to the full tool when enlarged. Pop out button opens a small ATIS-only window. Last airport is remembered.
+
+### v2.5.0 (2026-12-05)
+- New D-ATIS button next to Tower hours: shows the current digital ATIS (arrival / departure or combined, information letter and time) for airports that have one. Source: atis.info (tested working from the hosted page).
+
+### v2.4.9 (2026-12-05)
+- D-ATIS button using datis.clowd.io (withdrawn: that feed refuses requests from the hosted page; beta reverted to 2.4.8).
 
 ### v2.4.8 (2026-12-04)
 - Flight details no longer show tower hours for the origin and destination; tower hours stay in the Tower hours window.
