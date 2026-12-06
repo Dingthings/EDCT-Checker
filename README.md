@@ -5,11 +5,19 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.4.8** | 2026-12-04 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.5.4** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.5.5** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.5.5 (2026-12-06)
+- Airport closed ("ARPT CLSD", "AD CLSD", "AIRPORT CLOSED") shown as a red AIRPORT CLOSED banner at the top of the ATIS with that NOTAM line; the phrase is red in the text, and the "runways not detected" box is hidden.
+- Tower hours note shortened ("For reference only" is already at the top).
+- Airport list matched to atis.info: Long Beach, Tucson and Fresno removed (no D-ATIS there), Van Nuys added, Palm Beach is KDJT (typing PBI still finds it). Autocomplete matches airport codes only (FAA or ICAO). List is A-Z; airports you have loaded 3+ times show first under "Frequent" (also first in suggestions), each with a plain-text preview of the runways in use (e.g. Ldg 34R 35L · Dep 25 34L).
+- When landing and departing runways are the same, they show as one row: Landing & departing (Ldg/Dep in the preview). Partly different runways stay as two rows.
+- More runway wordings from a check of all 76 airports on atis.info: "RY26L & RY26R", "VIS APR", "JETS DEPART RUNWAYS" (ONT), lists without commas "RY 18R 18C 18L" (MEM), "RWY 16 L/R" (VNY), "RWY 01" shown as 1 (ALB). Not runways in use: taxiway closures between runways (HNL), "NO CAT 3 ILS RUNWAY 30" (OAK), "PAPIS NOT INSTALLED" (OKC), condition codes without the word ("RWY 7L 5 5 5", ANC). "FIELD IS CLOSED" (SAN) also shows AIRPORT CLOSED.
+- Arresting gear / approach-end notes ("RWY 1R APPROACH END BAK14, OTS") no longer highlight the runway.
 
 ### v2.5.4 (2026-12-06)
 - D-ATIS shown as the raw ATIS text: information-letter tile, ARR/DEP label and time header removed. The opening section up to the end of the METAR (after the altimeter) is highlighted; the rest is plain text. Landing / departing runway boxes stay above the text.
@@ -23,7 +31,7 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 - Link to the NAV CANADA ATIS page (AeroView) in the D-ATIS footer, and in the message when a Canadian airport (CY.. / CZ..) is looked up.
 - Pop-out window: tabs to switch between D-ATIS and Tower hours (the airport carries over). On the full site they stay separate pop-ups.
 - Light / dark button in the pop-out window, with its own setting independent of the main tool.
-- D-ATIS footer (window and pop-out) shortened to "Source: atis.info. ⚠️ For reference only." Tower hours disclaimer marked with ⚠️.
+- D-ATIS footer (window and pop-out) shows the source; "⚠️ For reference only" sits at the top of the Tower hours and D-ATIS windows and the pop-out. Tower hours disclaimer marked with ⚠️.
 - Airport box: list of US airports with D-ATIS drops straight down as you type, with the best match as grey ghost text (LA → LAX, KLA → KLAX, or a city such as Denver). Tab or → accepts, ↑/↓ picks from the list, Enter loads. ▾ button at the right of the box opens the full list.
 - Runways are now assigned to landing or departing by the nearest landing / departure word (also "APP"), so one sentence with approaches and departures (LAX) is split correctly; runways without "RWY" after an approach word ("RNP APCHS 6R", "DEPARTURES IN PROG 25R", "ARR 6, DEP 1", "DEPS EXPECT 1L", "RNAV X 33L") are read too; "ILS RWY 10L IN USE" counts as landing. Not treated as runways in use (no highlight, not in the boxes): taxiway notes ("TWY C NORTH RWY 28R CLOSED" is not a runway closure), cautions, hold-short notes, approaches NOT AUTHORIZED, IM / OM and centerline lights OTS, DISREGARD notes, RAIL / REIL lights, marking / lead-off / centerline notes ("CL MARKINGS OBSCURED"), midpoint RVR, noise-sensitive notes, frequency notes ("RWY 17R AND RWY 17C TWR FREQ"), departure turn instructions ("RWY 20L DEPTS TURN LEFT") and "for correct RWY identification" notes; a closed runway never shows as in use. "RUNWAY 9R HOLDING PAD CLSD" (holding pad, exit, shoulder, lights, ILS closed) is not a runway closure. Approach line removed from the runway box (runways only).
 - Closed runways (e.g. "RWY 16R CLSD") highlighted in red; closed taxiways are not highlighted.

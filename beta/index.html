@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.5.4">
+<meta name="app-version" content="2.5.5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -42,6 +42,9 @@ input{text-transform:uppercase}
 .acl{position:absolute;top:calc(100% + 2px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:264px;overflow-y:auto}
 .acl div{padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
 .acl div b{min-width:42px}.acl div span{color:var(--mut);font-size:13px}
+.acl .acrw{margin-left:auto;font-style:normal;font-size:12px;color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+.acl .acsec{margin:0;padding:5px 10px 3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-top:1px solid var(--line)}
+.acl .acsec:first-child{border-top:0}
 .acl div.on,.acl div:hover{background:var(--hover)}
 input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
 .full{grid-column:1/-1}
@@ -99,9 +102,11 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ok{color:#5fd38d}}
 :root[data-theme="dark"] .ok{color:#5fd38d}
 .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{width:auto;white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--fg);padding:6px 14px;border-radius:16px;cursor:pointer;font-weight:600;font-size:14px}
-.tab.on{background:var(--pri);color:var(--pri-fg);border-color:var(--pri)}
+.refonly{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut);margin-left:8px;white-space:nowrap}
+.ptabs .refonly{margin-left:4px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ptab{width:auto;white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--fg);padding:6px 14px;border-radius:16px;cursor:pointer;font-weight:600;font-size:14px}
+.ptab.on{background:var(--pri);color:var(--pri-fg);border-color:var(--pri)}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px}
 @media (max-width:560px){.hide-sm{display:none}.zt{font-size:18px}.zt-lg{font-size:24px}}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
@@ -131,6 +136,8 @@ body.no-rwhl .atis-t .rw,body.no-rwhl .atis-t .rw.rwx{background:none;color:inhe
 .atis-t .rw{background:var(--pri);color:var(--pri-fg);padding:0 4px;border-radius:4px}
 .atis-t .clsd{color:var(--bad)}.atis-t .caut{background:var(--warn);color:#000;padding:0 3px;border-radius:3px}
 .atis-foot{margin-top:4px}
+.apclsd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--bad);color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.apclsd b{font-size:16px;letter-spacing:.3px}.apclsd span{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
 .hlRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:6px 0 8px}
 .hlRow .hlTog{margin:0;display:inline-flex;align-items:center;gap:6px}
 .hlRow .hlTog input{margin:0}
@@ -261,17 +268,17 @@ body.atis-only #twrPop{display:none}
 </div>
 </div>
 <div id="atisPage">
-  <div class="dhead" style="margin:0 0 8px"><div class="tabs" role="tablist"><button class="tab on" id="popTabAtis" type="button" role="tab">📻 D-ATIS</button><button class="tab" id="popTabTwr" type="button" role="tab">🗼 Tower hours</button></div><button class="btn" id="atisTheme" type="button" title="Theme: Auto → Light → Dark" style="width:auto">◐</button></div>
+  <div class="dhead" style="margin:0 0 8px"><div class="ptabs" role="tablist"><button class="ptab on" id="popTabAtis" type="button" role="tab">📻 D-ATIS</button><button class="ptab" id="popTabTwr" type="button" role="tab">🗼 Tower hours</button><span class="refonly">⚠️ For reference only</span></div><button class="btn" id="atisTheme" type="button" title="Theme: Auto → Light → Dark" style="width:auto">◐</button></div>
   <div id="popAtis">
   <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisPApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisPGo" type="button">Get ATIS</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisPOut"></div>
-  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a>. ⚠️ For reference only.</div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div><div><a href="#" id="atisFull">Full tool ↗</a></div></div>
+  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div><div><a href="#" id="atisFull">Full tool ↗</a></div></div>
   </div>
   <div id="popTwr" hidden></div>
 </div>
 <dialog id="twrDlg"><div class="card" style="margin:0">
-  <div class="dhead"><h2 style="margin:0">Tower hours</h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
+  <div class="dhead"><h2 style="margin:0">Tower hours <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
   <div id="twrHome"><div id="paneTwr">
   <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button><button class="btn" id="twrPop" type="button" title="Open a small window (Tower hours / D-ATIS tabs)">⧉ Pop out</button></div>
   <div id="twrOut" style="margin-top:10px"></div>
@@ -280,12 +287,12 @@ body.atis-only #twrPop{display:none}
   </div></div>
 </div></dialog>
 <dialog id="atisDlg"><div class="card" style="margin:0">
-  <div class="dhead"><h2 style="margin:0">D-ATIS</h2><button class="x" id="atisClose" type="button" title="Close">×</button></div>
+  <div class="dhead"><h2 style="margin:0">D-ATIS <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="atisClose" type="button" title="Close">×</button></div>
   <div>
-  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (type, e.g. DEN, KLAS, Denver)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small ATIS-only window">⧉ Pop out</button></div>
+  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small ATIS-only window">⧉ Pop out</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisOut"></div>
-  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a>. ⚠️ For reference only.</div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
+  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
   </div>
 </div></dialog>
 <script>
@@ -296,11 +303,12 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.5.4';
+const APP_VERSION = '2.5.5';
 const BUILD_DATE = '2026-12-06';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
-  { v: '2.5.4', date: '2026-12-06', notes: [ 'D-ATIS shown as the raw ATIS text: information-letter tile, ARR/DEP label and time header removed. The opening section up to the end of the METAR (after the altimeter) is highlighted; the rest is plain text. Landing / departing runway boxes stay above the text.', 'Source box: D-ATIS source (atis.info) and disclaimer added.', 'Runway detection now reads RUNWAY, RY, "R WY" / "R Y" (broken spacing), RWY25 (no space), "17R AND LEFT" (= 17L) and spelled-out runways such as "RUNWAY 3 4 LEFT", also with "FULL LENGTH" / "AT BRAVO" between runways. Runways in use (landing / departing) are highlighted in the text again; other runway mentions (equipment out of service, obstacles, condition reports and braking action) stay plain.', '"Highlight runways" checkbox under the ATIS (window and pop-out) to turn runway highlighting off; remembered.', 'When no runways are found, the box still shows Arrival or Departure.', 'Loaded time and refresh link moved next to the Highlight runways checkbox.', 'Pop out button in Tower hours too: opens the small window on the Tower hours tab.', 'D-ATIS footer: source, Canada link and Full tool on separate lines.', 'Link to the NAV CANADA ATIS page (AeroView) in the D-ATIS footer, and in the message when a Canadian airport (CY.. / CZ..) is looked up.', 'Pop-out window: tabs to switch between D-ATIS and Tower hours (the airport carries over). On the full site they stay separate pop-ups.', 'Light / dark button in the pop-out window, with its own setting independent of the main tool.', 'D-ATIS footer (window and pop-out) shortened to "Source: atis.info. ⚠️ For reference only." Tower hours disclaimer marked with ⚠️.', 'Airport box: list of US airports with D-ATIS drops straight down as you type, with the best match as grey ghost text (LA → LAX, KLA → KLAX, or a city such as Denver). Tab or → accepts, ↑/↓ picks from the list, Enter loads. ▾ button at the right of the box opens the full list.', 'Runways are now assigned to landing or departing by the nearest landing / departure word (also "APP"), so one sentence with approaches and departures (LAX) is split correctly; runways without "RWY" after an approach word ("RNP APCHS 6R", "DEPARTURES IN PROG 25R", "ARR 6, DEP 1", "DEPS EXPECT 1L", "RNAV X 33L") are read too; "ILS RWY 10L IN USE" counts as landing. Not treated as runways in use (no highlight, not in the boxes): taxiway notes ("TWY C NORTH RWY 28R CLOSED" is not a runway closure), cautions, hold-short notes, approaches NOT AUTHORIZED, IM / OM and centerline lights OTS, DISREGARD notes, RAIL / REIL lights, marking / lead-off / centerline notes ("CL MARKINGS OBSCURED"), midpoint RVR, noise-sensitive notes, frequency notes ("RWY 17R AND RWY 17C TWR FREQ"), departure turn instructions ("RWY 20L DEPTS TURN LEFT") and "for correct RWY identification" notes; a closed runway never shows as in use. "RUNWAY 9R HOLDING PAD CLSD" (holding pad, exit, shoulder, lights, ILS closed) is not a runway closure. Approach line removed from the runway box (runways only).', 'Closed runways (e.g. "RWY 16R CLSD") highlighted in red; closed taxiways are not highlighted.' ] },
+  { v: '2.5.5', date: '2026-12-06', notes: [ 'Airport closed ("ARPT CLSD", "AD CLSD", "AIRPORT CLOSED") shown as a red AIRPORT CLOSED banner at the top of the ATIS with that NOTAM line; the phrase is red in the text, and the "runways not detected" box is hidden.', 'Tower hours note shortened ("For reference only" is already at the top).', 'Airport list matched to atis.info: Long Beach, Tucson and Fresno removed (no D-ATIS there), Van Nuys added, Palm Beach is KDJT (typing PBI still finds it). Autocomplete matches airport codes only (FAA or ICAO). List is A-Z; airports you have loaded 3+ times show first under "Frequent" (also first in suggestions), each with a plain-text preview of the runways in use (e.g. Ldg 34R 35L · Dep 25 34L).', 'When landing and departing runways are the same, they show as one row: Landing & departing (Ldg/Dep in the preview). Partly different runways stay as two rows.', 'More runway wordings from a check of all 76 airports on atis.info: "RY26L & RY26R", "VIS APR", "JETS DEPART RUNWAYS" (ONT), lists without commas "RY 18R 18C 18L" (MEM), "RWY 16 L/R" (VNY), "RWY 01" shown as 1 (ALB). Not runways in use: taxiway closures between runways (HNL), "NO CAT 3 ILS RUNWAY 30" (OAK), "PAPIS NOT INSTALLED" (OKC), condition codes without the word ("RWY 7L 5 5 5", ANC). "FIELD IS CLOSED" (SAN) also shows AIRPORT CLOSED.', 'Arresting gear / approach-end notes ("RWY 1R APPROACH END BAK14, OTS") no longer highlight the runway.' ] },
+  { v: '2.5.4', date: '2026-12-06', notes: [ 'D-ATIS shown as the raw ATIS text: information-letter tile, ARR/DEP label and time header removed. The opening section up to the end of the METAR (after the altimeter) is highlighted; the rest is plain text. Landing / departing runway boxes stay above the text.', 'Source box: D-ATIS source (atis.info) and disclaimer added.', 'Runway detection now reads RUNWAY, RY, "R WY" / "R Y" (broken spacing), RWY25 (no space), "17R AND LEFT" (= 17L) and spelled-out runways such as "RUNWAY 3 4 LEFT", also with "FULL LENGTH" / "AT BRAVO" between runways. Runways in use (landing / departing) are highlighted in the text again; other runway mentions (equipment out of service, obstacles, condition reports and braking action) stay plain.', '"Highlight runways" checkbox under the ATIS (window and pop-out) to turn runway highlighting off; remembered.', 'When no runways are found, the box still shows Arrival or Departure.', 'Loaded time and refresh link moved next to the Highlight runways checkbox.', 'Pop out button in Tower hours too: opens the small window on the Tower hours tab.', 'D-ATIS footer: source, Canada link and Full tool on separate lines.', 'Link to the NAV CANADA ATIS page (AeroView) in the D-ATIS footer, and in the message when a Canadian airport (CY.. / CZ..) is looked up.', 'Pop-out window: tabs to switch between D-ATIS and Tower hours (the airport carries over). On the full site they stay separate pop-ups.', 'Light / dark button in the pop-out window, with its own setting independent of the main tool.', 'D-ATIS footer (window and pop-out) shows the source; "⚠️ For reference only" sits at the top of the Tower hours and D-ATIS windows and the pop-out. Tower hours disclaimer marked with ⚠️.', 'Airport box: list of US airports with D-ATIS drops straight down as you type, with the best match as grey ghost text (LA → LAX, KLA → KLAX, or a city such as Denver). Tab or → accepts, ↑/↓ picks from the list, Enter loads. ▾ button at the right of the box opens the full list.', 'Runways are now assigned to landing or departing by the nearest landing / departure word (also "APP"), so one sentence with approaches and departures (LAX) is split correctly; runways without "RWY" after an approach word ("RNP APCHS 6R", "DEPARTURES IN PROG 25R", "ARR 6, DEP 1", "DEPS EXPECT 1L", "RNAV X 33L") are read too; "ILS RWY 10L IN USE" counts as landing. Not treated as runways in use (no highlight, not in the boxes): taxiway notes ("TWY C NORTH RWY 28R CLOSED" is not a runway closure), cautions, hold-short notes, approaches NOT AUTHORIZED, IM / OM and centerline lights OTS, DISREGARD notes, RAIL / REIL lights, marking / lead-off / centerline notes ("CL MARKINGS OBSCURED"), midpoint RVR, noise-sensitive notes, frequency notes ("RWY 17R AND RWY 17C TWR FREQ"), departure turn instructions ("RWY 20L DEPTS TURN LEFT") and "for correct RWY identification" notes; a closed runway never shows as in use. "RUNWAY 9R HOLDING PAD CLSD" (holding pad, exit, shoulder, lights, ILS closed) is not a runway closure. Approach line removed from the runway box (runways only).', 'Closed runways (e.g. "RWY 16R CLSD") highlighted in red; closed taxiways are not highlighted.' ] },
   { v: '2.5.3', date: '2026-12-05', notes: [ 'D-ATIS simplified: decoded weather chips and flight-category badge removed (the original METAR text is shown); landing and departing runways stay as bold boxes; closed-runway row and CLSD / caution highlighting removed. Runway numbers in the text stay highlighted.' ] },
   { v: '2.5.2', date: '2026-12-05', notes: [ 'Fixed the D-ATIS pop-out window switching back to the full tool when snapped or resized: a popped-out window now stays ATIS-only at any size (also after reload), with a "Full tool" link to leave it.' ] },
   { v: '2.5.1', date: '2026-12-05', notes: [ 'D-ATIS made readable at a glance: big information letter, flight category (VFR/MVFR/IFR/LIFR), runways in use pulled out (landing / departing / closed) and the approach in use, the METAR part highlighted with altimeter, wind, visibility, weather, sky and temperature as chips. Runways, closures and cautions (LAHSO, wind shear, bird activity) are highlighted in the text.', 'ATIS-only view: when the window is small (e.g. snapped into a corner, about 720 x 620 or less) the page shows just the D-ATIS and refreshes every 2 minutes; it goes back to the full tool when enlarged. Pop out button opens a small ATIS-only window. Last airport is remembered.' ] },
@@ -1320,7 +1328,7 @@ const TWR = {};
 const TWR_TZ = { CFO: 'America/Denver', FIN: 'America/New_York', LOR: 'America/Chicago', NHU: 'America/New_York', SIG: 'America/Puerto_Rico', STX: 'America/St_Thomas', STT: 'America/St_Thomas' };   // towers missing from the time-zone table
 for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
 const twrKey = code => { code = (code || '').trim().toUpperCase(); if(TWR[code]) return code; if(TWR_DATA.alias[code]) return TWR_DATA.alias[code]; const l = toLid(code); return TWR[l] ? l : null; };
-const TWR_DISCLAIMER = 'For reference only, not for operational use. Tower hours change and holidays, NOTAMs and temporary closures are not included: always confirm with the current FAA Chart Supplement, NOTAMs and ATC.';
+const TWR_DISCLAIMER = 'Holidays, NOTAMs and temporary closures not included. Confirm with the Chart Supplement, NOTAMs or ATC.';
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const BLOCK_RE = /\bSR\b|\bSS\b|\bTHRU\b|\bTO\b|\bFR\b|\bFM\b|OTR? HRS ON REQ|IREG|SEE RMRKS|BY NOTAM$|CLSD PERMLY|TRAINING ONLY|NO SPECIFIC|OPR HX|PUBLISHED BY|\bDT\b|\bUTC-/;
 const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -1469,21 +1477,49 @@ $('popTabTwr').onclick = () => popTab('twr');
 $('popTabAtis').onclick = () => popTab('atis');
 $('twrGo').onclick = () => twrRender($('twrApt').value);
 $('twrApt').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); twrRender($('twrApt').value); } };
-$('twrDisc').innerHTML = '⚠️ <b>Disclaimer:</b> ' + esc(TWR_DISCLAIMER);
+$('twrDisc').textContent = TWR_DISCLAIMER;
 $('twrSrc').innerHTML = `Source: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${esc(TWR_DATA.eff)}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}`;
 
 // ---- D-ATIS (atis.info, a third-party feed of the FAA's D-ATIS text; allows requests from other sites) ----
 const DATIS_API = 'https://atis.info/api/';
 const DATIS_ICAO = Object.fromEntries(Object.entries(TWR_DATA.alias).map(([icao, lid]) => [lid, icao]));   // ANC -> PANC, SJU -> TJSJ
-// US airports with D-ATIS (FAA list), busiest first so "LA" / "KLA" suggest LAX before LAS.
-const DATIS_APTS = ('ATL Atlanta|DFW Dallas-Fort Worth|DEN Denver|ORD Chicago O\'Hare|LAX Los Angeles|JFK New York JFK|LAS Las Vegas|MCO Orlando|MIA Miami|CLT Charlotte|SEA Seattle|PHX Phoenix|EWR Newark|SFO San Francisco|IAH Houston Bush|BOS Boston|FLL Fort Lauderdale|MSP Minneapolis|LGA New York LaGuardia|DTW Detroit|PHL Philadelphia|SLC Salt Lake City|DCA Washington National|SAN San Diego|BWI Baltimore|TPA Tampa|AUS Austin|IAD Washington Dulles|BNA Nashville|MDW Chicago Midway|HNL Honolulu|DAL Dallas Love|PDX Portland|STL St. Louis|HOU Houston Hobby|SMF Sacramento|MSY New Orleans|RDU Raleigh-Durham|SJC San Jose|SNA Santa Ana|MCI Kansas City|OAK Oakland|SAT San Antonio|RSW Fort Myers|CLE Cleveland|IND Indianapolis|PIT Pittsburgh|CVG Cincinnati|CMH Columbus|PBI West Palm Beach|JAX Jacksonville|BUR Burbank|ONT Ontario|SJU San Juan|ANC Anchorage|ABQ Albuquerque|OMA Omaha|OKC Oklahoma City|MEM Memphis|RNO Reno|ELP El Paso|BDL Hartford|BOI Boise|TUS Tucson|BUF Buffalo|CHS Charleston|LGB Long Beach|SDF Louisville|MKE Milwaukee|PVD Providence|TUL Tulsa|GSO Greensboro|ALB Albany|LIT Little Rock|FAT Fresno|HPN White Plains|TEB Teterboro|ADW Andrews')
-  .split('|').map(x => { const lid = x.slice(0, 3); return { lid, icao: DATIS_ICAO[lid] || (lid === 'HNL' ? 'PHNL' : 'K' + lid), city: x.slice(4) }; });
+// US airports with D-ATIS, as listed on atis.info (Dec 2026). Shown A-Z; airports you load often move to the top.
+const DATIS_APTS = ('ATL Atlanta|DFW Dallas-Fort Worth|DEN Denver|ORD Chicago O\'Hare|LAX Los Angeles|JFK New York JFK|LAS Las Vegas|MCO Orlando|MIA Miami|CLT Charlotte|SEA Seattle|PHX Phoenix|EWR Newark|SFO San Francisco|IAH Houston Bush|BOS Boston|FLL Fort Lauderdale|MSP Minneapolis|LGA New York LaGuardia|DTW Detroit|PHL Philadelphia|SLC Salt Lake City|DCA Washington National|SAN San Diego|BWI Baltimore|TPA Tampa|AUS Austin|IAD Washington Dulles|BNA Nashville|MDW Chicago Midway|HNL Honolulu|DAL Dallas Love|PDX Portland|STL St. Louis|HOU Houston Hobby|SMF Sacramento|MSY New Orleans|RDU Raleigh-Durham|SJC San Jose|SNA Santa Ana|MCI Kansas City|OAK Oakland|SAT San Antonio|RSW Fort Myers|CLE Cleveland|IND Indianapolis|PIT Pittsburgh|CVG Cincinnati|CMH Columbus|DJT West Palm Beach (PBI)|JAX Jacksonville|BUR Burbank|VNY Van Nuys|ONT Ontario|SJU San Juan|ANC Anchorage|ABQ Albuquerque|OMA Omaha|OKC Oklahoma City|MEM Memphis|RNO Reno|ELP El Paso|BDL Hartford|BOI Boise|BUF Buffalo|CHS Charleston|SDF Louisville|MKE Milwaukee|PVD Providence|TUL Tulsa|GSO Greensboro|ALB Albany|LIT Little Rock|HPN White Plains|TEB Teterboro|ADW Andrews')
+  .split('|').map(x => { const lid = x.slice(0, 3); return { lid, icao: DATIS_ICAO[lid] || (lid === 'HNL' ? 'PHNL' : 'K' + lid), city: x.slice(4) }; }).sort((a, b) => a.lid.localeCompare(b.lid));
 // Best airport for what was typed: exact code, then code prefix (LA -> LAX, KLA -> KLAX), then city prefix.
+const DATIS_OLD = { PBI: 'DJT', KPBI: 'KDJT' };   // Palm Beach is listed as DJT on atis.info
+// Runways-in-use preview for the Frequent list: one request for every airport (atis.info/api/all), kept 2 min.
+let atisAll = null, atisAllT = 0, atisAllP = null;
+const atisAllFresh = () => atisAll && Date.now() - atisAllT < 120000;
+function getAtisAll(){
+  if(atisAllFresh()) return Promise.resolve(atisAll);
+  if(!atisAllP) atisAllP = fetch(DATIS_API + 'all', { cache: 'no-store' }).then(r => r.json()).then(j => {
+    const arr = Array.isArray(j) ? j : Object.values(j || {}).flat(); const by = {};
+    for(const a of arr) if(a && a.airport) (by[a.airport] = by[a.airport] || []).push(a);
+    atisAll = by; atisAllT = Date.now(); return atisAll;
+  }).catch(() => null).finally(() => { atisAllP = null; });
+  return atisAllP;
+}
+function rwSummary(icao){
+  if(!atisAll) return '';
+  const L = atisAll[icao]; if(!L) return 'no D-ATIS now';
+  const land = new Set(), dep = new Set(); let closed = false;
+  for(const a of L){ const p = atisParse(a.datis || ''); p.land.forEach(r => land.add(r)); p.dep.forEach(r => dep.add(r)); if(/\b(?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b/.test(a.datis || '')) closed = true; }
+  if(closed) return 'Airport closed';
+  const parts = [], L1 = [...land], D1 = [...dep];
+  if(sameRw(L1, D1)) parts.push('Ldg/Dep ' + L1.join(' '));
+  else { if(L1.length) parts.push('Ldg ' + L1.join(' ')); if(D1.length) parts.push('Dep ' + D1.join(' ')); }
+  return parts.join(' · ') || 'runways not detected';
+}
+// How often each airport's ATIS was loaded (by you, not auto-refresh). 3+ loads = "frequent": listed first.
+const DATIS_FREQ_MIN = 3;
+let datisUse = {}; try{ datisUse = JSON.parse(localStorage.getItem('edct_atis_use') || '{}') || {}; }catch{}
+const datisBump = icao => { datisUse[icao] = (datisUse[icao] || 0) + 1; try{ localStorage.setItem('edct_atis_use', JSON.stringify(datisUse)); }catch{} };
+const isFreq = a => (datisUse[a.icao] || 0) >= DATIS_FREQ_MIN;
+const freqFirst = arr => [...arr.filter(isFreq).sort((a, b) => datisUse[b.icao] - datisUse[a.icao] || a.lid.localeCompare(b.lid)), ...arr.filter(a => !isFreq(a))];
 function datisMatch(q){
-  q = (q || '').trim().toUpperCase(); if(!q) return null;
-  return DATIS_APTS.find(a => a.lid === q || a.icao === q)
-    || DATIS_APTS.find(a => a.lid.startsWith(q)) || DATIS_APTS.find(a => a.icao.startsWith(q))
-    || DATIS_APTS.find(a => a.city.toUpperCase().startsWith(q)) || null;
+  q = (q || '').trim().toUpperCase(); if(!q) return null; q = DATIS_OLD[q] || q;
+  return DATIS_APTS.find(a => a.lid === q || a.icao === q) || datisMatches(q)[0] || null;
 }
 const datisResolve = q => { const a = datisMatch(q); return a ? a.icao : datisKey0(q); };
 const datisKey0 = code => { code = (code || '').trim().toUpperCase(); if(code.length === 3) return DATIS_ICAO[code] || 'K' + code; return code; };
@@ -1492,10 +1528,9 @@ const datisKey = q => { const t = (q || '').trim().toUpperCase(); return (t.leng
 // Tab or → accepts the ghost, ↑/↓ moves in the list, Enter loads, Esc closes the list.
 function datisMatches(q){
   q = (q || '').trim().toUpperCase();
-  if(!q) return DATIS_APTS.slice();
+  if(!q) return freqFirst(DATIS_APTS);
   const by = f => DATIS_APTS.filter(f);
-  const out = [...by(a => a.lid.startsWith(q)), ...by(a => a.icao.startsWith(q)), ...by(a => a.city.toUpperCase().startsWith(q)), ...by(a => a.city.toUpperCase().includes(q))];
-  return [...new Set(out)];
+  return freqFirst([...new Set([...by(a => a.lid.startsWith(q)), ...by(a => a.icao.startsWith(q))])]);
 }
 function acSetup(inp, go){
   const ghost = inp.previousElementSibling, list = inp.nextElementSibling, btn = list.nextElementSibling;
@@ -1504,12 +1539,14 @@ function acSetup(inp, go){
     const Q = q.toUpperCase(), a = items[0]; if(!q || !a) return '';
     if(a.lid.startsWith(Q)) return q + a.lid.slice(q.length);
     if(a.icao.startsWith(Q)) return q + a.icao.slice(q.length);
-    if(a.city.toUpperCase().startsWith(Q)) return q + a.city.slice(q.length) + '  ' + a.lid;
     return '';
   };
   const hide = () => { list.hidden = true; idx = -1; };
   const draw = () => {
-    list.innerHTML = items.map((a, i) => `<div data-i="${i}" class="${i === idx ? 'on' : ''}"><b>${a.lid}</b><span>${a.icao} · ${esc(a.city)}</span></div>`).join('');
+    let nF = 0; while(nF < items.length && isFreq(items[nF])) nF++;   // frequent airports are always first
+    const row = (a, i) => `<div data-i="${i}" class="${i === idx ? 'on' : ''}"><b>${a.lid}</b><span>${i < nF ? a.icao : a.icao + ' · ' + esc(a.city)}</span>${i < nF ? `<i class="acrw">${esc(rwSummary(a.icao) || '…')}</i>` : ''}</div>`;
+    if(nF && !atisAllFresh()) getAtisAll().then(() => { if(!list.hidden) draw(); });
+    list.innerHTML = nF ? `<p class="acsec">Frequent</p>${items.slice(0, nF).map(row).join('')}${items.length > nF ? `<p class="acsec">All A–Z</p>${items.slice(nF).map((a, i) => row(a, i + nF)).join('')}` : ''}` : items.map(row).join('');
     const on = list.querySelector('.on'); if(on) on.scrollIntoView({ block: 'nearest' });
   };
   const update = () => {
@@ -1528,7 +1565,7 @@ function acSetup(inp, go){
     e.preventDefault();
     if(!list.hidden){ hide(); return; }
     const q = inp.value.trim().toUpperCase(), exact = q && DATIS_APTS.some(a => a.lid === q || a.icao === q);
-    items = exact ? DATIS_APTS.slice() : datisMatches(q); idx = -1;
+    items = exact ? datisMatches('') : datisMatches(q); idx = -1;
     if(document.activeElement !== inp) inp.focus();
     list.hidden = !items.length; draw();
   });
@@ -1549,24 +1586,27 @@ function acSetup(inp, go){
 }
 const DATIS_TYPE = { arr: 'Arrival', dep: 'Departure', combined: 'Arrival / departure' };
 // --- ATIS text -> parts: header, METAR, the rest; plus runway use and decoded weather ---
-const rwList = s => (s.match(/\b\d{1,2}[LRC]?\b/g) || []).filter(x => +x.replace(/\D/g, '') >= 1 && +x.replace(/\D/g, '') <= 36);
+const rwList = s => (s.match(/\b\d{1,2}[LRC]?\b/g) || []).map(x => x.replace(/^0(?=\d)/, '')).filter(x => +x.replace(/\D/g, '') >= 1 && +x.replace(/\D/g, '') <= 36);
 // Runway wording variants -> "RWY 34L": RUNWAY, RWY25 (no space), spelled digits "3 4", LEFT/RIGHT/CENTER.
-const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)\b/g, 'RWY$1').replace(/\bR ?Y(S?)\b/g, 'RWY$1')
-  .replace(/\b(APCHS?|APPS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)((?: EXPECT| EXP| XPECT)?) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|NM|SM)\b))/g, '$1$2 RWY ')
+const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)\b/g, 'RWY$1').replace(/\bR ?Y(S?)(?=\b|\d)/g, 'RWY$1')
+  .replace(/\b(APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)((?: EXPECT| EXP| XPECT)?) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|NM|SM)\b))/g, '$1$2 RWY ')
   .replace(/\b(\d{1,2}[LRC]?) (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\d*)\b/g, '$1').replace(/\b(RWYS?)(\d)/g, '$1 $2')
   .replace(/\b(RWYS?[ ,]+)(\d) (\d)\b/g, '$1$2$3').replace(/\b(\d{1,2}) ?(LEFT|RIGHT|CENTER)\b/g, (m, n, d) => n + d[0])
   .replace(/((?:,|AND|&|\/)\s*(?:RWYS?\s*)?)(\d) (\d)\b/g, '$1$2$3')
+  .replace(/\b(\d{1,2}) ?([LRC])\/([LRC])\b/g, '$1$2/$1$3')   // "16 L/R" -> 16L/16R
+  .replace(/\b(\d{1,2}[LRC])(?= \d{1,2}[LRC]\b)/g, '$1,')   // "18R 18C 18L" -> list
   .replace(/\b(\d{1,2})([LRC])((?:\s*(?:,|AND|&|\/)\s*(?:\d{1,2}[LRC]|LEFT|RIGHT|CENTER))*\s*(?:,|AND|&|\/)\s*)(LEFT|RIGHT|CENTER)\b/g, (m, n, d, mid, side) => n + d + mid.replace(/\b(LEFT|RIGHT|CENTER)\b/g, w => n + w[0]) + n + side[0]);
 // Context of one runway mention. before: sentence text before it; after: text after it.
 // 'closed' = runway closure; 'info' = not a runway in use (taxiway note, caution, condition report,
 // equipment out of service, approach not authorized); null = normal mention.
-const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPI|VASI|REILS?|RAILS?|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE|SENSITIVE|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED)\b/;
+const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPIS?|VASIS?|REILS?|RAILS?|INSTALLED|ALIGNMENT|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE SENSITIVE|NSE SENSI|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED|APPROACH END|APCH END|DEPARTURE END|DEP END|BAK\d*|MAAS|ARRESTING|CABLE|EMAS)\b/;
 function rwCtx(before, after){
   const clause = before.split(/[.,]/).pop();
-  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT)\b/.test(clause)) return 'info';
+  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT|BTN|BTWN|BETWEEN|NO)\b/.test(clause)) return 'info';
   const cm = /^([^.]{0,40}?)\b(CLSD|CLOSED)\b/.exec(after);
   if(cm && !/\b(TWY|TWYS|TAXIWAY|BTN|BETWEEN|AT|FM|FROM|HOLDING|HOLD|PAD|PADS|RAMP|APRON|EXIT|SHOULDER|SHOULDERS|LGTS|LIGHTS|SIGN|SIGNS|MARKINGS?|PAPI|ALS|ILS|LOC|GS)\b/.test(cm[1])) return 'closed';
   // Condition reports also after a comma ("RWY 10L, COND CODE 5 5 5"); weaker words (TWR FREQ) only without one.
+  if(/^[\s,]*\d\s*[,\/]?\s*\d\s*[,\/]?\s*\d\b/.test(after)) return 'info';   // "RWY 7L 5 5 5"
   return RW_INFO.test(after) || /^\s*,\s*(CONDITION|COND|RCC|RWYCC|BRAKING|FICON)\b/.test(after) ? 'info' : null;
 }
 function atisParse(t){
@@ -1579,7 +1619,7 @@ function atisParse(t){
   const land = new Set(), dep = new Set(), clsd = new Set(), appr = [];
   // Each runway is assigned by the nearest landing / departure word before it in the sentence
   // (or after it, e.g. "ILS RY 28R APP IN USE"). Condition reports, equipment notes and closures are not "in use".
-  const KW_L = /\b(ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|APCHS?|APPS?|APPROACH(?:ES)?|LDG|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
+  const KW_L = /\b(ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|APCHS?|APPS?|APRS?|APPROACH(?:ES)?|LDG|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTS?|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
   const modeOf = seg => ({ L: KW_L.test(seg), D: KW_D.test(seg) });
   for(const sen of body.split(/\.\s+|\.\.\./)){
     const sx = rwNorm(sen.trim()); if(!sx) continue;
@@ -1624,9 +1664,9 @@ function atisParse(t){
   return { header, metar, body, land: [...land], dep: [...dep], clsd: [...clsd], appr: [...new Set(appr)], W };
 }
 // Highlight runway numbers in raw ATIS text (escaped HTML in, HTML out), keeping the original wording.
-const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
-const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b))([ ,]*)(' + RW_TOK + '(?:\\s*(?:,|AND|&amp;|\\/)\\s*(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
-const RW_ONE = /\b(?:(?:\d \d|\d{1,2})(?: ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|(?:LEFT|RIGHT|CENTER)\b)/g;
+const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
+const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=\\d{1,2}[LRC]\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
+const RW_ONE = /(?:(?<!\d)(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
 // A runway list followed (same sentence, within a few words, no taxiway in between) by CLSD/CLOSED is shown red.
 // Only runways in use (inUse set, e.g. {'34L','25'}) are highlighted blue; other mentions stay plain.
 const rwKey = n => n.replace(/ ?(LEFT|RIGHT|CENTER)$/, (m, d) => d[0]).replace(/ /g, '').replace(/^0/, '');
@@ -1636,11 +1676,15 @@ const hiRw = (h, inUse = new Set()) => h.replace(RW_RE, (all, a, sp, list, off, 
   let lastNum = '';   // "17R AND LEFT": a bare side reuses the last runway number
   return a + sp + list.replace(RW_ONE, n => {
     let k;
-    if(/^\d/.test(n)){ k = rwKey(n); lastNum = k.replace(/[LRC]$/, ''); } else { if(!lastNum) return n; k = lastNum + n[0]; }
+    const lr = /^(\d{1,2}) ?([LRC])\/([LRC])$/.exec(n);   // "16 L/R"
+    if(lr){ lastNum = lr[1]; const a1 = lr[1] + lr[2], a2 = lr[1] + lr[3]; k = inUse.has(a1) ? a1 : a2; }
+    else if(/^\d/.test(n)){ k = rwKey(n); lastNum = k.replace(/[LRC]$/, ''); } else { if(!lastNum) return n; k = lastNum + n[0]; }
     const use = inUse.has(k) || (/^\d+$/.test(k) && [...inUse].some(o => o.length === k.length + 1 && o.startsWith(k)));
     return (x || (!info && use)) ? `<b class="rw${x}">${n}</b>` : n;
   });
 }).replace(/(class="rw rwx">[^<]*<\/b>)([^.<]{0,40}?)\b(CLSD|CLOSED)\b/g, '$1$2<span class="clsdw">$3</span>');
+// Same runways for landing and departing (any order): shown as one row.
+const sameRw = (a, b) => a.length > 0 && a.length === b.length && a.every(r => b.includes(r));
 function atisMetarEnd(t){
   const alt = /\bA\d{4}\b(?:\s*\([A-Z ]+\))?/.exec(t);
   if(!alt) return -1;
@@ -1651,16 +1695,22 @@ function atisCard(a){
   const t = String(a.datis || '').trim(), p = atisParse(t), cut = atisMetarEnd(t);
   const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => `<b>${esc(r)}</b>`).join('')}</div>` : '';
   const use = new Set([...p.land, ...p.dep].map(rwKey));
-  const raw = cut > 0 ? `<mark>${hiRw(esc(t.slice(0, cut)), use)}</mark>${hiRw(esc(t.slice(cut)), use)}` : hiRw(esc(t), use);
+  const raw0 = cut > 0 ? `<mark>${hiRw(esc(t.slice(0, cut)), use)}</mark>${hiRw(esc(t.slice(cut)), use)}` : hiRw(esc(t), use);
+  // Airport closed: "ARPT CLSD", "AD CLSD", "AIRPORT CLOSED" -> red banner at the top with that sentence.
+  const apc = /[^.]*\b(?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b[^.]*/.exec(t.slice(Math.max(cut, 0)));
+  const raw = raw0.replace(/\b((?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED))\b/g, '<span class="clsdw">$1</span>');
+  const apcBox = apc ? `<div class="apclsd"><b>⛔ AIRPORT CLOSED</b><span>${esc(apc[0].trim().replace(/^NOTAMS?\.*\s*/, ''))}</span></div>` : '';
   return `<div class="atis">
-    ${p.land.length || p.dep.length ? `<div class="rwbox">${rwRow('🛬', 'Landing', p.land, 'rw-l')}${rwRow('🛫', 'Departing', p.dep, 'rw-d')}</div>` : `<div class="rwbox"><div class="rwrow"><span>${a.type === 'dep' ? '🛫 Departure' : a.type === 'arr' ? '🛬 Arrival' : '📻 ATIS'}</span><small class="small">runways not detected, see text</small></div></div>`}
+    ${apcBox}
+    ${p.land.length || p.dep.length ? `<div class="rwbox">${sameRw(p.land, p.dep) ? rwRow('🛬🛫', 'Landing &amp; departing', p.land, 'rw-l') : rwRow('🛬', 'Landing', p.land, 'rw-l') + rwRow('🛫', 'Departing', p.dep, 'rw-d')}</div>` : apc ? '' : `<div class="rwbox"><div class="rwrow"><span>${a.type === 'dep' ? '🛫 Departure' : a.type === 'arr' ? '🛬 Arrival' : '📻 ATIS'}</span><small class="small">runways not detected, see text</small></div></div>`}
     <div class="atis-t">${raw}</div>
   </div>`;
 }
 // box: element to fill. Remembers the last airport.
-async function datisLoad(code, box = $('atisOut')){
+async function datisLoad(code, box = $('atisOut'), auto = false){
   const key = datisKey(code);
   if(!key){ box.innerHTML = ''; return; }
+  if(!auto && DATIS_APTS.some(a => a.icao === key)) datisBump(key);
   const inp = box === $('atisPOut') ? $('atisPApt') : $('atisApt');
   if(inp && inp.value !== key && datisKey(inp.value) === key) inp.value = key;
   try{ localStorage.setItem('edct_atis_apt', key); }catch{}
@@ -1679,7 +1729,7 @@ async function datisLoad(code, box = $('atisOut')){
     const host = meta || box;
     if(meta) meta.innerHTML = `${esc(key)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a>`;
     else box.insertAdjacentHTML('beforeend', `<div class="small atis-foot">${esc(key)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a></div>`);
-    host.querySelector('[data-re]').onclick = e => { e.preventDefault(); datisLoad(key, box); };
+    host.querySelector('[data-re]').onclick = e => { e.preventDefault(); datisLoad(key, box, true); };
   }catch(e){
     box.innerHTML = `<div class="banner b-bad">Could not load D-ATIS for ${esc(key)}: ${esc(e.message)}.</div><div class="small">The D-ATIS feed (atis.info) may be down. Try again shortly, or get it from ATC / the airport ATIS frequency.</div>`;
   }
@@ -1722,8 +1772,8 @@ function applyAtisView(){
   if(on){
     if($('atisDlg').open) $('atisDlg').close();
     if(!$('atisPApt').value) $('atisPApt').value = ATIS_PARAM || lastAtis();
-    if($('atisPApt').value) datisLoad($('atisPApt').value, $('atisPOut'));
-    clearInterval(atisTimer); atisTimer = setInterval(() => { if($('atisPApt').value) datisLoad($('atisPApt').value, $('atisPOut')); }, 120000);
+    if($('atisPApt').value) datisLoad($('atisPApt').value, $('atisPOut'), true);
+    clearInterval(atisTimer); atisTimer = setInterval(() => { if($('atisPApt').value) datisLoad($('atisPApt').value, $('atisPOut'), true); }, 120000);
     document.title = 'D-ATIS ' + ($('atisPApt').value || '');
     if(ATIS_QS.get('tab') === 'twr' && !atisTwrDone){ atisTwrDone = true; if(ATIS_QS.get('twr')) $('twrApt').value = ATIS_QS.get('twr'); popTab('twr'); }
   }else{ clearInterval(atisTimer); document.title = baseTitle(); }
