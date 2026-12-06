@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.5.6">
+<meta name="app-version" content="2.5.7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -303,10 +303,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.5.6';
+const APP_VERSION = '2.5.7';
 const BUILD_DATE = '2026-12-06';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.5.7', date: '2026-12-06', notes: [ 'Tower hours: link to the airport\'s page in the FAA Chart Supplement search (current edition; the airport PDF is one click from there). The edition number is worked out from the date, so the link stays current.' ] },
   { v: '2.5.6', date: '2026-12-06', notes: [ 'D-ATIS fixes from a check of every airport on the live feed: "RNAV OFF THE GROUND DEPTG RWY 8R" is a departure, not landing (ATL; the nearest landing / departure word wins); "SIMUL DEPS IN USE, EXPECT 19L, 18" (CLT); "ARVNG AND DEPG" (BUR); "LND RY 4" (LGA); "7R, 7L APPROACHES IN USE" (ANC); "APPCHS" (MCO).', 'Not runways in use (no highlight): tower frequency notes "TWR FREQ FOR RWY 10L" (FLL, PDX), "RUNWAY 8L/26R IS NOT GROOVED" and "HOLD SHORT OF RWY 9 IS 8100FT" (MIA).' ] },
   { v: '2.5.5', date: '2026-12-06', notes: [ 'Airport closed ("ARPT CLSD", "AD CLSD", "AIRPORT CLOSED") shown as a red AIRPORT CLOSED banner at the top of the ATIS with that NOTAM line; the phrase is red in the text, and the "runways not detected" box is hidden.', 'Tower hours note shortened ("For reference only" is already at the top).', 'Airport list matched to atis.info: Long Beach, Tucson and Fresno removed (no D-ATIS there), Van Nuys added, Palm Beach is KDJT (typing PBI still finds it). Autocomplete matches airport codes only (FAA or ICAO). List is A-Z; airports you have loaded 3+ times show first under "Frequent" (also first in suggestions), each with a plain-text preview of the runways in use (e.g. Ldg 34R 35L · Dep 25 34L).', 'When landing and departing runways are the same, they show as one row: Landing & departing (Ldg/Dep in the preview). Partly different runways stay as two rows.', 'More runway wordings from a check of all 76 airports on atis.info: "RY26L & RY26R", "VIS APR", "JETS DEPART RUNWAYS" (ONT), lists without commas "RY 18R 18C 18L" (MEM), "RWY 16 L/R" (VNY), "RWY 01" shown as 1 (ALB). Not runways in use: taxiway closures between runways (HNL), "NO CAT 3 ILS RUNWAY 30" (OAK), "PAPIS NOT INSTALLED" (OKC), condition codes without the word ("RWY 7L 5 5 5", ANC). "FIELD IS CLOSED" (SAN) also shows AIRPORT CLOSED.', 'Arresting gear / approach-end notes ("RWY 1R APPROACH END BAK14, OTS") no longer highlight the runway.' ] },
   { v: '2.5.4', date: '2026-12-06', notes: [ 'D-ATIS shown as the raw ATIS text: information-letter tile, ARR/DEP label and time header removed. The opening section up to the end of the METAR (after the altimeter) is highlighted; the rest is plain text. Landing / departing runway boxes stay above the text.', 'Source box: D-ATIS source (atis.info) and disclaimer added.', 'Runway detection now reads RUNWAY, RY, "R WY" / "R Y" (broken spacing), RWY25 (no space), "17R AND LEFT" (= 17L) and spelled-out runways such as "RUNWAY 3 4 LEFT", also with "FULL LENGTH" / "AT BRAVO" between runways. Runways in use (landing / departing) are highlighted in the text again; other runway mentions (equipment out of service, obstacles, condition reports and braking action) stay plain.', '"Highlight runways" checkbox under the ATIS (window and pop-out) to turn runway highlighting off; remembered.', 'When no runways are found, the box still shows Arrival or Departure.', 'Loaded time and refresh link moved next to the Highlight runways checkbox.', 'Pop out button in Tower hours too: opens the small window on the Tower hours tab.', 'D-ATIS footer: source, Canada link and Full tool on separate lines.', 'Link to the NAV CANADA ATIS page (AeroView) in the D-ATIS footer, and in the message when a Canadian airport (CY.. / CZ..) is looked up.', 'Pop-out window: tabs to switch between D-ATIS and Tower hours (the airport carries over). On the full site they stay separate pop-ups.', 'Light / dark button in the pop-out window, with its own setting independent of the main tool.', 'D-ATIS footer (window and pop-out) shows the source; "⚠️ For reference only" sits at the top of the Tower hours and D-ATIS windows and the pop-out. Tower hours disclaimer marked with ⚠️.', 'Airport box: list of US airports with D-ATIS drops straight down as you type, with the best match as grey ghost text (LA → LAX, KLA → KLAX, or a city such as Denver). Tab or → accepts, ↑/↓ picks from the list, Enter loads. ▾ button at the right of the box opens the full list.', 'Runways are now assigned to landing or departing by the nearest landing / departure word (also "APP"), so one sentence with approaches and departures (LAX) is split correctly; runways without "RWY" after an approach word ("RNP APCHS 6R", "DEPARTURES IN PROG 25R", "ARR 6, DEP 1", "DEPS EXPECT 1L", "RNAV X 33L") are read too; "ILS RWY 10L IN USE" counts as landing. Not treated as runways in use (no highlight, not in the boxes): taxiway notes ("TWY C NORTH RWY 28R CLOSED" is not a runway closure), cautions, hold-short notes, approaches NOT AUTHORIZED, IM / OM and centerline lights OTS, DISREGARD notes, RAIL / REIL lights, marking / lead-off / centerline notes ("CL MARKINGS OBSCURED"), midpoint RVR, noise-sensitive notes, frequency notes ("RWY 17R AND RWY 17C TWR FREQ"), departure turn instructions ("RWY 20L DEPTS TURN LEFT") and "for correct RWY identification" notes; a closed runway never shows as in use. "RUNWAY 9R HOLDING PAD CLSD" (holding pad, exit, shoulder, lights, ILS closed) is not a runway closure. Approach line removed from the runway box (runways only).', 'Closed runways (e.g. "RWY 16R CLSD") highlighted in red; closed taxiways are not highlighted.' ] },
@@ -1442,6 +1443,17 @@ function towerLine(code){
   return `<span class="${t.cls}"><b>${esc(t.head)}</b></span>${t.sub ? `<br><span class="small">${esc(t.sub)}</span>` : ''}`;
 }
 const twrStale = () => Date.now() > TWR_EFF + 28 * 86400000;
+// FAA Chart Supplement edition for a date. Editions change every 56 days at 0901Z and are numbered by
+// AIRAC cycle (YY + cycle of the year), e.g. 2611 = 29 Oct 2026, next 2613 = 24 Dec 2026.
+function csCycle(now = Date.now()){
+  const DAY = 864e5, AIRAC0 = Date.UTC(2026, 0, 22, 9, 1);   // AIRAC 2601
+  const CS0 = Date.UTC(2026, 9, 29, 9, 1);                    // Chart Supplement edition 2611
+  const eff = CS0 + Math.floor((now - CS0) / (56 * DAY)) * 56 * DAY;
+  const n = Math.round((eff - AIRAC0) / (28 * DAY)), y = new Date(eff).getUTCFullYear();
+  const first = Math.ceil((Date.UTC(y, 0, 1) - AIRAC0) / (28 * DAY));   // first AIRAC cycle of that year
+  return { id: String(y % 100).padStart(2, '0') + String(n - first + 1).padStart(2, '0'), eff };
+}
+const csLink = code => { const c = csCycle(); return `https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dafd/search/results/?cycle=${c.id}&ident=${encodeURIComponent(code)}`; };
 function twrRender(code){
   const box = $('twrOut'); code = (code || '').trim().toUpperCase();
   if(!code){ box.innerHTML = ''; return; }
@@ -1454,7 +1466,8 @@ function twrRender(code){
       <tr><td>FAA text</td><td>${esc(i.raw)} <span class="small">(${/Z/.test(i.raw) ? 'Z = UTC, Z++ = 1 h earlier in DST' : 'local time'})</span></td></tr>
       <tr><td>Local time</td><td>${esc(i.abbr || 'time zone unknown')}${i.zone ? ' · ' + esc(i.zone) : ''}</td></tr>
     </table>`}
-    ${t.sub && i.kind !== 'text' ? `<div class="small" style="margin-top:6px">${esc(t.sub)}</div>` : ''}`;
+    ${t.sub && i.kind !== 'text' ? `<div class="small" style="margin-top:6px">${esc(t.sub)}</div>` : ''}
+    ${/^[A-Z0-9]{3,4}$/.test(code) ? `<div class="small" style="margin-top:6px"><a href="${csLink(code)}" target="_blank" rel="noopener">📖 Chart Supplement: ${esc(code)} ↗</a> <span class="muted">(FAA, edition eff ${new Date(csCycle().eff).toISOString().slice(0, 10)})</span></div>` : ''}`;
 }
 // Full site: Tower hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
