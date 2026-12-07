@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.5.7">
+<meta name="app-version" content="2.5.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -303,10 +303,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.5.7';
+const APP_VERSION = '2.5.8';
 const BUILD_DATE = '2026-12-06';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.5.8', date: '2026-12-06', notes: [ 'Fix (phones / tablets): D-ATIS and Tower hours windows closed right after opening. The on-screen keyboard made the page look like a small window, which switched to the ATIS-only view. That automatic switch now happens only with a mouse / trackpad (desktop window resized small); on touch screens the windows stay open, and the boxes no longer grab focus, so the keyboard does not pop up by itself. Pop out still opens the ATIS-only view.' ] },
   { v: '2.5.7', date: '2026-12-06', notes: [ 'Tower hours: link to the airport\'s page in the FAA Chart Supplement search (current edition; the airport PDF is one click from there). The edition number is worked out from the date, so the link stays current.' ] },
   { v: '2.5.6', date: '2026-12-06', notes: [ 'D-ATIS fixes from a check of every airport on the live feed: "RNAV OFF THE GROUND DEPTG RWY 8R" is a departure, not landing (ATL; the nearest landing / departure word wins); "SIMUL DEPS IN USE, EXPECT 19L, 18" (CLT); "ARVNG AND DEPG" (BUR); "LND RY 4" (LGA); "7R, 7L APPROACHES IN USE" (ANC); "APPCHS" (MCO).', 'Not runways in use (no highlight): tower frequency notes "TWR FREQ FOR RWY 10L" (FLL, PDX), "RUNWAY 8L/26R IS NOT GROOVED" and "HOLD SHORT OF RWY 9 IS 8100FT" (MIA).' ] },
   { v: '2.5.5', date: '2026-12-06', notes: [ 'Airport closed ("ARPT CLSD", "AD CLSD", "AIRPORT CLOSED") shown as a red AIRPORT CLOSED banner at the top of the ATIS with that NOTAM line; the phrase is red in the text, and the "runways not detected" box is hidden.', 'Tower hours note shortened ("For reference only" is already at the top).', 'Airport list matched to atis.info: Long Beach, Tucson and Fresno removed (no D-ATIS there), Van Nuys added, Palm Beach is KDJT (typing PBI still finds it). Autocomplete matches airport codes only (FAA or ICAO). List is A-Z; airports you have loaded 3+ times show first under "Frequent" (also first in suggestions), each with a plain-text preview of the runways in use (e.g. Ldg 34R 35L · Dep 25 34L).', 'When landing and departing runways are the same, they show as one row: Landing & departing (Ldg/Dep in the preview). Partly different runways stay as two rows.', 'More runway wordings from a check of all 76 airports on atis.info: "RY26L & RY26R", "VIS APR", "JETS DEPART RUNWAYS" (ONT), lists without commas "RY 18R 18C 18L" (MEM), "RWY 16 L/R" (VNY), "RWY 01" shown as 1 (ALB). Not runways in use: taxiway closures between runways (HNL), "NO CAT 3 ILS RUNWAY 30" (OAK), "PAPIS NOT INSTALLED" (OKC), condition codes without the word ("RWY 7L 5 5 5", ANC). "FIELD IS CLOSED" (SAN) also shows AIRPORT CLOSED.', 'Arresting gear / approach-end notes ("RWY 1R APPROACH END BAK14, OTS") no longer highlight the runway.' ] },
@@ -1471,7 +1472,7 @@ function twrRender(code){
 }
 // Full site: Tower hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
-$('twrBtn').onclick = () => { $('twrDlg').showModal(); $('twrApt').focus(); };
+$('twrBtn').onclick = () => { $('twrDlg').showModal(); softFocus($('twrApt')); };
 $('twrClose').onclick = () => $('twrDlg').close();
 $('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twrDlg').close(); });
 function popTab(which){
@@ -1481,7 +1482,7 @@ function popTab(which){
   if(t){
     if(!$('twrApt').value && $('atisPApt').value) $('twrApt').value = $('atisPApt').value.trim().toUpperCase().replace(/^K(?=[A-Z]{3}$)/, '');
     if($('twrApt').value && !$('twrOut').innerHTML) twrRender($('twrApt').value);
-    $('twrApt').focus();
+    softFocus($('twrApt'));
   }else{
     if(!$('atisPApt').value && $('twrApt').value){ $('atisPApt').value = datisKey($('twrApt').value); datisLoad($('atisPApt').value, $('atisPOut')); }
     $('atisPApt').focus();
@@ -1760,7 +1761,7 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
   }
 }
 const lastAtis = () => { try{ return localStorage.getItem('edct_atis_apt') || ''; }catch{ return ''; } };
-$('atisBtn').onclick = () => { $('atisDlg').showModal(); if(!$('atisApt').value) $('atisApt').value = lastAtis(); $('atisApt').focus(); };
+$('atisBtn').onclick = () => { $('atisDlg').showModal(); if(!$('atisApt').value) $('atisApt').value = lastAtis(); softFocus($('atisApt')); };
 $('atisClose').onclick = () => $('atisDlg').close();
 $('atisDlg').addEventListener('click', e => { if(e.target === $('atisDlg')) $('atisDlg').close(); });
 $('atisGo').onclick = () => datisLoad($('atisApt').value);
@@ -1787,8 +1788,12 @@ let ATIS_POP = ATIS_QS.has('atis');
 try{ if(ATIS_POP) sessionStorage.setItem('edct_atis_pop', '1'); else ATIS_POP = sessionStorage.getItem('edct_atis_pop') === '1' && window.name === 'edct_atis'; }catch{}
 const ATIS_PARAM = (ATIS_QS.get('atis') || '').replace(/^pop$/i, '');
 let atisOnly = false, atisTimer = null, atisTwrDone = false;
+const TOUCH = matchMedia('(pointer: coarse)').matches || (matchMedia('(hover: none)').matches && 'ontouchstart' in window);
+// Focus a box only where it will not pop up an on-screen keyboard.
+const softFocus = el => { if(!TOUCH) el.focus(); };
 function applyAtisView(){
-  const small = innerWidth <= 720 && innerHeight <= 620;
+  // Desktop only: a phone's on-screen keyboard also makes the window short, which must not switch views.
+  const small = innerWidth <= 720 && innerHeight <= 620 && !TOUCH;
   const on = ATIS_POP || small;
   if(on === atisOnly) return;
   atisOnly = on; document.body.classList.toggle('atis-only', on);
