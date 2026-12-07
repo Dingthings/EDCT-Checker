@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.0">
+<meta name="app-version" content="2.6.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -125,6 +125,7 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 .xwRaw mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:3px}
 #xwEta.bad{border-color:var(--bad)}
 .xwSum{margin:6px 0}
+.xwLbl{margin-top:4px;font-weight:600}
 .xwWrap{overflow-x:auto}
 .xwT{border-collapse:collapse;font-size:13px;white-space:nowrap}
 .xwT th,.xwT td{border:1px solid var(--line);padding:3px 7px;text-align:center}
@@ -352,10 +353,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.1';
 const BUILD_DATE = '2026-12-07';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.1', date: '2026-12-07', notes: [ 'Wind Calc: METAR and TAF are always shown for each airport (or a note when one is not available). METARs now come from the Iowa Environmental Mesonet in one request for all airports, so AWOS fields such as XWA that have no METAR text on NWS get the full current METAR (NWS is the fallback); TAF stays from NWS.' ] },
   { v: '2.6.0', date: '2026-12-07', notes: [ 'New 💨 Wind Calc button: enter one or more airports (e.g. DEN COS APA) and every runway at least 5000 ft long and 100 ft wide (FAA runway data built in, like the tower hours) is checked against the current METAR with your own crosswind and tailwind limits. Enter an ETA (HHMM Z) to also check the TAF line in effect then (plus any TEMPO / PROB covering it); the full TAF is shown with that line marked. Each runway end shows ✓ / ✗ with headwind or tailwind and crosswind, and a summary lists the runways within limits. Gusts and variable winds (180V240) count as the worst case, VRB as full crosswind and tailwind; a manual wind (e.g. 27015G25) can be entered instead. Limits, minimum length / width and the airport list are remembered; changing them redraws at once (weather is kept for 5 minutes). Weather from NWS (api.weather.gov).' ] },
   { v: '2.5.10', date: '2026-12-07', notes: [ 'D-ATIS: runway surface reports ("RWY 23 BARE AND WET", dry, snow, ice, slush, frost, compacted, % covered) are not highlighted as runways in use (BUF), nor are condition codes written "RWY 16 CC 5, 5, 5" (PVD).', '"VIS 26R, VIS 27L, VIS 28" (visual approach, ATL) counts as landing.', 'A localizer frequency after the runways (DTW "SIMUL VISUAL RY 21L, RY 22R USE Z LOC FREQ 111.95 APCH IN USE") no longer hides them; only tower / ground / clearance frequency notes do.' ] },
   { v: '2.5.9', date: '2026-12-06', notes: [ 'D-ATIS: spelled-out runway pairs such as "RWY 1 6 LEFT 3 4 RIGHT CLOSED" (DEN) now read as 16L and 34R, so both ends show as closed.', 'Cautions after a runway ("ALL RWY 8 ARRIVALS USE CAUTION FOR VNY EAST TRAFFIC PATTERN", BUR) no longer highlight it.', 'A runway assigned for landing or departure that the same ATIS also lists as closed (CLT "DEPS EXPECT 18" with "RWY 19L, 18 CLSD") stays in the box with a red outline and ⚠, instead of disappearing.', '"PAEW OFF DEP END RWY 26 ON RWY 17 35" (PHL, work in progress) is not a departure runway.', 'Runways in a sentence with DISREGARD (IAD "RNAV Y RWY 19C, RNAV Z RWY 19C, DISREGARD NOTE") are chart notes, not runways in use.', 'Airport list: an airport you have typed in full (DEN / KDEN) stays in the list, highlighted, instead of the list closing; ▾ also highlights the current airport.', 'D-ATIS: "VISA" / "VA" (visual approach) count as landing (OKC "SIMUL VISA RWY 35L AND RWY 35R"); runways only "AVBL ON RQ" (on request) are not in use.' ] },
@@ -3262,6 +3264,23 @@ function xwSave(){
   return s;
 }
 async function xwJson(url){ const r = await fetch(url, { headers: { Accept: 'application/geo+json' } }); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+// Latest METARs for several airports in one request (Iowa Environmental Mesonet ASOS archive, CORS-enabled,
+// has the raw METAR for every ASOS / AWOS; NWS api.weather.gov often has no raw text for AWOS fields).
+const iemId = icao => icao[0] === 'K' ? icao.slice(1) : icao;
+async function xwMetarsIem(icaos){
+  const q = icaos.map(i => 'station=' + encodeURIComponent(iemId(i))).join('&');
+  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC`);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const best = {};
+  for(const line of (await r.text()).trim().split('\n').slice(1)){
+    const [st, valid, raw] = line.split(',');
+    if(!raw || !xwParseWind(raw)) continue;
+    if(!best[st] || valid > best[st].valid) best[st] = { valid, raw };
+  }
+  const out = {};
+  for(const i of icaos){ const b = best[iemId(i)]; if(b) out[i] = { raw: b.raw.replace(/\s+/g, ' ').trim(), time: Date.parse(b.valid.replace(' ', 'T') + 'Z'), wind: xwParseWind(b.raw), src: 'IEM' }; }
+  return out;
+}
 async function xwMetar(icao){
   const j = await xwJson(`https://api.weather.gov/stations/${icao}/observations?limit=30`);
   const f = (j.features || []).map(x => x.properties);
@@ -3304,10 +3323,11 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     for(const p of used) cols.push({ label: `ETA ${xwTime(eta)} · ${p.kind === 'tempo' ? p.label : 'TAF'}`, sub: p.wind.txt, wind: p.wind });
   }
   let h = `<div class="xwApt"><div class="xwHead"><b>${esc(apt.icao || apt.lid)}</b>${apt.icao && apt.lid !== apt.icao.slice(1) ? ` <span class="muted small">(${esc(apt.lid)})</span>` : ''}</div>`;
-  if(met && met.err) h += `<div class="small no">METAR: ${esc(met.err)}</div>`;
-  if(met && met.raw) h += `<div class="xwRaw"><div>${esc(met.raw)}</div></div>`;
-  if(taf && taf.err) h += `<div class="small no">TAF: ${esc(taf.err)}</div>`;
-  if(taf && taf.raw) h += `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>`;
+  const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
+  h += lbl('METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
+    : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
+    : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
+  h += lbl('TAF') + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   if(!ends.length) return h + `<div class="small">No runway ≥ ${s.len} × ${s.wid} ft.</div></div>`;
   if(!cols.length) return h + `<div class="small">No wind to check.</div></div>`;
@@ -3320,11 +3340,16 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
 }
 // Weather is cached for 5 min, so changing a limit, checkbox or ETA redraws at once without reloading.
 const xwCache = {};
-async function xwWx(icao, force){
-  const c = xwCache[icao];
-  if(c && !force && Date.now() - c.t < 5 * 60000) return c;
-  const [met, taf] = await Promise.all([xwMetar(icao).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message })), xwTaf(icao).catch(e => ({ err: e.message }))]);
-  return (xwCache[icao] = { met, taf, t: Date.now() });
+const xwFresh = icao => xwCache[icao] && Date.now() - xwCache[icao].t < 5 * 60000;
+async function xwLoad(icaos){
+  if(!icaos.length) return;
+  const iem = await xwMetarsIem(icaos).catch(() => ({}));
+  await Promise.all(icaos.map(async icao => {
+    const [met, taf] = await Promise.all([
+      iem[icao] || xwMetar(icao).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message })),
+      xwTaf(icao).catch(e => ({ err: e.message === 'no TAF' ? 'no TAF issued for this airport' : e.message }))]);
+    xwCache[icao] = { met, taf, t: Date.now() };
+  }));
 }
 let xwSeq = 0;
 async function xwRun(force){
@@ -3336,13 +3361,13 @@ async function xwRun(force){
   if(mv){ manual = xwParseWind(/KT$|MPS$/.test(mv) ? mv : mv + 'KT'); if(!manual){ out.innerHTML = '<div class="small no">Manual wind: use e.g. 27015G25 or VRB05.</div>'; return; } }
   const ev = $('xwEta').value.trim(), eta = ev ? xwEta(ev) : null;
   $('xwEta').classList.toggle('bad', !!ev && !eta);
-  const need = codes.map(rwyApt).filter(a => a && a.icao && (force || !xwCache[a.icao] || Date.now() - xwCache[a.icao].t >= 5 * 60000));
+  const need = [...new Set(codes.map(rwyApt).filter(a => a && a.icao && (force || !xwFresh(a.icao))).map(a => a.icao))];
   if(need.length && !out.innerHTML) out.innerHTML = '<div class="small">Loading…</div>';
-  if(need.length) $('xwMeta').textContent = 'Loading…';
+  if(need.length){ $('xwMeta').textContent = 'Loading…'; await xwLoad(need); }
   const parts = await Promise.all(codes.map(async code => {
     const apt = rwyApt(code);
     if(!apt) return `<div class="xwApt"><div class="xwHead"><b>${esc(code)}</b></div><div class="small">Not in the FAA runway list (airports with a runway ≥ 5000 × 100 ft).</div></div>`;
-    const wx = apt.icao ? await xwWx(apt.icao, force) : { met: manual ? null : { err: 'no weather station for this airport' }, taf: null };
+    const wx = apt.icao ? xwCache[apt.icao] : { met: manual ? null : { err: 'no weather station for this airport' }, taf: null };
     return xwRenderApt(apt, s, wx.met, wx.taf, manual, eta);
   }));
   if(seq !== xwSeq) return;          // a newer run started meanwhile
@@ -3355,7 +3380,7 @@ function xwInit(){
   const s = xwSettings();
   $('xwApts').value = s.apts; $('xwX').value = s.xw; $('xwT').value = s.tw; $('xwLen').value = s.len; $('xwWid').value = s.wid;
   $('xwGust').checked = s.gust;
-  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div>Weather: <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS api.weather.gov</a></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;
+  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div>Weather: METAR <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> (NWS if missing), TAF <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS api.weather.gov</a></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;
 }
 $('xwBtn').onclick = () => { $('xwDlg').showModal(); softFocus($('xwApts')); if($('xwApts').value && !$('xwOut').innerHTML) xwRun(); };
 $('xwClose').onclick = () => $('xwDlg').close();

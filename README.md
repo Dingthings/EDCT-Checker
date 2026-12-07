@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.0** | 2026-12-07 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.1** | 2026-12-07 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.1 (2026-12-07)
+- Wind Calc: METAR and TAF are always shown for each airport (or a note when one is not available). METARs now come from the Iowa Environmental Mesonet in one request for all airports, so AWOS fields such as XWA that have no METAR text on NWS get the full current METAR (NWS is the fallback); TAF stays from NWS.
 
 ### v2.6.0 (2026-12-07)
 - New 💨 Wind Calc button: enter one or more airports (e.g. DEN COS APA) and every runway at least 5000 ft long and 100 ft wide (FAA runway data built in, like the tower hours) is checked against the current METAR with your own crosswind and tailwind limits. Enter an ETA (HHMM Z) to also check the TAF line in effect then (plus any TEMPO / PROB covering it); the full TAF is shown with that line marked. Each runway end shows ✓ / ✗ with headwind or tailwind and crosswind, and a summary lists the runways within limits. Gusts and variable winds (180V240) count as the worst case, VRB as full crosswind and tailwind; a manual wind (e.g. 27015G25) can be entered instead. Limits, minimum length / width and the airport list are remembered; changing them redraws at once (weather is kept for 5 minutes). Weather from NWS (api.weather.gov).
