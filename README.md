@@ -5,11 +5,20 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.4.8** | 2026-12-04 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.5.8** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.5.9 (2026-12-06)
+- D-ATIS: spelled-out runway pairs such as "RWY 1 6 LEFT 3 4 RIGHT CLOSED" (DEN) now read as 16L and 34R, so both ends show as closed.
+- Cautions after a runway ("ALL RWY 8 ARRIVALS USE CAUTION FOR VNY EAST TRAFFIC PATTERN", BUR) no longer highlight it.
+- A runway assigned for landing or departure that the same ATIS also lists as closed (CLT "DEPS EXPECT 18" with "RWY 19L, 18 CLSD") stays in the box with a red outline and ⚠, instead of disappearing.
+- "PAEW OFF DEP END RWY 26 ON RWY 17 35" (PHL, work in progress) is not a departure runway.
+- Runways in a sentence with DISREGARD (IAD "RNAV Y RWY 19C, RNAV Z RWY 19C, DISREGARD NOTE") are chart notes, not runways in use.
+- Airport list: an airport you have typed in full (DEN / KDEN) stays in the list, highlighted, instead of the list closing; ▾ also highlights the current airport.
+- D-ATIS: "VISA" / "VA" (visual approach) count as landing (OKC "SIMUL VISA RWY 35L AND RWY 35R"); runways only "AVBL ON RQ" (on request) are not in use.
 
 ### v2.5.8 (2026-12-06)
 - Fix (phones / tablets): D-ATIS and Tower hours windows closed right after opening. The on-screen keyboard made the page look like a small window, which switched to the ATIS-only view. That automatic switch now happens only with a mouse / trackpad (desktop window resized small); on touch screens the windows stay open, and the boxes no longer grab focus, so the keyboard does not pop up by itself. Pop out still opens the ATIS-only view.

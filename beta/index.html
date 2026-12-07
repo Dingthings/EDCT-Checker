@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.5.8">
+<meta name="app-version" content="2.5.9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -42,6 +42,7 @@ input{text-transform:uppercase}
 .acl{position:absolute;top:calc(100% + 2px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:264px;overflow-y:auto}
 .acl div{padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
 .acl div b{min-width:42px}.acl div span{color:var(--mut);font-size:13px}
+.rwrow b.cx{border-color:var(--bad);color:var(--bad)}
 .acl .acrw{margin-left:auto;font-style:normal;font-size:12px;color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums}
 .acl .acsec{margin:0;padding:5px 10px 3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-top:1px solid var(--line)}
 .acl .acsec:first-child{border-top:0}
@@ -303,10 +304,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.5.8';
+const APP_VERSION = '2.5.9';
 const BUILD_DATE = '2026-12-06';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.5.9', date: '2026-12-06', notes: [ 'D-ATIS: spelled-out runway pairs such as "RWY 1 6 LEFT 3 4 RIGHT CLOSED" (DEN) now read as 16L and 34R, so both ends show as closed.', 'Cautions after a runway ("ALL RWY 8 ARRIVALS USE CAUTION FOR VNY EAST TRAFFIC PATTERN", BUR) no longer highlight it.', 'A runway assigned for landing or departure that the same ATIS also lists as closed (CLT "DEPS EXPECT 18" with "RWY 19L, 18 CLSD") stays in the box with a red outline and ⚠, instead of disappearing.', '"PAEW OFF DEP END RWY 26 ON RWY 17 35" (PHL, work in progress) is not a departure runway.', 'Runways in a sentence with DISREGARD (IAD "RNAV Y RWY 19C, RNAV Z RWY 19C, DISREGARD NOTE") are chart notes, not runways in use.', 'Airport list: an airport you have typed in full (DEN / KDEN) stays in the list, highlighted, instead of the list closing; ▾ also highlights the current airport.', 'D-ATIS: "VISA" / "VA" (visual approach) count as landing (OKC "SIMUL VISA RWY 35L AND RWY 35R"); runways only "AVBL ON RQ" (on request) are not in use.' ] },
   { v: '2.5.8', date: '2026-12-06', notes: [ 'Fix (phones / tablets): D-ATIS and Tower hours windows closed right after opening. The on-screen keyboard made the page look like a small window, which switched to the ATIS-only view. That automatic switch now happens only with a mouse / trackpad (desktop window resized small); on touch screens the windows stay open, and the boxes no longer grab focus, so the keyboard does not pop up by itself. Pop out still opens the ATIS-only view.' ] },
   { v: '2.5.7', date: '2026-12-06', notes: [ 'Tower hours: link to the airport\'s page in the FAA Chart Supplement search (current edition; the airport PDF is one click from there). The edition number is worked out from the date, so the link stays current.' ] },
   { v: '2.5.6', date: '2026-12-06', notes: [ 'D-ATIS fixes from a check of every airport on the live feed: "RNAV OFF THE GROUND DEPTG RWY 8R" is a departure, not landing (ATL; the nearest landing / departure word wins); "SIMUL DEPS IN USE, EXPECT 19L, 18" (CLT); "ARVNG AND DEPG" (BUR); "LND RY 4" (LGA); "7R, 7L APPROACHES IN USE" (ANC); "APPCHS" (MCO).', 'Not runways in use (no highlight): tower frequency notes "TWR FREQ FOR RWY 10L" (FLL, PDX), "RUNWAY 8L/26R IS NOT GROOVED" and "HOLD SHORT OF RWY 9 IS 8100FT" (MIA).' ] },
@@ -1545,7 +1547,9 @@ function datisMatches(q){
   q = (q || '').trim().toUpperCase();
   if(!q) return freqFirst(DATIS_APTS);
   const by = f => DATIS_APTS.filter(f);
-  return freqFirst([...new Set([...by(a => a.lid.startsWith(q)), ...by(a => a.icao.startsWith(q))])]);
+  const list = freqFirst([...new Set([...by(a => a.lid.startsWith(q)), ...by(a => a.icao.startsWith(q))])]);
+  const ex = list.find(a => a.lid === q || a.icao === q);   // the airport already typed stays in the list, first
+  return ex ? [ex, ...list.filter(a => a !== ex)] : list;
 }
 function acSetup(inp, go){
   const ghost = inp.previousElementSibling, list = inp.nextElementSibling, btn = list.nextElementSibling;
@@ -1568,7 +1572,8 @@ function acSetup(inp, go){
     const q = inp.value; items = datisMatches(q); idx = -1;
     const exact = q && DATIS_APTS.some(a => a.lid === q.toUpperCase() || a.icao === q.toUpperCase());
     ghost.value = exact ? '' : ghostFor(q);
-    list.hidden = !q || !items.length || exact || document.activeElement !== inp; draw();
+    if(exact) idx = 0;   // exact match: keep it in the list, highlighted
+    list.hidden = !q || !items.length || document.activeElement !== inp; draw();
   };
   const pick = a => { inp.value = a.icao; ghost.value = ''; hide(); go(); };
   const accept = () => { const g = ghost.value; if(!g) return false; const a = items[0]; inp.value = a.lid.startsWith(inp.value.toUpperCase()) ? a.lid : a.icao; ghost.value = ''; update(); return true; };
@@ -1580,7 +1585,7 @@ function acSetup(inp, go){
     e.preventDefault();
     if(!list.hidden){ hide(); return; }
     const q = inp.value.trim().toUpperCase(), exact = q && DATIS_APTS.some(a => a.lid === q || a.icao === q);
-    items = exact ? datisMatches('') : datisMatches(q); idx = -1;
+    items = exact ? datisMatches('') : datisMatches(q); idx = exact ? items.findIndex(a => a.lid === q || a.icao === q) : -1;
     if(document.activeElement !== inp) inp.focus();
     list.hidden = !items.length; draw();
   });
@@ -1608,6 +1613,7 @@ const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)
   .replace(/\b(EXPECT|EXP|XPECT) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\b))/g, '$1 RWY ')
   .replace(/^((?:\d{1,2}[LRC]?\s*(?:,|AND|&)?\s*)+)(?=(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\b)/, 'RWY $1')
   .replace(/\b(\d{1,2}[LRC]?) (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\d*)\b/g, '$1').replace(/\b(RWYS?)(\d)/g, '$1 $2')
+  .replace(/\b(\d) (\d) ?(LEFT|RIGHT|CENTER)\b/g, '$1$2 $3')   // "1 6 LEFT 3 4 RIGHT" -> 16 LEFT 34 RIGHT
   .replace(/\b(RWYS?[ ,]+)(\d) (\d)\b/g, '$1$2$3').replace(/\b(\d{1,2}) ?(LEFT|RIGHT|CENTER)\b/g, (m, n, d) => n + d[0])
   .replace(/((?:,|AND|&|\/)\s*(?:RWYS?\s*)?)(\d) (\d)\b/g, '$1$2$3')
   .replace(/\b(\d{1,2}) ?([LRC])\/([LRC])\b/g, '$1$2/$1$3')   // "16 L/R" -> 16L/16R
@@ -1616,15 +1622,25 @@ const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)
 // Context of one runway mention. before: sentence text before it; after: text after it.
 // 'closed' = runway closure; 'info' = not a runway in use (taxiway note, caution, condition report,
 // equipment out of service, approach not authorized); null = normal mention.
-const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPIS?|VASIS?|REILS?|RAILS?|INSTALLED|ALIGNMENT|GROOVED|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE SENSITIVE|NSE SENSI|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED|APPROACH END|APCH END|DEPARTURE END|DEP END|BAK\d*|MAAS|ARRESTING|CABLE|EMAS)\b/;
-function rwCtx(before, after){
+const RW_INFO = /^[^.,]{0,30}?\b(CONDITION|COND|RCC|RWYCC|BRAKING|FICON|OTS|U\/S|UNSERVICEABLE|UNUSABLE|PAPIS?|VASIS?|REILS?|RAILS?|INSTALLED|ALIGNMENT|GROOVED|ALS|MALSR|ALSF|GLIDESLOPE|MARKER|IM|OM|MM|LGTS|LIGHTS|EDGE|CNTRLN|HOLD SHORT|NOT AUTHORIZED|NOT AUTH|NA|NOT AVBL|NOT AVAILABLE|UNAVBL|UNAVAILABLE|UNAVAIL|DIFFICULT|DISREGARD|NOTE|LEAD OFF|LEADOFF|MARKINGS?|OBSCURED|CL|MIDPOINT|RVR|NOISE SENSITIVE|NSE SENSI|TWR|TOWER|FREQ|FREQUENCY|GND|GC|CD|TURN|TRN|HEADING|HDG|DEGREES|IMDT|IMMEDIATE|HOLDING|PAD|PADS|SHOULDERS?|EXIT|CLSD|CLOSED|APPROACH END|APCH END|DEPARTURE END|DEP END|BAK\d*|MAAS|ARRESTING|CABLE|EMAS|CAUTION|CTN|CAUTN|AVBL ON RQ|AVBL ON REQ|ON RQ|ON REQ|ON REQUEST|UPON REQUEST|UPON RQ)\b/;
+function rwCtx(before, after, own = ''){
   const clause = before.split(/[.,]/).pop();
-  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT|BTN|BTWN|BETWEEN|NO|TWR|TOWER|FREQ|FREQUENCY|HOLD SHORT)\b/.test(clause)) return 'info';
+  if(/\b(TWY|TWYS|TAXIWAY|CAUTION|CTN|CAUTN|IDENTIFICATION|IDENT|BTN|BTWN|BETWEEN|NO|TWR|TOWER|FREQ|FREQUENCY|HOLD SHORT|PAEW|WIP|APPROACH END|APCH END|DEPARTURE END|DEP END|END OF)\b/.test(clause)) return 'info';
   const cm = /^([^.]{0,40}?)\b(CLSD|CLOSED)\b/.exec(after);
   if(cm && !/\b(TWY|TWYS|TAXIWAY|BTN|BETWEEN|AT|FM|FROM|HOLDING|HOLD|PAD|PADS|RAMP|APRON|EXIT|SHOULDER|SHOULDERS|LGTS|LIGHTS|SIGN|SIGNS|MARKINGS?|PAPI|ALS|ILS|LOC|GS)\b/.test(cm[1])) return 'closed';
   // Condition reports also after a comma ("RWY 10L, COND CODE 5 5 5"); weaker words (TWR FREQ) only without one.
-  if(/^[\s,]*\d\s*[,\/]?\s*\d\s*[,\/]?\s*\d\b/.test(after)) return 'info';   // "RWY 7L 5 5 5"
-  return RW_INFO.test(after) || /^\s*,\s*(CONDITION|COND|RCC|RWYCC|BRAKING|FICON)\b/.test(after) ? 'info' : null;
+  if(/^[\s,]*\d\s*[,\/]?\s*\d\s*[,\/]?\s*\d\b/.test(after)) return 'info';
+  // "RNAV Y RWY 19C, RNAV Z RWY 19C, DISREGARD NOTE": chart notes, but only for that runway: a different runway
+  // between this one and DISREGARD ("ILS APCH RWY 19R, RNAV Y RWY 19C ... DISREGARD") means it is not about this one.
+  const dg = /^([^.]*?)\bDISREGARD\b/.exec(after);
+  if(dg){
+    const mine = (own.match(/\d{1,2}[LRC]?/g) || []).map(x => x.replace(/^0/, ''));
+    const others = [...dg[1].matchAll(/\b(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\s*,?\s*(\d{1,2}[LRC]?)/g)].map(x => x[1].replace(/^0/, ''));
+    if(others.every(x => mine.includes(x))) return 'info';
+  }   // "RWY 7L 5 5 5"
+  // notes after a runway are about it only up to the next runway mention ("RWY 35R VISA RWY 31 AVBL ON RQ")
+  const own1 = after.replace(/\b(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\s*,?\s*\d[\s\S]*$/, '');
+  return RW_INFO.test(own1) || /^\s*,\s*(CONDITION|COND|RCC|RWYCC|BRAKING|FICON)\b/.test(after) ? 'info' : null;
 }
 function atisParse(t){
   t = t.replace(/\s+/g, ' ').trim();
@@ -1636,7 +1652,7 @@ function atisParse(t){
   const land = new Set(), dep = new Set(), clsd = new Set(), appr = [];
   // Each runway is assigned by the nearest landing / departure word before it in the sentence
   // (or after it, e.g. "ILS RY 28R APP IN USE"). Condition reports, equipment notes and closures are not "in use".
-  const KW_L = /\b(ILS|RNAV(?! OFF THE GROUND)|RNP|LOC|LDA|GPS|VISUAL|APCHS?|APPCHS?|APPS?|APRS?|ARVNG|ARVG|APPROACH(?:ES)?|LDG|LND|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTS?|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
+  const KW_L = /\b(ILS|RNAV(?! OFF THE GROUND)|RNP|LOC|LDA|GPS|VISUAL|VISA|VA|APCHS?|APPCHS?|APPS?|APRS?|ARVNG|ARVG|APPROACH(?:ES)?|LDG|LND|LNDG|LANDING|ARRS?|ARRIVALS?|ARVLS?|ARRIVING)\b/, KW_D = /\b(DEPG|DEPTG|DEPARTING|DEPARTS?|DEPARTURES?|DEPS?|TKOF|TAKEOFFS?)\b/;
   // Landing or departing, from the words before a runway. If both kinds appear, the one nearest the runway wins,
   // unless they are joined (\"LNDG AND DEPG\", \"LDG/DEPG\"): then both.
   const lastAt = (re, seg) => { let i = -1, m; const g = new RegExp(re.source, 'g'); while((m = g.exec(seg))) i = m.index + m[0].length; return i; };
@@ -1656,7 +1672,7 @@ function atisParse(t){
       // end of the runway list itself (a trailing ", " / "AND" belongs to what follows)
       const end = m.index + m[0].replace(/(?:\s*(?:,|AND|&|\/)\s*(?:RWYS?\s*)?)+$/, '').length, after = sx.slice(end), rws = rwList(m[1]);
       const nextStart = i + 1 < ms.length ? ms[i + 1].index : sx.length;
-      const ctx = rwCtx(sx.slice(0, m.index), after);
+      const ctx = rwCtx(sx.slice(0, m.index), after, m[1]);
       if(ctx === 'closed') rws.forEach(r => clsd.add(r));
       if(ctx){ prevEnd = end; return; }
       let md = modeOf(sx.slice(prevEnd, m.index));
@@ -1667,8 +1683,7 @@ function atisParse(t){
       prevEnd = end;
     });
   }
-  // A closed runway is never in use.
-  for(const r of clsd){ land.delete(r); dep.delete(r); }
+  // A runway the ATIS assigns stays in use even if a NOTAM line also lists it closed; the box flags the conflict.
   // "RY 25" next to "25R": keep only the more specific one.
   for(const set of [land, dep]) for(const r of [...set]) if(/^\d+$/.test(r) && [...set].some(o => o !== r && o.startsWith(r) && /[LRC]$/.test(o))) set.delete(r);
   const W = {};
@@ -1691,13 +1706,13 @@ function atisParse(t){
 }
 // Highlight runway numbers in raw ATIS text (escaped HTML in, HTML out), keeping the original wording.
 const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
-const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=\\d{1,2}[LRC]\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
+const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=(?:\\d{1,2}[LRC]|\\d \\d ?(?:LEFT|RIGHT|CENTER))\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
 const RW_ONE = /(?:(?<!\d)(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
 // A runway list followed (same sentence, within a few words, no taxiway in between) by CLSD/CLOSED is shown red.
 // Only runways in use (inUse set, e.g. {'34L','25'}) are highlighted blue; other mentions stay plain.
 const rwKey = n => n.replace(/ ?(LEFT|RIGHT|CENTER)$/, (m, d) => d[0]).replace(/ /g, '').replace(/^0/, '');
 const hiRw = (h, inUse = new Set()) => h.replace(RW_RE, (all, a, sp, list, off, str) => {
-  const ctx = rwCtx(str.slice(0, off).replace(/<[^>]*>/g, ''), str.slice(off + all.length));
+  const ctx = rwCtx(str.slice(0, off).replace(/<[^>]*>/g, ''), str.slice(off + all.length), list.replace(/ (?=\d)/g, ''));
   const x = ctx === 'closed' ? ' rwx' : '', info = ctx === 'info';
   let lastNum = '';   // "17R AND LEFT": a bare side reuses the last runway number
   return a + sp + list.replace(RW_ONE, n => {
@@ -1719,7 +1734,7 @@ function atisMetarEnd(t){
 }
 function atisCard(a){
   const t = String(a.datis || '').trim(), p = atisParse(t), cut = atisMetarEnd(t);
-  const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => `<b>${esc(r)}</b>`).join('')}</div>` : '';
+  const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => p.clsd.includes(r) ? `<b class="cx" title="This ATIS also lists ${esc(r)} as closed">${esc(r)} ⚠</b>` : `<b>${esc(r)}</b>`).join('')}</div>` : '';
   const use = new Set([...p.land, ...p.dep].map(rwKey));
   const raw0 = cut > 0 ? `<mark>${hiRw(esc(t.slice(0, cut)), use)}</mark>${hiRw(esc(t.slice(cut)), use)}` : hiRw(esc(t), use);
   // Airport closed: "ARPT CLSD", "AD CLSD", "AIRPORT CLOSED" -> red banner at the top with that sentence.
