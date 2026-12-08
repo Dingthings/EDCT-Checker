@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.3** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.4** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.4 (2026-12-08)
+- Wind Calc: with an ETA entered, a red warning shows when the airport's tower is closed at that time (FAA tower hours, same data as the Tower hours window); seasonal / special schedules show the FAA text to check, and airports without a tower are noted.
 
 ### v2.6.3 (2026-12-08)
 - Copy METAR leaves out the remarks (RMK …).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.3">
+<meta name="app-version" content="2.6.4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.3';
+const APP_VERSION = '2.6.4';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.4', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA entered, a red warning shows when the airport\'s tower is closed at that time (FAA tower hours, same data as the Tower hours window); seasonal / special schedules show the FAA text to check, and airports without a tower are noted.' ] },
   { v: '2.6.3', date: '2026-12-08', notes: [ 'Copy METAR leaves out the remarks (RMK …).' ] },
   { v: '2.6.2', date: '2026-12-08', notes: [ 'D-ATIS: 📋 Copy METAR button on each ATIS copies the weather part as a standard METAR (e.g. KDEN 081853Z 23009KT 10SM FEW150 02/M08 A3013 RMK AO2): ATIS name, information letter, spoken altimeter and periods removed, ICAO and day added; a special becomes SPECI.' ] },
   { v: '2.6.1', date: '2026-12-07', notes: [ 'Wind Calc: METAR and TAF are always shown for each airport (or a note when one is not available). METARs now come from the Iowa Environmental Mesonet in one request for all airports, so AWOS fields such as XWA that have no METAR text on NWS get the full current METAR (NWS is the fallback); TAF stays from NWS.' ] },
@@ -3327,6 +3328,14 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     for(const p of used) cols.push({ label: `ETA ${xwTime(eta)} · ${p.kind === 'tempo' ? p.label : 'TAF'}`, sub: p.wind.txt, wind: p.wind });
   }
   let h = `<div class="xwApt"><div class="xwHead"><b>${esc(apt.icao || apt.lid)}</b>${apt.icao && apt.lid !== apt.icao.slice(1) ? ` <span class="muted small">(${esc(apt.lid)})</span>` : ''}</div>`;
+  if(eta){
+    const ti = towerInfo(apt.lid, new Date(eta));
+    const hrs = ti.ranges ? ti.ranges.map(r => `${min2hm(r.zs)}-${min2hm(r.ze)}Z${r.days ? ' ' + dayList(r.days) : ''}`).join(', ') : '';
+    if(ti.kind === 'ranges' && !ti.open) h += `<div class="banner b-bad" style="margin:4px 0 6px">⚠️ Tower CLOSED at ETA ${esc(xwTime(eta))} · tower hours ${esc(hrs)}</div>`;
+    else if(ti.kind === 'ranges') h += `<div class="small ok" style="margin-bottom:4px">Tower open at ETA ${esc(xwTime(eta))} · ${esc(hrs)}</div>`;
+    else if(ti.kind === 'text') h += `<div class="banner b-warn" style="margin:4px 0 6px">⚠️ Check tower hours for ETA ${esc(xwTime(eta))}: ${esc(ti.raw)}</div>`;
+    else if(ti.kind === 'none') h += `<div class="small muted" style="margin-bottom:4px">No tower hours in FAA data (likely non-towered)</div>`;
+  }
   const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
   h += lbl('METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
