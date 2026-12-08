@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.2** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.3** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.3 (2026-12-08)
+- Copy METAR leaves out the remarks (RMK …).
 
 ### v2.6.2 (2026-12-08)
 - D-ATIS: 📋 Copy METAR button on each ATIS copies the weather part as a standard METAR (e.g. KDEN 081853Z 23009KT 10SM FEW150 02/M08 A3013 RMK AO2): ATIS name, information letter, spoken altimeter and periods removed, ICAO and day added; a special becomes SPECI.

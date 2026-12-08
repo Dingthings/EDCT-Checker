@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.2">
+<meta name="app-version" content="2.6.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.2';
+const APP_VERSION = '2.6.3';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.3', date: '2026-12-08', notes: [ 'Copy METAR leaves out the remarks (RMK …).' ] },
   { v: '2.6.2', date: '2026-12-08', notes: [ 'D-ATIS: 📋 Copy METAR button on each ATIS copies the weather part as a standard METAR (e.g. KDEN 081853Z 23009KT 10SM FEW150 02/M08 A3013 RMK AO2): ATIS name, information letter, spoken altimeter and periods removed, ICAO and day added; a special becomes SPECI.' ] },
   { v: '2.6.1', date: '2026-12-07', notes: [ 'Wind Calc: METAR and TAF are always shown for each airport (or a note when one is not available). METARs now come from the Iowa Environmental Mesonet in one request for all airports, so AWOS fields such as XWA that have no METAR text on NWS get the full current METAR (NWS is the fallback); TAF stays from NWS.' ] },
   { v: '2.6.0', date: '2026-12-07', notes: [ 'New 💨 Wind Calc button: enter one or more airports (e.g. DEN COS APA) and every runway at least 5000 ft long and 100 ft wide (FAA runway data built in, like the tower hours) is checked against the current METAR with your own crosswind and tailwind limits. Enter an ETA (HHMM Z) to also check the TAF line in effect then (plus any TEMPO / PROB covering it); the full TAF is shown with that line marked. Each runway end shows ✓ / ✗ with headwind or tailwind and crosswind, and a summary lists the runways within limits. Gusts and variable winds (180V240) count as the worst case, VRB as full crosswind and tailwind; a manual wind (e.g. 27015G25) can be entered instead. Limits, minimum length / width and the airport list are remembered; changing them redraws at once (weather is kept for 5 minutes). Weather from NWS (api.weather.gov).' ] },
@@ -3657,7 +3658,7 @@ function atisMetar(t, icao){
   if(!tm) return '';
   let body = sec.slice(tm.index + tm[0].length);
   const speci = /^\W*(SPECIAL|SPECI)\b/.test(body);
-  body = body.replace(/^\W*(SPECIAL|SPECI)\b/, '').replace(/\([A-Z\s]+\)/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  body = body.replace(/^\W*(SPECIAL|SPECI)\b/, '').replace(/\([A-Z\s]+\)/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').replace(/\s*\bRMK\b.*$/, '').trim();
   if(!/\b\d{3}\d{2,3}(G\d{2,3})?KT\b|\bVRB\d{2}KT\b|\bA\d{4}\b/.test(body)) return '';
   const now = new Date(), hh = +tm[1], mm = +tm[2];
   let d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hh, mm));
