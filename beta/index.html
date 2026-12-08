@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.1">
+<meta name="app-version" content="2.6.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -158,6 +158,8 @@ dialog#atisDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);c
 .wchip small{font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
 .wchip.big{font-size:20px;border-color:var(--warn)}
 .metar{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:6px 8px;border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:4px;margin-bottom:8px;word-break:break-word}
+.mcopy{float:right;margin:0 0 6px 8px;font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);cursor:pointer}
+.mcopy:hover{border-color:var(--pri)}.mcopy.done{border-color:#1f9d55;color:#1f9d55}
 .atis-t{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
 .atis-t mark{background:color-mix(in srgb,var(--warn) 28%,transparent);color:inherit;padding:1px 0;border-radius:3px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 body.no-rwhl .atis-t .rw,body.no-rwhl .atis-t .rw.rwx{background:none;color:inherit;padding:0;font-weight:inherit}body.no-rwhl .atis-t .clsdw{color:inherit;font-weight:inherit}
@@ -353,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.1';
-const BUILD_DATE = '2026-12-07';
+const APP_VERSION = '2.6.2';
+const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.2', date: '2026-12-08', notes: [ 'D-ATIS: 📋 Copy METAR button on each ATIS copies the weather part as a standard METAR (e.g. KDEN 081853Z 23009KT 10SM FEW150 02/M08 A3013 RMK AO2): ATIS name, information letter, spoken altimeter and periods removed, ICAO and day added; a special becomes SPECI.' ] },
   { v: '2.6.1', date: '2026-12-07', notes: [ 'Wind Calc: METAR and TAF are always shown for each airport (or a note when one is not available). METARs now come from the Iowa Environmental Mesonet in one request for all airports, so AWOS fields such as XWA that have no METAR text on NWS get the full current METAR (NWS is the fallback); TAF stays from NWS.' ] },
   { v: '2.6.0', date: '2026-12-07', notes: [ 'New 💨 Wind Calc button: enter one or more airports (e.g. DEN COS APA) and every runway at least 5000 ft long and 100 ft wide (FAA runway data built in, like the tower hours) is checked against the current METAR with your own crosswind and tailwind limits. Enter an ETA (HHMM Z) to also check the TAF line in effect then (plus any TEMPO / PROB covering it); the full TAF is shown with that line marked. Each runway end shows ✓ / ✗ with headwind or tailwind and crosswind, and a summary lists the runways within limits. Gusts and variable winds (180V240) count as the worst case, VRB as full crosswind and tailwind; a manual wind (e.g. 27015G25) can be entered instead. Limits, minimum length / width and the airport list are remembered; changing them redraws at once (weather is kept for 5 minutes). Weather from NWS (api.weather.gov).' ] },
   { v: '2.5.10', date: '2026-12-07', notes: [ 'D-ATIS: runway surface reports ("RWY 23 BARE AND WET", dry, snow, ice, slush, frost, compacted, % covered) are not highlighted as runways in use (BUF), nor are condition codes written "RWY 16 CC 5, 5, 5" (PVD).', '"VIS 26R, VIS 27L, VIS 28" (visual approach, ATL) counts as landing.', 'A localizer frequency after the runways (DTW "SIMUL VISUAL RY 21L, RY 22R USE Z LOC FREQ 111.95 APCH IN USE") no longer hides them; only tower / ground / clearance frequency notes do.' ] },
@@ -3645,8 +3648,36 @@ function atisMetarEnd(t){
   const end = t.indexOf('. ', alt.index + alt[0].length);
   return end < 0 ? t.length : end + 1;
 }
+// D-ATIS weather section -> standard METAR: "KDEN 081853Z 23009KT 10SM ... A3013 RMK ...".
+// Drops the ATIS name / information letter, the spoken altimeter "(THREE ZERO ONE THREE)" and periods;
+// adds the ICAO and the UTC day (yesterday if the time is later than now); "SPECIAL" becomes SPECI.
+function atisMetar(t, icao){
+  const cut = atisMetarEnd(t); if(cut <= 0) return '';
+  const sec = t.slice(0, cut), tm = /\b(\d{2})(\d{2})Z\b/.exec(sec);
+  if(!tm) return '';
+  let body = sec.slice(tm.index + tm[0].length);
+  const speci = /^\W*(SPECIAL|SPECI)\b/.test(body);
+  body = body.replace(/^\W*(SPECIAL|SPECI)\b/, '').replace(/\([A-Z\s]+\)/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!/\b\d{3}\d{2,3}(G\d{2,3})?KT\b|\bVRB\d{2}KT\b|\bA\d{4}\b/.test(body)) return '';
+  const now = new Date(), hh = +tm[1], mm = +tm[2];
+  let d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hh, mm));
+  if(d - now > 60 * 60000) d = new Date(d - 864e5);
+  const id = /^[A-Z0-9]{4}$/.test(icao || '') ? icao : 'K' + String(icao || '').slice(-3);
+  return `${speci ? 'SPECI ' : ''}${id} ${String(d.getUTCDate()).padStart(2, '0')}${tm[1]}${tm[2]}Z ${body}`;
+}
+function copyTextTo(txt){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }finally{ ta.remove(); }
+  return Promise.resolve();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.mcopy'); if(!b) return;
+  copyTextTo(b.dataset.m).then(() => { b.textContent = '✓ Copied'; b.classList.add('done'); }, () => { b.textContent = 'Copy failed'; })
+    .finally(() => setTimeout(() => { b.textContent = '📋 Copy METAR'; b.classList.remove('done'); }, 1500));
+});
 function atisCard(a){
-  const t = String(a.datis || '').trim(), p = atisParse(t), cut = atisMetarEnd(t);
+  const t = String(a.datis || '').trim(), p = atisParse(t), cut = atisMetarEnd(t), met = atisMetar(t, a.airport);
   const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => p.clsd.includes(r) ? `<b class="cx" title="This ATIS also lists ${esc(r)} as closed">${esc(r)} ⚠</b>` : `<b>${esc(r)}</b>`).join('')}</div>` : '';
   const use = new Set([...p.land, ...p.dep].map(rwKey));
   const raw0 = cut > 0 ? `<mark>${hiRw(esc(t.slice(0, cut)), use)}</mark>${hiRw(esc(t.slice(cut)), use)}` : hiRw(esc(t), use);
@@ -3657,7 +3688,7 @@ function atisCard(a){
   return `<div class="atis">
     ${apcBox}
     ${p.land.length || p.dep.length ? `<div class="rwbox">${sameRw(p.land, p.dep) ? rwRow('🛬🛫', 'Landing &amp; departing', p.land, 'rw-l') : rwRow('🛬', 'Landing', p.land, 'rw-l') + rwRow('🛫', 'Departing', p.dep, 'rw-d')}</div>` : apc ? '' : `<div class="rwbox"><div class="rwrow"><span>${a.type === 'dep' ? '🛫 Departure' : a.type === 'arr' ? '🛬 Arrival' : '📻 ATIS'}</span><small class="small">runways not detected, see text</small></div></div>`}
-    <div class="atis-t">${raw}</div>
+    <div class="atis-t">${met ? `<button class="mcopy" type="button" data-m="${esc(met)}" title="${esc(met)}">📋 Copy METAR</button>` : ''}${raw}</div>
   </div>`;
 }
 // box: element to fill. Remembers the last airport.
