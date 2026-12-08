@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.5">
+<meta name="app-version" content="2.6.6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.5';
+const APP_VERSION = '2.6.6';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.6', date: '2026-12-08', notes: [ 'Wind Calc: METAR was hours behind in 2.6.5 (SGF showed 1452Z), because Iowa Mesonet marks a report as routine or special only some time after it arrives. All reports are requested again and the 5-minute samples are skipped by their own markings instead (MADISHF tag, or an on-the-5-minute time with no remarks).' ] },
   { v: '2.6.5', date: '2026-12-08', notes: [ 'Wind Calc uses only published METARs and SPECIs. Iowa Mesonet also carries 5-minute ASOS samples formatted like a METAR (e.g. SGF 1730Z), which were showing up as the latest METAR; those are now skipped. The NWS fallback no longer uses its between-hour observations either.' ] },
   { v: '2.6.4', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA entered, a red warning shows when the airport\'s tower is closed at that time (FAA tower hours, same data as the Tower hours window); seasonal / special schedules show the FAA text to check, and airports without a tower are noted.' ] },
   { v: '2.6.3', date: '2026-12-08', notes: [ 'Copy METAR leaves out the remarks (RMK …).' ] },
@@ -3273,14 +3274,17 @@ async function xwJson(url){ const r = await fetch(url, { headers: { Accept: 'app
 // Latest METARs for several airports in one request (Iowa Environmental Mesonet ASOS archive, CORS-enabled,
 // has the raw METAR for every ASOS / AWOS; NWS api.weather.gov often has no raw text for AWOS fields).
 const iemId = icao => icao[0] === 'K' ? icao.slice(1) : icao;
+// 5-minute ASOS samples that Iowa Mesonet stores in METAR form (not published reports): tagged MADISHF,
+// and always on a 5-minute mark without the remarks a real ASOS METAR carries.
+const xwIsHf = (raw, valid) => /\bMADISHF\b/.test(raw) || (+String(valid).slice(-2) % 5 === 0 && !/\bRMK\b/.test(raw));
 async function xwMetarsIem(icaos){
   const q = icaos.map(i => 'station=' + encodeURIComponent(iemId(i))).join('&');
-  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC&report_type=3&report_type=4`);   // 3 routine, 4 SPECI; 1 = 5-min HFMETAR (not a real METAR)
+  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC`);
   if(!r.ok) throw new Error('HTTP ' + r.status);
   const best = {};
   for(const line of (await r.text()).trim().split('\n').slice(1)){
     const [st, valid, raw] = line.split(',');
-    if(!raw || !xwParseWind(raw)) continue;
+    if(!raw || !xwParseWind(raw) || xwIsHf(raw, valid)) continue;
     if(!best[st] || valid > best[st].valid) best[st] = { valid, raw };
   }
   const out = {};
