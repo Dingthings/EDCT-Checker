@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.7** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.8** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.8 (2026-12-08)
+- Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station's usual minute past the hour (e.g. :52) counts as a SPECI.
 
 ### v2.6.7 (2026-12-08)
 - Wind Calc: with an ETA, a red "Low vis warning: below 2 NAVAID" shows when the TAF lines in effect then (prevailing, TEMPO or PROB) forecast visibility below 1 SM or a ceiling (BKN, OVC or VV) at or below 400 ft. TEMPO / PROB lines with no wind are now read too (they are still marked in the TAF).

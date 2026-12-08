@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.7">
+<meta name="app-version" content="2.6.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.7';
+const APP_VERSION = '2.6.8';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.8', date: '2026-12-08', notes: [ 'Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station\'s usual minute past the hour (e.g. :52) counts as a SPECI.' ] },
   { v: '2.6.7', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA, a red "Low vis warning: below 2 NAVAID" shows when the TAF lines in effect then (prevailing, TEMPO or PROB) forecast visibility below 1 SM or a ceiling (BKN, OVC or VV) at or below 400 ft. TEMPO / PROB lines with no wind are now read too (they are still marked in the TAF).' ] },
   { v: '2.6.6', date: '2026-12-08', notes: [ 'Wind Calc: METAR was hours behind in 2.6.5 (SGF showed 1452Z), because Iowa Mesonet marks a report as routine or special only some time after it arrives. All reports are requested again and the 5-minute samples are skipped by their own markings instead (MADISHF tag, or an on-the-5-minute time with no remarks).' ] },
   { v: '2.6.5', date: '2026-12-08', notes: [ 'Wind Calc uses only published METARs and SPECIs. Iowa Mesonet also carries 5-minute ASOS samples formatted like a METAR (e.g. SGF 1730Z), which were showing up as the latest METAR; those are now skipped. The NWS fallback no longer uses its between-hour observations either.' ] },
@@ -3296,25 +3297,37 @@ const iemId = icao => icao[0] === 'K' ? icao.slice(1) : icao;
 // 5-minute ASOS samples that Iowa Mesonet stores in METAR form (not published reports): tagged MADISHF,
 // and always on a 5-minute mark without the remarks a real ASOS METAR carries.
 const xwIsHf = (raw, valid) => /\bMADISHF\b/.test(raw) || (+String(valid).slice(-2) % 5 === 0 && !/\bRMK\b/.test(raw));
+// Latest report from a list [{raw, time}], marked SPECI when it is not at the station's usual minute
+// (the minute that repeats hour after hour, e.g. :52); neither source labels specials.
+function xwLatest(list){
+  if(!list.length) return null;
+  const cnt = {}; for(const x of list){ const m = new Date(x.time).getUTCMinutes(); cnt[m] = (cnt[m] || 0) + 1; }
+  const [mm, n] = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  const b = [...list].sort((a, b) => b.time - a.time)[0];
+  const speci = /^\s*SPECI\b/.test(b.raw) || (n >= 2 && new Date(b.time).getUTCMinutes() !== +mm);
+  const raw = b.raw.replace(/^\s*(METAR|SPECI)\s+/, '');
+  return { raw: speci ? 'SPECI ' + raw : raw, time: b.time, wind: xwParseWind(raw), speci };
+}
 async function xwMetarsIem(icaos){
   const q = icaos.map(i => 'station=' + encodeURIComponent(iemId(i))).join('&');
   const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC`);
   if(!r.ok) throw new Error('HTTP ' + r.status);
-  const best = {};
+  const by = {};
   for(const line of (await r.text()).trim().split('\n').slice(1)){
     const [st, valid, raw] = line.split(',');
     if(!raw || !xwParseWind(raw) || xwIsHf(raw, valid)) continue;
-    if(!best[st] || valid > best[st].valid) best[st] = { valid, raw };
+    (by[st] = by[st] || []).push({ raw: raw.replace(/\s+/g, ' ').trim(), time: Date.parse(valid.replace(' ', 'T') + 'Z') });
   }
   const out = {};
-  for(const i of icaos){ const b = best[iemId(i)]; if(b) out[i] = { raw: b.raw.replace(/\s+/g, ' ').trim(), time: Date.parse(b.valid.replace(' ', 'T') + 'Z'), wind: xwParseWind(b.raw), src: 'IEM' }; }
+  for(const i of icaos){ const b = xwLatest(by[iemId(i)] || []); if(b) out[i] = { ...b, src: 'IEM' }; }
   return out;
 }
 async function xwMetar(icao){
   const j = await xwJson(`https://api.weather.gov/stations/${icao}/observations?limit=60`);
-  const p = (j.features || []).map(x => x.properties).find(p => p.rawMessage && xwParseWind(p.rawMessage));
-  if(!p) throw new Error('no recent METAR');
-  return { raw: p.rawMessage.replace(/\s+/g, ' ').trim(), time: Date.parse(p.timestamp), wind: xwParseWind(p.rawMessage) };
+  const l = (j.features || []).map(x => x.properties).filter(p => p.rawMessage && xwParseWind(p.rawMessage)).map(p => ({ raw: p.rawMessage.replace(/\s+/g, ' ').trim(), time: Date.parse(p.timestamp) }));
+  const b = xwLatest(l);
+  if(!b) throw new Error('no recent METAR');
+  return b;
 }
 async function xwTaf(icao){
   const L = await xwJson(`https://api.weather.gov/products/types/TAF/locations/${icao.slice(1)}`);
@@ -3340,7 +3353,7 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     .sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10) || a.id.localeCompare(b.id));
   const cols = [];
   if(manual) cols.push({ label: 'Manual', sub: manual.txt, wind: manual });
-  if(met && met.wind) cols.push({ label: 'METAR', sub: `${xwTime(met.time)} · ${met.wind.txt}`, wind: met.wind });
+  if(met && met.wind) cols.push({ label: met.speci ? 'SPECI' : 'METAR', sub: `${xwTime(met.time)} · ${met.wind.txt}`, wind: met.wind });
   let used = [];
   if(eta && taf && taf.periods){
     used = xwTafAt(taf.periods, eta);
@@ -3360,7 +3373,7 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     if(low.length) h += `<div class="banner b-bad" style="margin:4px 0 6px" title="${esc('ETA ' + xwTime(eta) + ': ' + low.join(' · '))}">⚠️ Low vis warning: below 2 NAVAID</div>`;
   }
   const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
-  h += lbl('METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
+  h += lbl(met && met.speci ? 'SPECI' : 'METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
   h += lbl('TAF') + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
