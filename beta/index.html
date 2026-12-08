@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.4">
+<meta name="app-version" content="2.6.5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.4';
+const APP_VERSION = '2.6.5';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.5', date: '2026-12-08', notes: [ 'Wind Calc uses only published METARs and SPECIs. Iowa Mesonet also carries 5-minute ASOS samples formatted like a METAR (e.g. SGF 1730Z), which were showing up as the latest METAR; those are now skipped. The NWS fallback no longer uses its between-hour observations either.' ] },
   { v: '2.6.4', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA entered, a red warning shows when the airport\'s tower is closed at that time (FAA tower hours, same data as the Tower hours window); seasonal / special schedules show the FAA text to check, and airports without a tower are noted.' ] },
   { v: '2.6.3', date: '2026-12-08', notes: [ 'Copy METAR leaves out the remarks (RMK …).' ] },
   { v: '2.6.2', date: '2026-12-08', notes: [ 'D-ATIS: 📋 Copy METAR button on each ATIS copies the weather part as a standard METAR (e.g. KDEN 081853Z 23009KT 10SM FEW150 02/M08 A3013 RMK AO2): ATIS name, information letter, spoken altimeter and periods removed, ICAO and day added; a special becomes SPECI.' ] },
@@ -3274,7 +3275,7 @@ async function xwJson(url){ const r = await fetch(url, { headers: { Accept: 'app
 const iemId = icao => icao[0] === 'K' ? icao.slice(1) : icao;
 async function xwMetarsIem(icaos){
   const q = icaos.map(i => 'station=' + encodeURIComponent(iemId(i))).join('&');
-  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC`);
+  const r = await fetch(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}&data=metar&hours=3&format=onlycomma&tz=UTC&report_type=3&report_type=4`);   // 3 routine, 4 SPECI; 1 = 5-min HFMETAR (not a real METAR)
   if(!r.ok) throw new Error('HTTP ' + r.status);
   const best = {};
   for(const line of (await r.text()).trim().split('\n').slice(1)){
@@ -3287,15 +3288,10 @@ async function xwMetarsIem(icaos){
   return out;
 }
 async function xwMetar(icao){
-  const j = await xwJson(`https://api.weather.gov/stations/${icao}/observations?limit=30`);
-  const f = (j.features || []).map(x => x.properties);
-  const withRaw = f.find(p => p.rawMessage && xwParseWind(p.rawMessage));
-  if(withRaw) return { raw: withRaw.rawMessage.replace(/\s+/g, ' ').trim(), time: Date.parse(withRaw.timestamp), wind: xwParseWind(withRaw.rawMessage) };
-  const p = f.find(p => p.windSpeed && p.windSpeed.value != null);
-  if(!p) throw new Error('no recent observation');
-  const kt = v => v == null ? 0 : Math.round(v / 1.852);
-  const spd = kt(p.windSpeed.value), dir = p.windDirection && p.windDirection.value;
-  return { raw: '', time: Date.parse(p.timestamp), wind: { dir: dir == null ? (spd ? null : 0) : Math.round(dir) % 360, spd, gst: kt(p.windGust && p.windGust.value), txt: `${dir == null ? 'VRB' : z2(Math.round(dir)).padStart(3, '0')}${z2(spd)}${p.windGust && p.windGust.value ? 'G' + z2(kt(p.windGust.value)) : ''}KT` } };
+  const j = await xwJson(`https://api.weather.gov/stations/${icao}/observations?limit=60`);
+  const p = (j.features || []).map(x => x.properties).find(p => p.rawMessage && xwParseWind(p.rawMessage));
+  if(!p) throw new Error('no recent METAR');
+  return { raw: p.rawMessage.replace(/\s+/g, ' ').trim(), time: Date.parse(p.timestamp), wind: xwParseWind(p.rawMessage) };
 }
 async function xwTaf(icao){
   const L = await xwJson(`https://api.weather.gov/products/types/TAF/locations/${icao.slice(1)}`);
