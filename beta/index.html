@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.9">
+<meta name="app-version" content="2.6.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -23,7 +23,17 @@ header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn{display:i
 #themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn{background:transparent;color:inherit;cursor:pointer}
 .layout{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
 .col{min-width:0}
-@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  /* One column: Add flight, then flight details and the Flights list, then Quick select, Notifications, Source */
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .layout>.col{display:contents}
+  .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-qs{order:5}.c-notif{order:6}.c-src{order:7}.c-diag{order:8}.c-ver{order:9}
+  /* Shorter flight details card */
+  #out .card{padding:12px;font-size:13.5px}
+  #out .kv td,#out td{padding:5px 6px}
+  #out .zt{font-size:17px}#out .zt-lg{font-size:21px}#out .lt{font-size:12.5px}#out .cs{font-size:15px}
+  #out .banner{padding:6px 10px;margin-bottom:6px;font-size:13px}
+}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
@@ -137,7 +147,7 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 .xwT td.xok{background:color-mix(in srgb,#1f9d55 16%,transparent)}
 .xwT td.xno{background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .xwT td span{font-size:12px}
-@media (max-width:560px){.xwT .xwLW{display:none}}
+@media (max-width:560px){.xwT .xwLW{font-size:11px;padding:3px 4px}}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
 dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#atisDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg);overflow:visible}
@@ -201,7 +211,7 @@ body.atis-only #twrPop{display:none}
 <div class="layout">
 <!-- ================= LEFT: inputs ================= -->
 <div class="col">
-  <div class="card">
+  <div class="card c-add">
     <h2>Add flight</h2>
     <div class="tabs">
       <button id="tFlight" class="on" type="button">By flight number</button>
@@ -227,7 +237,7 @@ body.atis-only #twrPop{display:none}
     <div id="addLog"></div>
   </div>
 
-  <div class="card">
+  <div class="card c-qs">
     <h2>Quick select · airports with ATC programs</h2>
     <div class="row2">
       <select id="qsApt" style="flex:1;min-width:0"><option value="">Scanning FAA programs…</option></select>
@@ -238,7 +248,7 @@ body.atis-only #twrPop{display:none}
     <div class="small" id="qsState" style="margin-top:6px"></div>
   </div>
 
-  <div class="card">
+  <div class="card c-notif">
     <h2>Notifications</h2>
     <div class="row2">
       <button class="btn" id="nEnable" type="button">🔔 Enable notifications</button>
@@ -252,7 +262,7 @@ body.atis-only #twrPop{display:none}
     <label class="inl" style="margin-top:6px"><input id="pOn" type="checkbox" checked style="width:auto"> also send an alert when a release is about to expire</label>
   </div>
 
-  <div class="card small src">
+  <div class="card small src c-src">
     <h2>Source</h2>
     <dl>
       <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA ATCSCC Airport Arrival Demand Chart (AADC)</a>, read live by your browser every 10 min, e.g. <a href="https://www.fly.faa.gov/aadc/api/airports/DEN" target="_blank" rel="noopener"><code>fly.faa.gov/aadc/api/airports/DEN</code></a>.</dd>
@@ -264,11 +274,11 @@ body.atis-only #twrPop{display:none}
     <p>Times are TFMS runway times (wheels-off / wheels-on), not gate times. Airlines in FAA CDM (e.g. United and its regionals) receive EDCTs privately; for them the FAA publishes only the controlled arrival time (CTA).</p>
     <p class="warnline">Always confirm departure time with the airline / ATC.</p>
   </div>
-  <div class="card small"><details><summary>Connection test (FAA data sources)</summary>
+  <div class="card small c-diag"><details><summary>Connection test (FAA data sources)</summary>
     <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
     <pre id="diagOut" style="white-space:pre-wrap;margin:0;font-size:12px"></pre></details></div>
 
-  <div class="card small"><details><summary>Version <span id="ver2"></span> · changelog</summary><div id="changelog"></div></details></div>
+  <div class="card small c-ver"><details><summary>Version <span id="ver2"></span> · changelog</summary><div id="changelog"></div></details></div>
 </div>
 
 <!-- ================= RIGHT: outputs ================= -->
@@ -355,10 +365,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.9';
+const APP_VERSION = '2.6.10';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.10', date: '2026-12-08', notes: [ 'Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.', 'Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.', 'Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport\'s FAA code keeps meaning that airport. 358 US airports, from OurAirports.' ] },
   { v: '2.6.9', date: '2026-12-08', notes: [ 'Wind Calc: TAFs issued by the airport\'s own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.', 'Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.' ] },
   { v: '2.6.8', date: '2026-12-08', notes: [ 'Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station\'s usual minute past the hour (e.g. :52) counts as a SPECI.' ] },
   { v: '2.6.7', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA, a red "Low vis warning: below 2 NAVAID" shows when the TAF lines in effect then (prevailing, TEMPO or PROB) forecast visibility below 1 SM or a ceiling (BKN, OVC or VV) at or below 400 ft. TEMPO / PROB lines with no wind are now read too (they are still marked in the TAF).' ] },
@@ -530,8 +541,12 @@ $('tAircraft').onclick = () => { setMode('aircraft'); $('callsign').focus(); };
 $('tManual').onclick = () => { setMode('manual'); $('callsign').focus(); };
 
 // AADC uses 3-letter FAA LIDs. Strip leading K from US ICAO codes (KDTW -> DTW).
+// US airports whose IATA (airline) code differs from the FAA code, IATA:FAA (OurAirports, Dec 2026).
+// Codes that are also some airport's FAA identifier are left out, so FAA codes always win.
+const IATA_FAA = Object.fromEntries('ABL:AFM,ADR:PHH,AET:6A8,AHD:1F0,AHF:37V,AHM:S03,AIN:AWI,AKB:AKA,AKC:AKR,ALE:E38,AMK:00C,ARE:ABO,ASQ:TMT,ATE:80F,ATO:UNI,ATT:4A2,AUZ:ARR,AVW:AVQ,AXB:89NY,AXG:AXA,AZA:IWA,BBC:BYY,BBX:LOM,BCC:Z48,BCS:65LA,BDF:3IS8,BDX:00F,BDY:S05,BFG:U07,BFP:BVI,BFT:ARW,BGT:E51,BKC:BVK,BKG:BBG,BLD:BVU,BMX:37AK,BSQ:P04,BSW:AK97,BWL:BKN,BWM:BWW,BXS:L08,BYW:38WA,BZF:O85,BZT:2TE0,CCG:E13,CDL:AK75,CEX:AK13,CHL:LLJ,CHZ:2S7,CIG:CAG,CIL:K29,CKD:CJX,CKE:1O2,CKK:CVK,CLD:CRQ,CLG:C80,CLU:BAK,CNE:1V6,COA:O22,COP:K23,CRO:43CN,CSE:0CO2,CSN:CXP,CTH:MQS,CTO:3NY8,CTW:P52,CTX:N03,CUS:0NM0,CWS:78WA,CWX:P33,CYF:CFK,CYT:0AA1,CZC:Z93,DBS:U41,DJN:D66,DRA:NV65,DRE:DRM,DRF:3AK5,DRG:DEE,DRU:M26,DSI:DTS,DTH:L06,DTR:WN07,DTX:TKI,DUF:7NC2,ECA:6D9,EDK:EQA,EGP:5T9,EGX:EII,EKI:EKM,EMK:ENM,EPG:NE69,ESD:ORS,ESO:E14,ETS:EDN,EUE:05U,EYR:O43,FCA:GPI,FID:0B8,FIL:FOM,FMS:FSW,FMU:6S2,FOB:82CL,FRD:FHR,FRY:IZG,FTI:FAQ,FWH:NFW,FWL:0AA4,GCW:1G4,GDC:GYH,GLB:P13,GMT:GSZ,GMV:UT25,GOL:4S1,GRM:CKC,GTP:3S8,GTY:W05,GUF:JKA,GWV:WV66,HAR:CXY,HBB:NM83,HBK:P14,HCC:1B1,HCW:CQW,HED:AK33,HGZ:2AK6,HHH:HXD,HLI:CVH,HLM:KHLM,HNC:HSE,HPV:HI01,HSH:HND,HSL:HLA,HTO:JPX,HTV:UTS,HUC:X63,HUD:0K7,HUJ:HHW,ICS:U70,ICY:19AK,IDH:GIC,IKB:UKF,ILL:BDH,IRB:2F0,IRC:CRC,ISS:IWI,JCI:IXD,JCY:0TE7,JDA:GCD,JFN:HZY,JKV:JSO,JVI:47N,KBC:Z91,KCG:AJC,KCQ:A79,KGK:JZZ,KIP:CWC,KKH:DUY,KKK:1KC,KKT:50I,KLL:9Z8,KLN:2A3,KLW:AKW,KMO:MBA,KNK:9K2,KNT:TKX,KOT:2A9,KOZ:4K5,KPN:IIK,KPT:06U,KPV:PEV,KUK:Z09,KWN:AQH,KYO:X39,LFN:LHZ,LIV:4AK,LIY:LHW,LIZ:ME16,LJN:LBX,LLX:CDA,LLY:VAY,LMA:MHM,LNI:AK71,LOW:LKU,LPO:PPO,LPS:S31,LTW:2W6,LVD:2AK,LYU:ELO,MCL:INR,MDJ:S33,MDN:IMS,MEO:MQI,MFH:67L,MHN:84NE,MHS:1O6,MIF:E01,MIQ:MLE,MLK:M75,MLL:MDM,MMN:6B6,MNT:51Z,MPS:OSA,MQT:SAW,MRK:MKY,MSC:FFZ,MTX:MTF,MVW:BVS,MXC:U64,MXE:MEB,MXY:15Z,MYH:L41,NCN:C05,NCO:OQU,NHX:NBJ,NHZ:BXM,NIB:FSP,NIR:TX2,NLE:3TR,NLG:OUL,NLN:O19,NME:IGT,NNK:5NK,NNL:5NN,NOT:DVO,NPH:U14,NPT:UUU,NRI:3O9,NRR:RVR,NSL:DVP,NTJ:41U,NUP:16A,NVN:O02,NWH:2B3,OCA:07FA,OCE:OXB,OCN:OKB,ODC:O27,ODM:2G4,ODT:ODO,ODW:OKH,OFU:Z08,OLH:6R7,ONH:N66,ORV:D76,OSB:K15,OTK:TMK,OTN:I20,OTS:74S,PCT:39N,PCU:M13,PDB:4K0,PGC:W99,PGL:PQL,PGO:PSO,PGS:L37,PIP:PNP,PJB:PAN,PLY:C65,PML:1AK3,PNU:U55,PNX:GYI,PPM:PMP,PQS:0AK,PRW:5N2,PTA:TPO,PVL:PBX,PWY:PNA,PXL:P10,PYS:CA92,RBF:L35,RBK:F70,RDB:DGG,REE:8XS8,RFK:5MS1,RGR:F23,RIE:RPD,RKH:UZA,RLA:K07,RNZ:RZL,ROF:1O5,ROL:74V,ROP:GRO,RTL:0F3,RUI:SRR,SCE:UNV,SCF:SDL,SDX:SEZ,SKK:2C7,SLT:ANK,SOL:AK26,SPN:GSN,SQA:IZA,SQV:W28,SRW:RUQ,SSW:7WA5,STG:PBV,STQ:OYM,SUM:SMS,SXY:N23,TBC:T03,TEH:3T4,TEK:7KA,THP:HSG,TIQ:TNI,TKF:TRK,TKJ:6K8,TLA:TER,TLF:2K5,TNK:4KA,TRH:L72,TSM:SKX,TTO:BTN,TUH:AYX,TWA:A63,TWD:0S9,TWE:AK49,TYZ:TYL,TZC:CFS,UCE:4R7,UGS:9A8,UKN:Y01,UMZ:MEZ,USA:JQF,USC:35A,UST:SGJ,UTM:UTA,UUK:UBW,UWA:MA53,VEX:D60,VLE:40G,VRS:3VS,WAA:IWK,WAH:BWP,WBK:Y31,WBR:RQB,WBU:BDU,WDN:90WA,WFK:FVE,WGO:OKV,WHT:ARM,WIB:F05,WKK:5A8,WMH:BPK,WOW:UUO,WPO:7V2,WSF:26AK,WSG:AFJ,WSH:HWV,WTL:A61,WTR:E24,WWA:IYS,XES:C02,XFT:BPK9,XMD:MDS,XPR:IEN,XSD:TNX,YUM:NYL'.split(',').map(x => x.split(':')));
+const iataLid = code => { code = String(code || '').trim().toUpperCase(); return IATA_FAA[code] || code; };
 function toLid(code){
-  code = code.trim().toUpperCase();
+  code = iataLid(code);
   return (code.length === 4 && code[0] === 'K') ? code.slice(1) : code;
 }
 
@@ -2998,7 +3013,7 @@ const TWR_EFF = Date.UTC(+TWR_DATA.eff.slice(0,4), +TWR_DATA.eff.slice(5,7) - 1,
 const TWR = {};
 const TWR_TZ = { CFO: 'America/Denver', FIN: 'America/New_York', LOR: 'America/Chicago', NHU: 'America/New_York', SIG: 'America/Puerto_Rico', STX: 'America/St_Thomas', STT: 'America/St_Thomas' };   // towers missing from the time-zone table
 for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
-const twrKey = code => { code = (code || '').trim().toUpperCase(); if(TWR[code]) return code; if(TWR_DATA.alias[code]) return TWR_DATA.alias[code]; const l = toLid(code); return TWR[l] ? l : null; };
+const twrKey = code => { code = iataLid(code); if(TWR[code]) return code; if(TWR_DATA.alias[code]) return TWR_DATA.alias[code]; const l = toLid(code); return TWR[l] ? l : null; };
 const TWR_DISCLAIMER = 'Holidays, NOTAMs and temporary closures not included. Confirm with the Chart Supplement, NOTAMs or ATC.';
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const BLOCK_RE = /\bSR\b|\bSS\b|\bTHRU\b|\bTO\b|\bFR\b|\bFM\b|OTR? HRS ON REQ|IREG|SEE RMRKS|BY NOTAM$|CLSD PERMLY|TRAINING ONLY|NO SPECIFIC|OPR HX|PUBLISHED BY|\bDT\b|\bUTC-/;
@@ -3171,7 +3186,7 @@ function rwyIndex(){
   }
   return RWY_IDX;
 }
-const rwyApt = code => { const I = rwyIndex(); code = code.toUpperCase(); return I[code] || (code.length === 4 && code[0] === 'K' ? I[code.slice(1)] : null); };
+const rwyApt = code => { const I = rwyIndex(); code = iataLid(code); return I[code] || (code.length === 4 && code[0] === 'K' ? I[code.slice(1)] : null); };
 
 // Wind group: {dir: deg|null (VRB), spd, gst, vFrom, vTo}
 function xwParseWind(txt){
@@ -3381,13 +3396,15 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
   h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '')) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
-  if(!ends.length) return h + `<div class="small">No runway ≥ ${s.len} × ${s.wid} ft.</div></div>`;
+  const filt = s.len > 5000 || s.wid > 100;
+  h += `<div class="small muted">Runways ≥ ${s.len.toLocaleString()} × ${s.wid} ft: ${rw.length} of ${apt.rwys.length}${filt ? '' : ' (minimum built in)'}</div>`;
+  if(!ends.length) return h + `<div class="small">No runway ≥ ${s.len.toLocaleString()} × ${s.wid} ft.</div></div>`;
   if(!cols.length) return h + `<div class="small">No wind to check.</div></div>`;
   const grid = ends.map(e => cols.map(c => xwCell(c.wind, e, s)));
   const sum = (ci, label) => { const ok = ends.filter((e, i) => grid[i][ci].ok).map(e => e.id); return `<div class="xwSum"><span class="muted">${esc(label)}:</span> ${ok.length ? `<b class="ok">✓ ${esc(ok.join(' '))}</b>` : '<b class="no">no runway within limits</b>'}</div>`; };
   h += cols.map((c, i) => sum(i, c.label)).join('');
   h += `<div class="xwWrap"><table class="xwT"><thead><tr><th>Rwy</th><th class="xwLW">ft</th>${cols.map(c => `<th>${esc(c.label)}<div class="muted">${esc(c.sub)}</div></th>`).join('')}</tr></thead><tbody>`;
-  ends.forEach((e, i) => { h += `<tr><th>${esc(e.id)}</th><td class="xwLW">${e.len.toLocaleString()}×${e.wid}</td>${grid[i].map(g => g.html).join('')}</tr>`; });
+  ends.forEach((e, i) => { h += `<tr><th>${esc(e.id)}</th><td class="xwLW">${(e.len / 1000).toFixed(1).replace(/\.0$/, '')}k×${e.wid}</td>${grid[i].map(g => g.html).join('')}</tr>`; });
   return h + '</tbody></table></div></div>';
 }
 // Weather is cached for 5 min, so changing a limit, checkbox or ETA redraws at once without reloading.
@@ -3513,7 +3530,7 @@ function datisMatch(q){
   q = (q || '').trim().toUpperCase(); if(!q) return null; q = DATIS_OLD[q] || q;
   return DATIS_APTS.find(a => a.lid === q || a.icao === q) || datisMatches(q)[0] || null;
 }
-const datisResolve = q => { const a = datisMatch(q); return a ? a.icao : datisKey0(q); };
+const datisResolve = q => { if(IATA_FAA[String(q || '').trim().toUpperCase()]) q = iataLid(q); const a = datisMatch(q); return a ? a.icao : datisKey0(q); };
 const datisKey0 = code => { code = (code || '').trim().toUpperCase(); if(code.length === 3) return DATIS_ICAO[code] || 'K' + code; return code; };
 const datisKey = q => { const t = (q || '').trim().toUpperCase(); return (t.length === 3 || t.length === 4) && /^[A-Z0-9]+$/.test(t) && !datisMatch(t) ? datisKey0(t) : datisResolve(t); };
 // Airport box: list drops straight down while typing; the best match shows as grey ghost text.
