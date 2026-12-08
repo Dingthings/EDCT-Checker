@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.6">
+<meta name="app-version" content="2.6.7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.6';
+const APP_VERSION = '2.6.7';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.7', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA, a red "Low vis warning: below 2 NAVAID" shows when the TAF lines in effect then (prevailing, TEMPO or PROB) forecast visibility below 1 SM or a ceiling (BKN, OVC or VV) at or below 400 ft. TEMPO / PROB lines with no wind are now read too (they are still marked in the TAF).' ] },
   { v: '2.6.6', date: '2026-12-08', notes: [ 'Wind Calc: METAR was hours behind in 2.6.5 (SGF showed 1452Z), because Iowa Mesonet marks a report as routine or special only some time after it arrives. All reports are requested again and the 5-minute samples are skipped by their own markings instead (MADISHF tag, or an on-the-5-minute time with no remarks).' ] },
   { v: '2.6.5', date: '2026-12-08', notes: [ 'Wind Calc uses only published METARs and SPECIs. Iowa Mesonet also carries 5-minute ASOS samples formatted like a METAR (e.g. SGF 1730Z), which were showing up as the latest METAR; those are now skipped. The NWS fallback no longer uses its between-hour observations either.' ] },
   { v: '2.6.4', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA entered, a red warning shows when the airport\'s tower is closed at that time (FAA tower hours, same data as the Tower hours window); seasonal / special schedules show the FAA text to check, and airports without a tower are noted.' ] },
@@ -3227,7 +3228,7 @@ function xwParseTaf(text, issued){
   // FM periods end at the next FM or the end of the TAF
   const fms = groups.filter(g => g.kind === 'base' || g.kind === 'fm');
   fms.forEach((g, i) => { if(g.kind === 'fm' || i < fms.length - 1) g.to = i < fms.length - 1 ? fms[i + 1].from : end; });
-  return groups.map(g => ({ ...g, wind: xwParseWind(g.txt) })).filter(g => g.wind).sort((a, b) => a.from - b.from);
+  return groups.map(g => ({ ...g, wind: xwParseWind(g.txt) })).sort((a, b) => a.from - b.from);   // TEMPO / PROB without wind kept for vis / ceiling
 }
 const z2 = n => String(n).padStart(2, '0');
 const xwTime = ms => { const d = new Date(ms); return `${z2(d.getUTCDate())}/${z2(d.getUTCHours())}${d.getUTCMinutes() ? z2(d.getUTCMinutes()) : ''}Z`; };
@@ -3245,6 +3246,24 @@ function xwEta(v){
   return t;
 }
 // TAF groups in effect at time t: the prevailing (TAF / FM / BECMG) line, plus TEMPO / PROB lines covering it
+// Visibility (SM) and lowest ceiling (ft) in a TAF group; null when the group does not give one.
+function xwVisCig(txt){
+  let vis = null, cig = null;
+  const v = /(?:^|\s)(P|M)?(?:(\d+)\s+)?(\d+)(?:\/(\d+))?SM\b/.exec(' ' + txt);
+  if(v){ vis = v[4] ? (+v[2] || 0) + (+v[3]) / (+v[4]) : +v[3]; if(v[1] === 'M') vis -= 0.01; }
+  for(const m of String(txt).matchAll(/\b(BKN|OVC|VV)(\d{3})\b/g)){ const ft = +m[2] * 100; if(cig === null || ft < cig) cig = ft; }
+  return { vis, cig };
+}
+function xwLowWx(groups){
+  const out = [];
+  for(const p of groups){
+    const { vis, cig } = xwVisCig(p.txt), why = [];
+    if(vis !== null && vis < 1) why.push('vis ' + (/(?:^|\s)((?:[PM])?(?:\d+\s+)?\d+(?:\/\d+)?SM)\b/.exec(' ' + p.txt) || [, vis + 'SM'])[1]);
+    if(cig !== null && cig <= 400){ const m = [...String(p.txt).matchAll(/\b(BKN|OVC|VV)(\d{3})\b/g)].sort((a, b) => +a[2] - +b[2])[0]; why.push('ceiling ' + m[0]); }
+    if(why.length) out.push(`${p.kind === 'tempo' ? p.label : p.kind === 'becmg' ? 'BECMG' : 'TAF'}: ${why.join(', ')}`);
+  }
+  return out;
+}
 function xwTafAt(periods, t){
   const inside = p => p.from <= t && (!p.to || t < p.to);
   const prev = periods.filter(p => (p.kind === 'base' || p.kind === 'fm') && inside(p)).pop();
@@ -3325,7 +3344,7 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
   let used = [];
   if(eta && taf && taf.periods){
     used = xwTafAt(taf.periods, eta);
-    for(const p of used) cols.push({ label: `ETA ${xwTime(eta)} · ${p.kind === 'tempo' ? p.label : 'TAF'}`, sub: p.wind.txt, wind: p.wind });
+    for(const p of used) if(p.wind) cols.push({ label: `ETA ${xwTime(eta)} · ${p.kind === 'tempo' ? p.label : 'TAF'}`, sub: p.wind.txt, wind: p.wind });
   }
   let h = `<div class="xwApt"><div class="xwHead"><b>${esc(apt.icao || apt.lid)}</b>${apt.icao && apt.lid !== apt.icao.slice(1) ? ` <span class="muted small">(${esc(apt.lid)})</span>` : ''}</div>`;
   if(eta){
@@ -3335,6 +3354,10 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     else if(ti.kind === 'ranges') h += `<div class="small ok" style="margin-bottom:4px">Tower open at ETA ${esc(xwTime(eta))} · ${esc(hrs)}</div>`;
     else if(ti.kind === 'text') h += `<div class="banner b-warn" style="margin:4px 0 6px">⚠️ Check tower hours for ETA ${esc(xwTime(eta))}: ${esc(ti.raw)}</div>`;
     else if(ti.kind === 'none') h += `<div class="small muted" style="margin-bottom:4px">No tower hours in FAA data (likely non-towered)</div>`;
+  }
+  if(eta && used.length){
+    const low = xwLowWx(used);
+    if(low.length) h += `<div class="banner b-bad" style="margin:4px 0 6px" title="${esc('ETA ' + xwTime(eta) + ': ' + low.join(' · '))}">⚠️ Low vis warning: below 2 NAVAID</div>`;
   }
   const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
   h += lbl('METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
