@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.8">
+<meta name="app-version" content="2.6.9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -355,10 +355,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.8';
+const APP_VERSION = '2.6.9';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.9', date: '2026-12-08', notes: [ 'Wind Calc: TAFs issued by the airport\'s own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.', 'Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.' ] },
   { v: '2.6.8', date: '2026-12-08', notes: [ 'Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station\'s usual minute past the hour (e.g. :52) counts as a SPECI.' ] },
   { v: '2.6.7', date: '2026-12-08', notes: [ 'Wind Calc: with an ETA, a red "Low vis warning: below 2 NAVAID" shows when the TAF lines in effect then (prevailing, TEMPO or PROB) forecast visibility below 1 SM or a ceiling (BKN, OVC or VV) at or below 400 ft. TEMPO / PROB lines with no wind are now read too (they are still marked in the TAF).' ] },
   { v: '2.6.6', date: '2026-12-08', notes: [ 'Wind Calc: METAR was hours behind in 2.6.5 (SGF showed 1452Z), because Iowa Mesonet marks a report as routine or special only some time after it arrives. All reports are requested again and the 5-minute samples are skipped by their own markings instead (MADISHF tag, or an on-the-5-minute time with no remarks).' ] },
@@ -3335,9 +3336,11 @@ async function xwTaf(icao){
   if(!g) throw new Error('no TAF');
   const p = await xwJson(g['@id']);
   const text = String(p.productText || '');
-  const i = text.indexOf(icao + ' ');
-  const raw = (i >= 0 ? text.slice(i) : text).replace(/=[\s\S]*$/, '').replace(/\s+/g, ' ').trim();
-  return { raw, issued: Date.parse(g.issuanceTime), periods: xwParseTaf(text, g.issuanceTime) };
+  // The TAF itself starts at "TAF [AMD|COR] KBUF 081745Z"; skip the bulletin header ("FTUS41 KBUF 081745 AAA / TAFBUF").
+  const m = new RegExp('\\bTAF((?:\\s+(?:AMD|COR|RTD))*)\\s+(' + icao + '\\s+\\d{6}Z[\\s\\S]*)').exec(text);
+  if(!m) throw new Error('TAF not found in the NWS product');
+  const raw = m[2].replace(/=[\s\S]*$/, '').replace(/\s+/g, ' ').trim();
+  return { raw, amd: m[1].trim().split(/\s+/)[0] || '', issued: Date.parse(g.issuanceTime), periods: xwParseTaf('TAF ' + m[2], g.issuanceTime) };
 }
 
 function xwCell(w, end, s){
@@ -3376,7 +3379,7 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
   h += lbl(met && met.speci ? 'SPECI' : 'METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
-  h += lbl('TAF') + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
+  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '')) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   if(!ends.length) return h + `<div class="small">No runway ≥ ${s.len} × ${s.wid} ft.</div></div>`;
   if(!cols.length) return h + `<div class="small">No wind to check.</div></div>`;
@@ -3436,7 +3439,17 @@ $('xwClose').onclick = () => $('xwDlg').close();
 $('xwDlg').addEventListener('click', e => { if(e.target === $('xwDlg')) $('xwDlg').close(); });
 $('xwGo').onclick = () => xwRun();
 ['xwApts', 'xwX', 'xwT', 'xwLen', 'xwWid', 'xwMan', 'xwEta'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); xwRun(); } }));
-['xwX', 'xwT', 'xwLen', 'xwWid', 'xwGust'].forEach(id => $(id).addEventListener('change', () => { if($('xwOut').innerHTML) xwRun(); else xwSave(); }));
+['xwX', 'xwT', 'xwLen', 'xwWid', 'xwGust'].forEach(id => $(id).addEventListener('change', () => {
+  if(id === 'xwLen' && !(+$('xwLen').value >= 5000)) $('xwLen').value = 5000;
+  if(id === 'xwWid' && !(+$('xwWid').value >= 100)) $('xwWid').value = 100;
+  if($('xwOut').innerHTML) xwRun(); else xwSave();
+}));
+// Limits and minimum size redraw while typing (weather is cached, nothing is reloaded)
+let xwTypeT = 0;
+['xwX', 'xwT', 'xwLen', 'xwWid'].forEach(id => $(id).addEventListener('input', () => {
+  clearTimeout(xwTypeT);
+  xwTypeT = setTimeout(() => { const v = +$(id).value; if($('xwOut').innerHTML && $(id).value !== '' && (id !== 'xwLen' || v >= 5000) && (id !== 'xwWid' || v >= 100)) xwRun(); }, 350);
+}));
 $('xwEta').addEventListener('change', () => { if($('xwOut').innerHTML) xwRun(); });
 xwInit();
 function popTab(which){

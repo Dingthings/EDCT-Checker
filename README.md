@@ -5,11 +5,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.8** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.9** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.9 (2026-12-08)
+- Wind Calc: TAFs issued by the airport's own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.
+- Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.
 
 ### v2.6.8 (2026-12-08)
 - Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station's usual minute past the hour (e.g. :52) counts as a SPECI.
