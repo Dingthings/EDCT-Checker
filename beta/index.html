@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.19">
+<meta name="app-version" content="2.6.20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -368,10 +368,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.19';
+const APP_VERSION = '2.6.20';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.20', date: '2026-12-09', notes: [ 'D-ATIS pop-out: an airport with separate arrival and departure ATIS shows one runway box at the top (landing from the arrival ATIS, departing from the departure ATIS), so the runways are visible without scrolling; the two ATIS texts follow, each labelled with its letter.' ] },
   { v: '2.6.19', date: '2026-12-09', notes: [ 'Tower hours: the Chart Supplement link and the heading use the airport\'s FAA code whatever you type (IATA CLD, ICAO KCRQ or FAA CRQ all link to CRQ; MQT and KSAW to SAW), shown as e.g. "CLD → CRQ".' ] },
   { v: '2.6.18', date: '2026-12-09', notes: [ 'Wind Calc: runway lengths shown in full (7,500 × 150, not 7.5k).', 'Wind Calc: an airport with no runway in the built-in list still shows its METAR, TAF, tower and low-vis warnings, with a note that its runways are under 5,000 × 100 ft.', 'Wind Calc: KCRQ (Palomar, runway 06/24, 4,897 × 150 ft) added to the runway list as an exception to the 5,000 × 100 ft minimum; it is always checked and marked as below the minimum.' ] },
   { v: '2.6.17', date: '2026-12-09', notes: [ 'D-ATIS: PRM approaches count (ATL "ILS 8L, ILS PRM 9R, ILS PRM 10": landing 8L, 9R, 10); runway lists joined with OR count (FLL "ILS APCH RWY 10L OR 10R"); runways in a tower-frequency note are no longer highlighted (MIA "RWY 8L, RWY 8R FREQ 118.3 RWY 9, RWY 12 FREQ 123.9") or in "RUNWAY 9R LAHSO SIGNS NOT IN SERVICE" (ATL).' ] },
@@ -3905,7 +3906,22 @@ document.addEventListener('click', e => {
   copyTextTo(b.dataset.m).then(() => { b.textContent = '✓ Copied'; b.classList.add('done'); }, () => { b.textContent = 'Copy failed'; })
     .finally(() => setTimeout(() => { b.textContent = '📋 Copy METAR'; b.classList.remove('done'); }, 1500));
 });
-function atisCard(a){
+// Runway box: landing / departing rows, closed runways flagged ⚠.
+function rwBoxRows(land, dep, clsd){
+  const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => clsd.includes(r) ? `<b class="cx" title="This ATIS also lists ${esc(r)} as closed">${esc(r)} ⚠</b>` : `<b>${esc(r)}</b>`).join('')}</div>` : '';
+  return sameRw(land, dep) ? rwRow('🛬🛫', 'Landing &amp; departing', land, 'rw-l') : rwRow('🛬', 'Landing', land, 'rw-l') + rwRow('🛫', 'Departing', dep, 'rw-d');
+}
+// Pop-out: separate arrival + departure ATIS -> one runway box on top, then the texts (labelled).
+function atisCombined(list){
+  const ps = list.map(a => atisParse(String(a.datis || '').trim())), uniq = a => [...new Set(a)];
+  const land = uniq(list.flatMap((a, i) => a.type === 'dep' ? [] : ps[i].land)), dep = uniq(list.flatMap((a, i) => a.type === 'arr' ? [] : ps[i].dep));
+  const clsd = uniq(ps.flatMap(p => p.clsd));
+  const top = land.length || dep.length ? `<div class="atis"><div class="rwbox" style="margin-bottom:0">${rwBoxRows(land, dep, clsd)}</div></div>` : '';
+  const order = { arr: 0, combined: 1, dep: 2 };
+  return top + [...list].sort((a, b) => (order[a.type] ?? 1) - (order[b.type] ?? 1))
+    .map(a => atisCard(a, { noRw: true, label: `${a.type === 'dep' ? '🛫' : a.type === 'arr' ? '🛬' : '📻'} ${DATIS_TYPE[a.type] || 'ATIS'} · INFO ${a.code || '?'}` })).join('');
+}
+function atisCard(a, opt = {}){
   const t = String(a.datis || '').trim(), p = atisParse(t), cut = atisMetarEnd(t), met = atisMetar(t, a.airport);
   const rwRow = (ico, lab, arr, cls) => arr.length ? `<div class="rwrow ${cls}"><span>${ico} ${lab}</span>${arr.map(r => p.clsd.includes(r) ? `<b class="cx" title="This ATIS also lists ${esc(r)} as closed">${esc(r)} ⚠</b>` : `<b>${esc(r)}</b>`).join('')}</div>` : '';
   const use = new Set([...p.land, ...p.dep].map(rwKey));
@@ -3916,7 +3932,8 @@ function atisCard(a){
   const apcBox = apc ? `<div class="apclsd"><b>⛔ AIRPORT CLOSED</b><span>${esc(apc[0].trim().replace(/^NOTAMS?\.*\s*/, ''))}</span></div>` : '';
   return `<div class="atis">
     ${apcBox}
-    ${p.land.length || p.dep.length ? `<div class="rwbox">${sameRw(p.land, p.dep) ? rwRow('🛬🛫', 'Landing &amp; departing', p.land, 'rw-l') : rwRow('🛬', 'Landing', p.land, 'rw-l') + rwRow('🛫', 'Departing', p.dep, 'rw-d')}</div>` : apc ? '' : `<div class="rwbox"><div class="rwrow"><span>${a.type === 'dep' ? '🛫 Departure' : a.type === 'arr' ? '🛬 Arrival' : '📻 ATIS'}</span><small class="small">runways not detected, see text</small></div></div>`}
+    ${opt.label ? `<div class="small" style="font-weight:600;margin:2px 0 4px">${esc(opt.label)}</div>` : ''}
+    ${opt.noRw ? '' : p.land.length || p.dep.length ? `<div class="rwbox">${sameRw(p.land, p.dep) ? rwRow('🛬🛫', 'Landing &amp; departing', p.land, 'rw-l') : rwRow('🛬', 'Landing', p.land, 'rw-l') + rwRow('🛫', 'Departing', p.dep, 'rw-d')}</div>` : apc ? '' : `<div class="rwbox"><div class="rwrow"><span>${a.type === 'dep' ? '🛫 Departure' : a.type === 'arr' ? '🛬 Arrival' : '📻 ATIS'}</span><small class="small">runways not detected, see text</small></div></div>`}
     <div class="atis-t">${met ? `<button class="mcopy" type="button" data-m="${esc(met)}" title="${esc(met)}">📋 Copy METAR</button>` : ''}${raw}</div>
   </div>`;
 }
@@ -3942,7 +3959,7 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
     const m0 = box.previousElementSibling && box.previousElementSibling.querySelector('.atisMeta');
     if(!list.length && m0) m0.innerHTML = '';
     if(!list.length){ box.innerHTML = `<div class="banner b-warn">${esc(key)}: no D-ATIS available${j && j.error ? ' (' + esc(j.error) + ')' : ''}. Only US airports with a digital ATIS are covered.${/^C[YZ]/.test(key) ? ' For Canadian airports use <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a>.' : ''}</div>`; return; }
-    box.innerHTML = list.map(atisCard).join('');
+    box.innerHTML = box === $('atisPOut') && list.length > 1 && list.some(a => a.type === 'arr') && list.some(a => a.type === 'dep') ? atisCombined(list) : list.map(a => atisCard(a)).join('');
     // Loaded time + refresh sit next to the "Highlight runways" checkbox above the ATIS.
     const meta = box.previousElementSibling && box.previousElementSibling.querySelector('.atisMeta');
     const host = meta || box;
