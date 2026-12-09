@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.15">
+<meta name="app-version" content="2.6.16">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -368,10 +368,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.15';
+const APP_VERSION = '2.6.16';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.16', date: '2026-12-09', notes: [ 'Fix: FAA AADC keeps the last program snapshot of an airport for months (e.g. CLL from 20 Dec 2025, SUN from July), and the tool counted those as current, so Quick select listed old programs as "Ground Delay Program in effect" and a lookup could match an old flight. AADC data more than 6 hours old is now treated as no current program: Quick select skips it, and a lookup says there is no current FAA data for that airport (with the date of the old snapshot).', 'With the relay on, the GDP check uses the official FAA NAS Status list through the relay (the browser cannot read it directly); without it the AADC control field is used as before.' ] },
   { v: '2.6.15', date: '2026-12-09', notes: [ 'Relay is on by default in the beta build (main stays off); your own switch setting wins. If the relay can\'t be reached it is turned off for that visit with a red note, and the tool uses atis.info and Iowa Mesonet / NWS.', 'Source lines follow the relay switch: D-ATIS says "FAA SWIM (relay), atis.info if missing" and Wind Calc says "aviationweather.gov (relay), Iowa Mesonet / NWS if missing" while the relay is on; with it off they name atis.info and Iowa Mesonet / NWS as before.', 'Tower hours note shortened to "Does not include holidays, NOTAMs or temporary closures." (the For reference only warning and the Chart Supplement link already say to check).' ] },
   { v: '2.6.14', date: '2026-12-09', notes: [ 'Narrow window / phone: the top bar is compact: the title shortens to EDCT, the clock shows only the Zulu time, and Tower hours, D-ATIS, Wind Calc, the main / beta switch and the theme button show just their icons (names on hover), so the bar takes one line instead of three.', 'D-ATIS: runways in obstacle notes (SLC "UNLIGHTED CRANE 120 FT AGL 1531 FT EAST OF RWY, 17") are no longer highlighted as in use. On phones the version pill is hidden (the version is still in the Version section at the bottom).' ] },
   { v: '2.6.13', date: '2026-12-09', notes: [ 'D-ATIS: runway pairs spoken with a one-digit end, e.g. LAX "RWY 2 5 LEFT 7 RIGHT CLSD" (25L / 7R), are read as one runway: both numbers are marked closed.', 'D-ATIS: "AP CLSD" (e.g. FAA LGA text "LGA AP CLSD UNTIL 1100Z") now shows the red AIRPORT CLOSED banner, like AD / ARPT CLSD.' ] },
@@ -602,8 +603,11 @@ const NAS_TTL = 2 * 60 * 1000;
 let nasCache = { t: 0, p: null }, nasGdp = null, nasOk = false, nasErr = '';
 function loadNas(fresh){
   if(nasCache.p && !fresh && Date.now() - nasCache.t < NAS_TTL) return nasCache.p;
-  const p = fetch('https://nasstatus.faa.gov/api/airport-status-information', { cache: 'no-store' })
-    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  let viaRelay = '';
+  try{ viaRelay = relayUrl(); }catch{}            // relay settings load later in the page
+  const direct = () => fetch('https://nasstatus.faa.gov/api/airport-status-information', { cache: 'no-store' })
+    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+  const p = (viaRelay ? fetch(viaRelay + '/nasstatus', { cache: 'no-store' }).then(r => { if(!r.ok) throw new Error('relay HTTP ' + r.status); return r.text(); }).catch(direct) : direct())
     .then(txt => {
       const doc = new DOMParser().parseFromString(txt, 'text/xml');
       if(doc.getElementsByTagName('parsererror').length) throw new Error('unreadable XML');
@@ -622,6 +626,16 @@ function loadNas(fresh){
 }
 // GDP source: the NAS Status list when it can be read; otherwise the AADC control field
 // ("No GDP" when there is none). OIS, advisories and NAS Status all refuse cross-origin reads.
+// AADC airport snapshot time (year / month / day + dateTime DDHHMM, UTC). AADC keeps an airport's last
+// snapshot for months after its program ends, so anything older than 6 h is not current.
+const AADC_STALE_MS = 6 * 3600e3;
+function aadcTime(j){
+  const m = /^(\d{2})(\d{2})(\d{2})$/.exec(String(j && j.dateTime || ''));
+  if(!m || !j.year || !j.month) return 0;
+  return Date.UTC(+j.year, +j.month - 1, +m[1], +m[2], +m[3]);
+}
+const aadcStale = j => { const t = aadcTime(j); return !t || Date.now() - t > AADC_STALE_MS; };
+const fmtAadcTime = t => t ? new Date(t).toISOString().slice(0, 16).replace('T', ' ') + 'Z' : 'unknown';
 const aadcSaysGdp = control => !!control && !/^\s*(no gdp|none|no program|n\/a)?\s*$/i.test(control);
 const isGdp = (apt, control) => nasGdp ? nasGdp.has(toLid(apt)) : aadcSaysGdp(control);
 
@@ -657,8 +671,9 @@ function findFlight(j, callsign, dep){
 async function check(q, fresh){
   const [j] = await Promise.all([fetchAadc(q.arr, fresh), loadNas(fresh)]);
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
-  const match = findFlight(j, q.callsign, q.dep), hit = match && match.f;
-  const res = { checked: Date.now(), program: j.control || 'Unknown', gdp: isGdp(q.arr, j.control), gdpSrc: nasOk ? 'nas' : 'aadc', aptName: j.name, dataStamp: j.dateTime, found: !!hit, fuzzy: !!(match && match.fuzzy) };
+  const stale = aadcStale(j), dataTime = aadcTime(j);
+  const match = stale ? null : findFlight(j, q.callsign, q.dep), hit = match && match.f;
+  const res = { checked: Date.now(), stale, dataTime, program: stale ? 'No current data' : (j.control || 'Unknown'), gdp: stale ? (nasOk ? isGdp(q.arr, '') : false) : isGdp(q.arr, j.control), gdpSrc: nasOk ? 'nas' : 'aadc', aptName: j.name, dataStamp: j.dateTime, found: !!hit, fuzzy: !!(match && match.fuzzy) };
   if(hit){
     const etd = parseTfms(hit.etd, ref), eta = parseTfms(hit.eta, ref);
     Object.assign(res, {
@@ -691,6 +706,7 @@ function timeRow(label, ms, type, zone, code, ci){
 }
 
 function programBanner(res){
+  if(res.stale && !res.gdp) return `<div class="small" style="margin-bottom:8px">No current FAA AADC data for ${esc(res.aptName)}: last snapshot ${esc(fmtAadcTime(res.dataTime))}, so no program is running there now.</div>`;
   const src = res.gdpSrc === 'nas' ? 'FAA NAS Status' : 'FAA AADC';
   if(res.gdp) return `<div class="banner b-warn" title="Source: ${src}">Ground Delay Program in effect at ${esc(res.aptName)}${res.gdpSrc === 'nas' ? '' : ` <span style="font-weight:400">(per FAA AADC: ${esc(res.program)})</span>`}</div>`;
   if(res.gdpSrc !== 'nas') return `<div class="small" style="margin-bottom:8px">No ground delay program shown at ${esc(res.aptName)} (FAA AADC: ${esc(res.program || '—')}).</div>`;
@@ -703,6 +719,11 @@ function renderDetail(q, res){
   const entry = getRecent().find(x => sameQ(x, q));
   const ci = entry ? changeInfo(entry) : null;
   const close = '<div class="dhead"><h2 style="margin:0">Details</h2><button class="x" data-close="1" title="Close details">×</button></div>';
+  if(!res.found && res.stale){
+    out.innerHTML = `<div class="card">${close}${programBanner(res)}<div class="banner b-ok">${esc(q.callsign)} → ${esc(q.arr)}: no EDCT. ${esc(q.arr)} has no ATC program right now.</div>
+      <div class="small">FAA AADC only lists airports with a current program. The flight stays in the list and is re-checked every 10 min, so an EDCT shows up if a program starts.</div></div>`;
+    return;
+  }
   if(!res.found){
     out.innerHTML = `<div class="card">${close}${programBanner(res)}<div class="banner b-bad">No FAA arrival record for ${esc(q.callsign)} ${esc(q.dep || 'any')}→${esc(q.arr)}.</div>
       <div class="small">Check the operating carrier's code (regional partners file under their own code, e.g. GJS for United Express), and that the flight plan is filed. It stays in the list and is re-checked every 10 min.</div></div>`;
@@ -721,7 +742,7 @@ function renderDetail(q, res){
       <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
-      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataStamp)}Z (DDHHMM)</td></tr>
+      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
 $('out').addEventListener('click', e => {
@@ -778,7 +799,7 @@ async function lookup(q, opts = {}){
     saveRecent(evaluateChange(prev, {callsign:q.callsign, dep:q.dep, arr:q.arr, res}));
     if(opts.show !== false) renderDetail(q, res);
     const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
-    done(res.found, res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`);
+    done(res.found || res.stale, res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`);
   }catch(e){
     const prev = getRecent().find(x => sameQ(x, q));
     if(!prev || !prev.manual) saveRecent(prev ? {...prev, err: e.message} : {callsign: q.callsign, dep: q.dep, arr: q.arr, err: e.message});
@@ -910,6 +931,7 @@ function statusPill(r){
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
+  if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
   if(res.etdType === 'C' || isCta(res)) return '<span class="pill p-edct">EDCT</span>';
@@ -1313,6 +1335,7 @@ async function scanPrograms(force){
       try{
         const j = await fetchAadc(a, true);
         n++; $('qsState').textContent = `Scanning FAA AADC airports… ${n}/${list.length}`;
+        if(aadcStale(j)){ delete aadcCache[a]; continue; }   // old snapshot: no current program
         const fl = allFlights(j);
         const ctl = fl.filter(f => f.eta && f.eta[0] === 'C').length;
         const gdp = isGdp(a, j.control);
@@ -1354,6 +1377,7 @@ async function drawQsFlights(){
   let j;
   try{ j = await fetchAadc(apt); }catch(e){ sel.disabled = true; sel.innerHTML = `<option value="">Could not load ${esc(apt)}</option>`; return; }
   if($('qsApt').value !== apt) return;
+  if(aadcStale(j)){ sel.disabled = true; sel.innerHTML = `<option value="">No current program at ${esc(apt)} (FAA data from ${esc(fmtAadcTime(aadcTime(j)))})</option>`; return; }
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
   const saved = new Set(getRecent().map(r => r.callsign + '|' + r.arr));
   const pending = allFlights(j).filter(f => isAirline(f) && f.etd && f.etd[0] !== 'A');   // airline, not yet departed
@@ -3918,11 +3942,11 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
 }
 (() => {
   if(!$('swimOn')) return;
-  const reset = () => { relayAll = null; atisAll = null; relayErr = ''; relayDownUntil = 0; swimStateShow(); if(relayUrl()) getRelayAll(true); if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k]; };
+  const reset = () => { relayAll = null; atisAll = null; relayErr = ''; relayDownUntil = 0; nasCache = { t: 0, p: null }; swimStateShow(); if(relayUrl()) getRelayAll(true); if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k]; };
   $('swimOn').checked = relayOn();
   $('swimOn').addEventListener('change', () => { relayOffNow = ''; try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} reset(); });
   swimStateShow();
-  if(relayUrl()) getRelayAll();
+  if(relayUrl()){ getRelayAll(); nasCache = { t: 0, p: null }; }
 })();
 const lastAtis = () => { try{ return localStorage.getItem('edct_atis_apt') || ''; }catch{ return ''; } };
 $('atisBtn').onclick = () => { $('atisDlg').showModal(); if(!$('atisApt').value) $('atisApt').value = lastAtis(); softFocus($('atisApt')); };
