@@ -5,11 +5,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.13** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.14** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.14 (2026-12-09)
+- Narrow window / phone: the top bar is compact: the title shortens to EDCT, the clock shows only the Zulu time, and Tower hours, D-ATIS, Wind Calc, the main / beta switch and the theme button show just their icons (names on hover), so the bar takes one line instead of three.
+- D-ATIS: runways in obstacle notes (SLC "UNLIGHTED CRANE 120 FT AGL 1531 FT EAST OF RWY, 17") are no longer highlighted as in use. On phones the version pill is hidden (the version is still in the Version section at the bottom).
 
 ### v2.6.13 (2026-12-09)
 - D-ATIS: runway pairs spoken with a one-digit end, e.g. LAX "RWY 2 5 LEFT 7 RIGHT CLSD" (25L / 7R), are read as one runway: both numbers are marked closed.
