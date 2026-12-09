@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.11">
+<meta name="app-version" content="2.6.12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -269,7 +269,7 @@ body.atis-only #twrPop{display:none}
       <dt>Ground delay programs</dt><dd>AADC airport control field (FAA NAS Status when readable).</dd>
       <dt>Tower hours</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
       <dt>D-ATIS</dt><dd>FAA SWIM through your relay when set, otherwise <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not an official FAA source). Verify with company sources.</dd>
-      <dt>SWIM relay</dt><dd><label class="inl" style="margin-bottom:4px"><input id="swimOn" type="checkbox" style="width:auto"> Use relay (FAA D-ATIS, aviationweather.gov METAR / TAF)</label><input id="swimRelay" maxlength="200" spellcheck="false" autocomplete="off" placeholder="built-in address" title="Leave empty for the built-in address" style="width:100%;font-size:13px;padding:5px 8px"><div id="swimState" style="margin-top:3px"></div></dd>
+      <dt>SWIM relay</dt><dd><label class="inl" style="margin-bottom:4px"><input id="swimOn" type="checkbox" style="width:auto"> Use relay (FAA D-ATIS, aviationweather.gov METAR / TAF)</label><div id="swimState" style="margin-top:3px"></div></dd>
       <dt>Time zones</dt><dd>Embedded table (mwgg/Airports, IANA zones).</dd>
     </dl>
     <p>Times are TFMS runway times (wheels-off / wheels-on), not gate times. Airlines in FAA CDM (e.g. United and its regionals) receive EDCTs privately; for them the FAA publishes only the controlled arrival time (CTA).</p>
@@ -366,10 +366,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.11';
+const APP_VERSION = '2.6.12';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.12', date: '2026-12-09', notes: [ 'SWIM relay: built-in relay address, used when "Use relay" is turned on (still off by default). There is no address to enter.' ] },
   { v: '2.6.11', date: '2026-12-09', notes: [ 'Optional relay on your own computer (swim_relay.py), off until turned on under Source → SWIM relay: D-ATIS comes from the FAA (SWIM STDDS, shown as "FAA SWIM") and Wind Calc METAR / SPECI / TAF from aviationweather.gov. Whatever the relay doesn\'t have, or when it is off or blocked (e.g. work Wi-Fi), falls back to atis.info and Iowa Mesonet / NWS as before. Each label shows where it came from.' ] },
   { v: '2.6.10', date: '2026-12-08', notes: [ 'Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.', 'Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.', 'Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport\'s FAA code keeps meaning that airport. 358 US airports, from OurAirports.' ] },
   { v: '2.6.9', date: '2026-12-08', notes: [ 'Wind Calc: TAFs issued by the airport\'s own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.', 'Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.' ] },
@@ -3543,13 +3544,13 @@ const DATIS_OLD = { PBI: 'DJT', KPBI: 'KDJT' };   // Palm Beach is listed as DJT
 // Runways-in-use preview for the Frequent list: one request for every airport (atis.info/api/all), kept 2 min.
 // Optional SWIM relay (swim_relay.py on the user's computer): FAA D-ATIS from STDDS, same shape as atis.info.
 // Built-in relay address (your own computer). Users can switch the relay off, or enter another address.
-const RELAY_DEFAULT = 'https://RELAY-ADDRESS-HERE';
+const RELAY_DEFAULT = (() => { try{ return atob('==Adl5mLzRnL3YTZmZDbpFGduETL05WZpx2YulGa09yL6MHc0RHa'.split('').reverse().join('')); }catch{ return ''; } })();
 const relayOn = () => { try{ return localStorage.getItem('edct_swim_on') === '1'; }catch{ return false; } };   // off until the user turns it on
 const relayCustom = () => { try{ return (localStorage.getItem('edct_swim_relay') || '').trim(); }catch{ return ''; } };
 const relayUrl = () => {
   if(!relayOn()) return '';
-  const u = (relayCustom() || RELAY_DEFAULT).replace(/\/+$/, '');
-  if(/RELAY-ADDRESS-HERE/.test(u)) return '';
+  const u = RELAY_DEFAULT.replace(/\/+$/, '');
+  if(!u) return '';
   return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u) ? u : '';
 };
 let relayAll = null, relayAllT = 0, relayAllP = null, relayErr = '', relayDownUntil = 0;   // after a failure, skip the relay for 2 min (no waiting on blocked networks)
@@ -3572,7 +3573,7 @@ function getRelayAll(force){
 }
 function swimStateShow(){
   const el = $('swimState'); if(!el) return;
-  if(!relayUrl()){ el.textContent = relayOn() ? 'Enter the relay address above' : 'Off: atis.info, Iowa Mesonet / NWS'; return; }
+  if(!relayUrl()){ el.textContent = relayOn() ? '' : 'Off: atis.info, Iowa Mesonet / NWS'; return; }
   el.innerHTML = relayErr ? `<b class="no">Relay not reachable (${esc(relayErr)}): using atis.info</b>`
     : relayAll ? `<span class="ok">Relay OK · ${Object.keys(relayAll).length} airports</span>` : 'Checking…';
 }
@@ -3883,18 +3884,10 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
   }
 }
 (() => {
-  const inp = $('swimRelay'); if(!inp) return;
-  inp.value = relayCustom();
+  if(!$('swimOn')) return;
   const reset = () => { relayAll = null; atisAll = null; relayErr = ''; relayDownUntil = 0; swimStateShow(); if(relayUrl()) getRelayAll(true); if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k]; };
   $('swimOn').checked = relayOn();
-  inp.disabled = !relayOn();
-  $('swimOn').addEventListener('change', () => { try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} inp.disabled = !$('swimOn').checked; reset(); });
-  inp.addEventListener('change', () => {
-    const v = inp.value.trim();
-    if(v && !/^https:\/\/[^\s/]+/i.test(v) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(v)){ $('swimState').innerHTML = '<b class="no">Use the relay\'s https address</b>'; return; }
-    try{ localStorage.setItem('edct_swim_relay', v); }catch{}
-    reset();
-  });
+  $('swimOn').addEventListener('change', () => { try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} reset(); });
   swimStateShow();
   if(relayUrl()) getRelayAll();
 })();
