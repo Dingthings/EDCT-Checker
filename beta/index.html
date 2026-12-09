@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.14">
+<meta name="app-version" content="2.6.15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -318,7 +318,7 @@ body.atis-only #twrPop{display:none}
   <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisPApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisPGo" type="button">Get ATIS</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisPOut"></div>
-  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div><div><a href="#" id="atisFull">Full tool ↗</a></div></div>
+  <div class="small" style="margin-top:10px"><div>Source: <span class="atisSrc"><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></span></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div><div><a href="#" id="atisFull">Full tool ↗</a></div></div>
   </div>
   <div id="popTwr" hidden></div>
 </div>
@@ -337,7 +337,7 @@ body.atis-only #twrPop{display:none}
   <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small ATIS-only window">⧉ Pop out</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisOut"></div>
-  <div class="small" style="margin-top:10px"><div>Source: <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
+  <div class="small" style="margin-top:10px"><div>Source: <span class="atisSrc"><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></span></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
   </div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
@@ -368,10 +368,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.14';
+const APP_VERSION = '2.6.15';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.15', date: '2026-12-09', notes: [ 'Relay is on by default in the beta build (main stays off); your own switch setting wins. If the relay can\'t be reached it is turned off for that visit with a red note, and the tool uses atis.info and Iowa Mesonet / NWS.', 'Source lines follow the relay switch: D-ATIS says "FAA SWIM (relay), atis.info if missing" and Wind Calc says "aviationweather.gov (relay), Iowa Mesonet / NWS if missing" while the relay is on; with it off they name atis.info and Iowa Mesonet / NWS as before.', 'Tower hours note shortened to "Does not include holidays, NOTAMs or temporary closures." (the For reference only warning and the Chart Supplement link already say to check).' ] },
   { v: '2.6.14', date: '2026-12-09', notes: [ 'Narrow window / phone: the top bar is compact: the title shortens to EDCT, the clock shows only the Zulu time, and Tower hours, D-ATIS, Wind Calc, the main / beta switch and the theme button show just their icons (names on hover), so the bar takes one line instead of three.', 'D-ATIS: runways in obstacle notes (SLC "UNLIGHTED CRANE 120 FT AGL 1531 FT EAST OF RWY, 17") are no longer highlighted as in use. On phones the version pill is hidden (the version is still in the Version section at the bottom).' ] },
   { v: '2.6.13', date: '2026-12-09', notes: [ 'D-ATIS: runway pairs spoken with a one-digit end, e.g. LAX "RWY 2 5 LEFT 7 RIGHT CLSD" (25L / 7R), are read as one runway: both numbers are marked closed.', 'D-ATIS: "AP CLSD" (e.g. FAA LGA text "LGA AP CLSD UNTIL 1100Z") now shows the red AIRPORT CLOSED banner, like AD / ARPT CLSD.' ] },
   { v: '2.6.12', date: '2026-12-09', notes: [ 'SWIM relay: built-in relay address, used when "Use relay" is turned on (still off by default). There is no address to enter.' ] },
@@ -3021,7 +3022,7 @@ const TWR = {};
 const TWR_TZ = { CFO: 'America/Denver', FIN: 'America/New_York', LOR: 'America/Chicago', NHU: 'America/New_York', SIG: 'America/Puerto_Rico', STX: 'America/St_Thomas', STT: 'America/St_Thomas' };   // towers missing from the time-zone table
 for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
 const twrKey = code => { code = iataLid(code); if(TWR[code]) return code; if(TWR_DATA.alias[code]) return TWR_DATA.alias[code]; const l = toLid(code); return TWR[l] ? l : null; };
-const TWR_DISCLAIMER = 'Holidays, NOTAMs and temporary closures not included. Confirm with the Chart Supplement, NOTAMs or ATC.';
+const TWR_DISCLAIMER = 'Does not include holidays, NOTAMs or temporary closures.';
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const BLOCK_RE = /\bSR\b|\bSS\b|\bTHRU\b|\bTO\b|\bFR\b|\bFM\b|OTR? HRS ON REQ|IREG|SEE RMRKS|BY NOTAM$|CLSD PERMLY|TRAINING ONLY|NO SPECIFIC|OPR HX|PUBLISHED BY|\bDT\b|\bUTC-/;
 const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -3458,7 +3459,7 @@ async function xwLoad(icaos){
     const [a, b] = await Promise.allSettled([xwRelayText('metar', icaos), xwRelayText('taf', icaos)]);
     if(a.status === 'fulfilled') rm = xwAwcMetars(a.value);
     if(b.status === 'fulfilled') rt = xwAwcTafs(b.value);
-    if(a.status === 'rejected' && b.status === 'rejected'){ xwRelayErr = 'relay not reachable, using Iowa Mesonet / NWS'; relayDownUntil = Date.now() + 120000; }
+    if(a.status === 'rejected' && b.status === 'rejected'){ xwRelayErr = 'relay not reachable: turned off, using Iowa Mesonet / NWS'; relayDownUntil = Date.now() + 120000; relayFailed(a.reason && a.reason.name === 'AbortError' ? 'no answer' : (a.reason && a.reason.message)); }
   }
   const iem = icaos.every(i => rm[i]) ? {} : await xwMetarsIem(icaos.filter(i => !rm[i])).catch(() => ({}));
   await Promise.all(icaos.map(async icao => {
@@ -3493,11 +3494,18 @@ async function xwRun(force){
   $('xwMeta').innerHTML = (isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '') + (xwRelayErr ? ` · <b class="no">${esc(xwRelayErr)}</b>` : '');
   const r = $('xwRef'); if(r) r.onclick = e => { e.preventDefault(); xwRun(true); };
 }
+function xwSrcShow(){
+  const el = $('xwWxSrc'); if(!el) return;
+  const awc = '<a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">aviationweather.gov</a>',
+        iem = '<a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Mesonet</a>',
+        nws = '<a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS</a>';
+  el.innerHTML = relayUrl() ? `Weather: ${awc} (relay); ${iem} / ${nws} if missing` : `Weather: METAR ${iem} (${nws} if missing), TAF ${nws}`;
+}
 function xwInit(){
   const s = xwSettings();
   $('xwApts').value = s.apts; $('xwX').value = s.xw; $('xwT').value = s.tw; $('xwLen').value = s.len; $('xwWid').value = s.wid;
   $('xwGust').checked = s.gust;
-  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div>Weather: <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">aviationweather.gov</a> through your relay when set (Source → SWIM relay); otherwise METAR <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> (NWS if missing), TAF <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS api.weather.gov</a></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;
+  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div id="xwWxSrc"></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;   // filled by srcLinesShow() once the relay setting is loaded
 }
 $('xwBtn').onclick = () => { $('xwDlg').showModal(); softFocus($('xwApts')); if($('xwApts').value && !$('xwOut').innerHTML) xwRun(); };
 $('xwClose').onclick = () => $('xwDlg').close();
@@ -3549,7 +3557,18 @@ const DATIS_OLD = { PBI: 'DJT', KPBI: 'KDJT' };   // Palm Beach is listed as DJT
 // Optional SWIM relay (swim_relay.py on the user's computer): FAA D-ATIS from STDDS, same shape as atis.info.
 // Built-in relay address (your own computer). Users can switch the relay off, or enter another address.
 const RELAY_DEFAULT = (() => { try{ return atob('==Adl5mLzRnL3YTZmZDbpFGduETL05WZpx2YulGa09yL6MHc0RHa'.split('').reverse().join('')); }catch{ return ''; } })();
-const relayOn = () => { try{ return localStorage.getItem('edct_swim_on') === '1'; }catch{ return false; } };   // off until the user turns it on
+// Relay default: on in the beta build, off in main; the user's own choice wins. If it can't be reached
+// it is switched off for this visit (red note), and tried again on the next visit.
+const RELAY_DEFAULT_ON = /\/beta(\/|$)/i.test(location.pathname);
+let relayOffNow = '';
+const relayOn = () => { if(relayOffNow) return false; try{ const v = localStorage.getItem('edct_swim_on'); return v === null ? RELAY_DEFAULT_ON : v === '1'; }catch{ return RELAY_DEFAULT_ON; } };
+function relayFailed(msg){
+  relayOffNow = msg || 'no answer';
+  const cb = $('swimOn'); if(cb) cb.checked = false;
+  relayAll = null; atisAll = null;
+  if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k];
+  swimStateShow();
+}
 const relayCustom = () => { try{ return (localStorage.getItem('edct_swim_relay') || '').trim(); }catch{ return ''; } };
 const relayUrl = () => {
   if(!relayOn()) return '';
@@ -3570,13 +3589,21 @@ function getRelayAll(force){
       const by = {};
       for(const a of (Array.isArray(j) ? j : [])) if(a && a.airport && a.datis){ const ap = relayAirport(a.airport); (by[ap] = by[ap] || []).push({ ...a, airport: ap, datis: String(a.datis).replace(/^[\s\-\u2013\u2014*]+/, ''), src: 'FAA SWIM' }); }
       relayAll = by; relayAllT = Date.now(); relayErr = ''; return by;
-    }).catch(e => { relayErr = e.name === 'AbortError' ? 'no answer' : e.message; relayDownUntil = Date.now() + 120000; return null; })
+    }).catch(e => { relayErr = e.name === 'AbortError' ? 'no answer' : e.message; relayDownUntil = Date.now() + 120000; relayFailed(relayErr); return null; })
       .finally(() => { clearTimeout(to); relayAllP = null; swimStateShow(); });
   }
   return relayAllP;
 }
+// Source lines in the D-ATIS windows and Wind Calc follow the relay switch.
+function srcLinesShow(){
+  const on = !!relayUrl(), ai = '<a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a>';
+  document.querySelectorAll('.atisSrc').forEach(e => { e.innerHTML = on ? `FAA SWIM (relay), ${ai} if missing` : ai; });
+  if(typeof xwSrcShow === 'function') xwSrcShow();
+}
 function swimStateShow(){
+  srcLinesShow();
   const el = $('swimState'); if(!el) return;
+  if(relayOffNow){ el.innerHTML = `<b class="no">Relay not reachable (${esc(relayOffNow)}): turned off. Using atis.info, Iowa Mesonet / NWS.</b>`; return; }
   if(!relayUrl()){ el.textContent = relayOn() ? '' : 'Off: atis.info, Iowa Mesonet / NWS'; return; }
   el.innerHTML = relayErr ? `<b class="no">Relay not reachable (${esc(relayErr)}): using atis.info</b>`
     : relayAll ? `<span class="ok">Relay OK · ${Object.keys(relayAll).length} airports</span>` : 'Checking…';
@@ -3893,7 +3920,7 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
   if(!$('swimOn')) return;
   const reset = () => { relayAll = null; atisAll = null; relayErr = ''; relayDownUntil = 0; swimStateShow(); if(relayUrl()) getRelayAll(true); if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k]; };
   $('swimOn').checked = relayOn();
-  $('swimOn').addEventListener('change', () => { try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} reset(); });
+  $('swimOn').addEventListener('change', () => { relayOffNow = ''; try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} reset(); });
   swimStateShow();
   if(relayUrl()) getRelayAll();
 })();

@@ -5,11 +5,16 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.14** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.15** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.15 (2026-12-09)
+- Relay is on by default in the beta build (main stays off); your own switch setting wins. If the relay can't be reached it is turned off for that visit with a red note, and the tool uses atis.info and Iowa Mesonet / NWS.
+- Source lines follow the relay switch: D-ATIS says "FAA SWIM (relay), atis.info if missing" and Wind Calc says "aviationweather.gov (relay), Iowa Mesonet / NWS if missing" while the relay is on; with it off they name atis.info and Iowa Mesonet / NWS as before.
+- Tower hours note shortened to "Does not include holidays, NOTAMs or temporary closures." (the For reference only warning and the Chart Supplement link already say to check).
 
 ### v2.6.14 (2026-12-09)
 - Narrow window / phone: the top bar is compact: the title shortens to EDCT, the clock shows only the Zulu time, and Tower hours, D-ATIS, Wind Calc, the main / beta switch and the theme button show just their icons (names on hover), so the bar takes one line instead of three.
