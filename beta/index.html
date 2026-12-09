@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.18">
+<meta name="app-version" content="2.6.19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -368,10 +368,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.18';
+const APP_VERSION = '2.6.19';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.19', date: '2026-12-09', notes: [ 'Tower hours: the Chart Supplement link and the heading use the airport\'s FAA code whatever you type (IATA CLD, ICAO KCRQ or FAA CRQ all link to CRQ; MQT and KSAW to SAW), shown as e.g. "CLD → CRQ".' ] },
   { v: '2.6.18', date: '2026-12-09', notes: [ 'Wind Calc: runway lengths shown in full (7,500 × 150, not 7.5k).', 'Wind Calc: an airport with no runway in the built-in list still shows its METAR, TAF, tower and low-vis warnings, with a note that its runways are under 5,000 × 100 ft.', 'Wind Calc: KCRQ (Palomar, runway 06/24, 4,897 × 150 ft) added to the runway list as an exception to the 5,000 × 100 ft minimum; it is always checked and marked as below the minimum.' ] },
   { v: '2.6.17', date: '2026-12-09', notes: [ 'D-ATIS: PRM approaches count (ATL "ILS 8L, ILS PRM 9R, ILS PRM 10": landing 8L, 9R, 10); runway lists joined with OR count (FLL "ILS APCH RWY 10L OR 10R"); runways in a tower-frequency note are no longer highlighted (MIA "RWY 8L, RWY 8R FREQ 118.3 RWY 9, RWY 12 FREQ 123.9") or in "RUNWAY 9R LAHSO SIGNS NOT IN SERVICE" (ATL).' ] },
   { v: '2.6.16', date: '2026-12-09', notes: [ 'Fix: FAA AADC keeps the last program snapshot of an airport for months (e.g. CLL from 20 Dec 2025, SUN from July), and the tool counted those as current, so Quick select listed old programs as "Ground Delay Program in effect" and a lookup could match an old flight. AADC data more than 6 hours old is now treated as no current program: Quick select skips it, and a lookup says there is no current FAA data for that airport (with the date of the old snapshot).', 'With the relay on, the GDP check uses the official FAA NAS Status list through the relay (the browser cannot read it directly); without it the AADC control field is used as before.' ] },
@@ -3177,8 +3178,9 @@ function twrRender(code){
   const box = $('twrOut'); code = (code || '').trim().toUpperCase();
   if(!code){ box.innerHTML = ''; return; }
   const i = towerInfo(code), t = towerText(i);
+  const lid = twrKey(code) || toLid(code), label = lid && lid !== code ? `${code} → ${lid}` : code;   // FAA code for links (IATA / ICAO typed)
   const banner = i.kind === 'none' ? 'b-warn' : i.kind === 'text' ? 'b-warn' : t.cls === 'ok' ? 'b-ok' : 'b-bad';
-  box.innerHTML = `<div class="banner ${banner}">${esc(code)}: ${esc(t.head)}</div>
+  box.innerHTML = `<div class="banner ${banner}">${esc(label)}: ${esc(t.head)}</div>
     ${i.kind === 'none' ? '' : `<table class="kv">
       ${i.ranges ? `<tr><td>Hours</td><td><span class="zt">${esc(i.ranges.map(r => `${min2hm(r.zs)}-${min2hm(r.ze)}Z${r.days ? ' ' + dayList(r.days) : ''}`).join(', '))}</span></td></tr>
 ` : ''}
@@ -3186,7 +3188,7 @@ function twrRender(code){
       <tr><td>Local time</td><td>${esc(i.abbr || 'time zone unknown')}${i.zone ? ' · ' + esc(i.zone) : ''}</td></tr>
     </table>`}
     ${t.sub && i.kind !== 'text' ? `<div class="small" style="margin-top:6px">${esc(t.sub)}</div>` : ''}
-    ${/^[A-Z0-9]{3,4}$/.test(code) ? `<div class="small" style="margin-top:6px"><a href="${csLink(code)}" target="_blank" rel="noopener">📖 Chart Supplement: ${esc(code)} ↗</a> <span class="muted">(FAA, edition eff ${new Date(csCycle().eff).toISOString().slice(0, 10)})</span></div>` : ''}`;
+    ${/^[A-Z0-9]{3,4}$/.test(lid) ? `<div class="small" style="margin-top:6px"><a href="${csLink(lid)}" target="_blank" rel="noopener">📖 Chart Supplement: ${esc(lid)} ↗</a> <span class="muted">(FAA, edition eff ${new Date(csCycle().eff).toISOString().slice(0, 10)})</span></div>` : ''}`;
 }
 // Full site: Tower hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
