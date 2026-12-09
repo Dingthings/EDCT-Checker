@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.12">
+<meta name="app-version" content="2.6.13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -366,10 +366,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.12';
+const APP_VERSION = '2.6.13';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.13', date: '2026-12-09', notes: [ 'D-ATIS: runway pairs spoken with a one-digit end, e.g. LAX "RWY 2 5 LEFT 7 RIGHT CLSD" (25L / 7R), are read as one runway: both numbers are marked closed.', 'D-ATIS: "AP CLSD" (e.g. FAA LGA text "LGA AP CLSD UNTIL 1100Z") now shows the red AIRPORT CLOSED banner, like AD / ARPT CLSD.' ] },
   { v: '2.6.12', date: '2026-12-09', notes: [ 'SWIM relay: built-in relay address, used when "Use relay" is turned on (still off by default). There is no address to enter.' ] },
   { v: '2.6.11', date: '2026-12-09', notes: [ 'Optional relay on your own computer (swim_relay.py), off until turned on under Source → SWIM relay: D-ATIS comes from the FAA (SWIM STDDS, shown as "FAA SWIM") and Wind Calc METAR / SPECI / TAF from aviationweather.gov. Whatever the relay doesn\'t have, or when it is off or blocked (e.g. work Wi-Fi), falls back to atis.info and Iowa Mesonet / NWS as before. Each label shows where it came from.' ] },
   { v: '2.6.10', date: '2026-12-08', notes: [ 'Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.', 'Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.', 'Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport\'s FAA code keeps meaning that airport. 358 US airports, from OurAirports.' ] },
@@ -3596,7 +3597,7 @@ function rwSummary(icao){
   if(!atisAll) return '';
   const L = atisAll[icao]; if(!L) return 'no D-ATIS now';
   const land = new Set(), dep = new Set(); let closed = false;
-  for(const a of L){ const p = atisParse(a.datis || ''); p.land.forEach(r => land.add(r)); p.dep.forEach(r => dep.add(r)); if(/\b(?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b/.test(a.datis || '')) closed = true; }
+  for(const a of L){ const p = atisParse(a.datis || ''); p.land.forEach(r => land.add(r)); p.dep.forEach(r => dep.add(r)); if(/\b(?:AD|AP|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b/.test(a.datis || '')) closed = true; }
   if(closed) return 'Airport closed';
   const parts = [], L1 = [...land], D1 = [...dep];
   if(sameRw(L1, D1)) parts.push('Ldg/Dep ' + L1.join(' '));
@@ -3781,7 +3782,7 @@ function atisParse(t){
 }
 // Highlight runway numbers in raw ATIS text (escaped HTML in, HTML out), keeping the original wording.
 const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
-const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|VISA|VIS|VA)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=(?:\\d{1,2}[LRC]|\\d \\d ?(?:LEFT|RIGHT|CENTER))\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
+const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|VISA|VIS|VA)(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|&amp;|\\/)\\s*|\\s+(?=(?:\\d{1,2}[LRC]|\\d \\d ?(?:LEFT|RIGHT|CENTER)|\\d{1,2} ?(?:LEFT|RIGHT|CENTER))\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
 const RW_ONE = /(?:(?<!\d)(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
 // A runway list followed (same sentence, within a few words, no taxiway in between) by CLSD/CLOSED is shown red.
 // Only runways in use (inUse set, e.g. {'34L','25'}) are highlighted blue; other mentions stay plain.
@@ -3841,8 +3842,8 @@ function atisCard(a){
   const use = new Set([...p.land, ...p.dep].map(rwKey));
   const raw0 = cut > 0 ? `<mark>${hiRw(esc(t.slice(0, cut)), use)}</mark>${hiRw(esc(t.slice(cut)), use)}` : hiRw(esc(t), use);
   // Airport closed: "ARPT CLSD", "AD CLSD", "AIRPORT CLOSED" -> red banner at the top with that sentence.
-  const apc = /[^.]*\b(?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b[^.]*/.exec(t.slice(Math.max(cut, 0)));
-  const raw = raw0.replace(/\b((?:AD|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED))\b/g, '<span class="clsdw">$1</span>');
+  const apc = /[^.]*\b(?:AD|AP|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED)\b[^.]*/.exec(t.slice(Math.max(cut, 0)));
+  const raw = raw0.replace(/\b((?:AD|AP|ARPT|AIRPORT|AERODROME|FIELD)\s+(?:IS\s+)?(?:CLSD|CLOSED))\b/g, '<span class="clsdw">$1</span>');
   const apcBox = apc ? `<div class="apclsd"><b>⛔ AIRPORT CLOSED</b><span>${esc(apc[0].trim().replace(/^NOTAMS?\.*\s*/, ''))}</span></div>` : '';
   return `<div class="atis">
     ${apcBox}

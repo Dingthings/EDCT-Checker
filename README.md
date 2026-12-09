@@ -5,11 +5,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.12** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.13** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.13 (2026-12-09)
+- D-ATIS: runway pairs spoken with a one-digit end, e.g. LAX "RWY 2 5 LEFT 7 RIGHT CLSD" (25L / 7R), are read as one runway: both numbers are marked closed.
+- D-ATIS: "AP CLSD" (e.g. FAA LGA text "LGA AP CLSD UNTIL 1100Z") now shows the red AIRPORT CLOSED banner, like AD / ARPT CLSD.
 
 ### v2.6.12 (2026-12-09)
 - SWIM relay: built-in relay address, used when "Use relay" is turned on (still off by default). There is no address to enter.
