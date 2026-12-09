@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.5.9** | 2026-12-06 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.11** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.11 (2026-12-09)
+- Optional relay on your own computer (swim_relay.py), off until turned on under Source → SWIM relay: D-ATIS comes from the FAA (SWIM STDDS, shown as "FAA SWIM") and Wind Calc METAR / SPECI / TAF from aviationweather.gov. Whatever the relay doesn't have, or when it is off or blocked (e.g. work Wi-Fi), falls back to atis.info and Iowa Mesonet / NWS as before. Each label shows where it came from.
 
 ### v2.6.10 (2026-12-08)
 - Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.

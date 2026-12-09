@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.10">
+<meta name="app-version" content="2.6.11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -268,7 +268,8 @@ body.atis-only #twrPop{display:none}
       <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA ATCSCC Airport Arrival Demand Chart (AADC)</a>, read live by your browser every 10 min, e.g. <a href="https://www.fly.faa.gov/aadc/api/airports/DEN" target="_blank" rel="noopener"><code>fly.faa.gov/aadc/api/airports/DEN</code></a>.</dd>
       <dt>Ground delay programs</dt><dd>AADC airport control field (FAA NAS Status when readable).</dd>
       <dt>Tower hours</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
-      <dt>D-ATIS</dt><dd><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not an official FAA source). Verify with company sources.</dd>
+      <dt>D-ATIS</dt><dd>FAA SWIM through your relay when set, otherwise <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not an official FAA source). Verify with company sources.</dd>
+      <dt>SWIM relay</dt><dd><label class="inl" style="margin-bottom:4px"><input id="swimOn" type="checkbox" style="width:auto"> Use relay (FAA D-ATIS, aviationweather.gov METAR / TAF)</label><input id="swimRelay" maxlength="200" spellcheck="false" autocomplete="off" placeholder="built-in address" title="Leave empty for the built-in address" style="width:100%;font-size:13px;padding:5px 8px"><div id="swimState" style="margin-top:3px"></div></dd>
       <dt>Time zones</dt><dd>Embedded table (mwgg/Airports, IANA zones).</dd>
     </dl>
     <p>Times are TFMS runway times (wheels-off / wheels-on), not gate times. Airlines in FAA CDM (e.g. United and its regionals) receive EDCTs privately; for them the FAA publishes only the controlled arrival time (CTA).</p>
@@ -365,10 +366,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.10';
-const BUILD_DATE = '2026-12-08';
+const APP_VERSION = '2.6.11';
+const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.11', date: '2026-12-09', notes: [ 'Optional relay on your own computer (swim_relay.py), off until turned on under Source → SWIM relay: D-ATIS comes from the FAA (SWIM STDDS, shown as "FAA SWIM") and Wind Calc METAR / SPECI / TAF from aviationweather.gov. Whatever the relay doesn\'t have, or when it is off or blocked (e.g. work Wi-Fi), falls back to atis.info and Iowa Mesonet / NWS as before. Each label shows where it came from.' ] },
   { v: '2.6.10', date: '2026-12-08', notes: [ 'Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.', 'Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.', 'Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport\'s FAA code keeps meaning that airport. 358 US airports, from OurAirports.' ] },
   { v: '2.6.9', date: '2026-12-08', notes: [ 'Wind Calc: TAFs issued by the airport\'s own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.', 'Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.' ] },
   { v: '2.6.8', date: '2026-12-08', notes: [ 'Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station\'s usual minute past the hour (e.g. :52) counts as a SPECI.' ] },
@@ -3391,10 +3393,11 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     if(low.length) h += `<div class="banner b-bad" style="margin:4px 0 6px" title="${esc('ETA ' + xwTime(eta) + ': ' + low.join(' · '))}">⚠️ Low vis warning: below 2 NAVAID</div>`;
   }
   const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
-  h += lbl(met && met.speci ? 'SPECI' : 'METAR') + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
+  const srcName = x => x && x.src ? ` <span style="font-weight:400">· ${esc(x.src === 'IEM' ? 'Iowa Mesonet' : x.src)}</span>` : '';
+  h += lbl((met && met.speci ? 'SPECI' : 'METAR') + srcName(met)) + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
-  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '')) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
+  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf)) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   const filt = s.len > 5000 || s.wid > 100;
   h += `<div class="small muted">Runways ≥ ${s.len.toLocaleString()} × ${s.wid} ft: ${rw.length} of ${apt.rwys.length}${filt ? '' : ' (minimum built in)'}</div>`;
@@ -3410,13 +3413,53 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
 // Weather is cached for 5 min, so changing a limit, checkbox or ETA redraws at once without reloading.
 const xwCache = {};
 const xwFresh = icao => xwCache[icao] && Date.now() - xwCache[icao].t < 5 * 60000;
+// aviationweather.gov through the user's relay: raw text, METAR / SPECI marked by the report itself.
+const xwDayTime = (dd, hh, mm, ref = Date.now()) => { const n = new Date(ref); let t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), +dd, +hh, +mm); if(t - ref > 15 * 864e5) t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, +dd, +hh, +mm); else if(ref - t > 16 * 864e5) t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, +dd, +hh, +mm); return t; };
+async function xwRelayText(kind, icaos){
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
+  try{
+    const r = await fetch(`${relayUrl()}/${kind}?ids=${icaos.join(',')}`, { cache: 'no-store', signal: ac.signal });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.text();
+  }finally{ clearTimeout(to); }
+}
+function xwAwcMetars(text){
+  const out = {};
+  for(const line of text.split('\n')){
+    const l = line.replace(/\s+/g, ' ').trim(), m = /^(?:(METAR|SPECI) )?([A-Z0-9]{4}) (\d{2})(\d{2})(\d{2})Z\b/.exec(l);
+    if(!m || !xwParseWind(l)) continue;
+    const time = xwDayTime(m[3], m[4], m[5]);
+    if(out[m[2]] && out[m[2]].time >= time) continue;
+    const speci = m[1] === 'SPECI', body = l.replace(/^(METAR|SPECI) /, '');
+    out[m[2]] = { raw: speci ? 'SPECI ' + body : body, time, wind: xwParseWind(body), speci, src: 'aviationweather.gov' };
+  }
+  return out;
+}
+function xwAwcTafs(text){
+  const out = {};
+  for(const block of text.replace(/\r/g, '').split(/\n(?=\S)/)){
+    const b = block.replace(/\s+/g, ' ').trim(), m = /^TAF ((?:(?:AMD|COR|RTD) )*)([A-Z0-9]{4}) (\d{2})(\d{2})(\d{2})Z\b/.exec(b);
+    if(!m || out[m[2]]) continue;
+    const issued = xwDayTime(m[3], m[4], m[5]);
+    out[m[2]] = { raw: b.slice(b.indexOf(m[2])).replace(/=$/, ''), amd: m[1].trim().split(' ')[0] || '', issued, periods: xwParseTaf(b, new Date(issued).toISOString()), src: 'aviationweather.gov' };
+  }
+  return out;
+}
+let xwRelayErr = '';
 async function xwLoad(icaos){
   if(!icaos.length) return;
-  const iem = await xwMetarsIem(icaos).catch(() => ({}));
+  let rm = {}, rt = {}; xwRelayErr = '';
+  if(relayUrl() && Date.now() >= relayDownUntil){
+    const [a, b] = await Promise.allSettled([xwRelayText('metar', icaos), xwRelayText('taf', icaos)]);
+    if(a.status === 'fulfilled') rm = xwAwcMetars(a.value);
+    if(b.status === 'fulfilled') rt = xwAwcTafs(b.value);
+    if(a.status === 'rejected' && b.status === 'rejected'){ xwRelayErr = 'relay not reachable, using Iowa Mesonet / NWS'; relayDownUntil = Date.now() + 120000; }
+  }
+  const iem = icaos.every(i => rm[i]) ? {} : await xwMetarsIem(icaos.filter(i => !rm[i])).catch(() => ({}));
   await Promise.all(icaos.map(async icao => {
     const [met, taf] = await Promise.all([
-      iem[icao] || xwMetar(icao).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message })),
-      xwTaf(icao).catch(e => ({ err: e.message === 'no TAF' ? 'no TAF issued for this airport' : e.message }))]);
+      rm[icao] || iem[icao] || xwMetar(icao).then(m => ({ ...m, src: 'NWS' })).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message })),
+      rt[icao] || xwTaf(icao).then(t => ({ ...t, src: 'NWS' })).catch(e => ({ err: e.message === 'no TAF' ? 'no TAF issued for this airport' : e.message }))]);
     xwCache[icao] = { met, taf, t: Date.now() };
   }));
 }
@@ -3442,14 +3485,14 @@ async function xwRun(force){
   if(seq !== xwSeq) return;          // a newer run started meanwhile
   const y = out.scrollTop; out.innerHTML = parts.join(''); out.scrollTop = y;
   const ts = Math.min(...codes.map(c => { const a = rwyApt(c); return a && a.icao && xwCache[a.icao] ? xwCache[a.icao].t : Infinity; }));
-  $('xwMeta').innerHTML = isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '';
+  $('xwMeta').innerHTML = (isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '') + (xwRelayErr ? ` · <b class="no">${esc(xwRelayErr)}</b>` : '');
   const r = $('xwRef'); if(r) r.onclick = e => { e.preventDefault(); xwRun(true); };
 }
 function xwInit(){
   const s = xwSettings();
   $('xwApts').value = s.apts; $('xwX').value = s.xw; $('xwT').value = s.tw; $('xwLen').value = s.len; $('xwWid').value = s.wid;
   $('xwGust').checked = s.gust;
-  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div>Weather: METAR <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> (NWS if missing), TAF <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS api.weather.gov</a></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;
+  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div>Weather: <a href="https://aviationweather.gov/data/api/" target="_blank" rel="noopener">aviationweather.gov</a> through your relay when set (Source → SWIM relay); otherwise METAR <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank" rel="noopener">Iowa Environmental Mesonet</a> (NWS if missing), TAF <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS api.weather.gov</a></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div>`;
 }
 $('xwBtn').onclick = () => { $('xwDlg').showModal(); softFocus($('xwApts')); if($('xwApts').value && !$('xwOut').innerHTML) xwRun(); };
 $('xwClose').onclick = () => $('xwDlg').close();
@@ -3498,6 +3541,41 @@ const DATIS_APTS = ('ATL Atlanta|DFW Dallas-Fort Worth|DEN Denver|ORD Chicago O\
 // Best airport for what was typed: exact code, then code prefix (LA -> LAX, KLA -> KLAX), then city prefix.
 const DATIS_OLD = { PBI: 'DJT', KPBI: 'KDJT' };   // Palm Beach is listed as DJT on atis.info
 // Runways-in-use preview for the Frequent list: one request for every airport (atis.info/api/all), kept 2 min.
+// Optional SWIM relay (swim_relay.py on the user's computer): FAA D-ATIS from STDDS, same shape as atis.info.
+// Built-in relay address (your own computer). Users can switch the relay off, or enter another address.
+const RELAY_DEFAULT = 'https://RELAY-ADDRESS-HERE';
+const relayOn = () => { try{ return localStorage.getItem('edct_swim_on') === '1'; }catch{ return false; } };   // off until the user turns it on
+const relayCustom = () => { try{ return (localStorage.getItem('edct_swim_relay') || '').trim(); }catch{ return ''; } };
+const relayUrl = () => {
+  if(!relayOn()) return '';
+  const u = (relayCustom() || RELAY_DEFAULT).replace(/\/+$/, '');
+  if(/RELAY-ADDRESS-HERE/.test(u)) return '';
+  return /^https:\/\/[^\s/]+/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u) ? u : '';
+};
+let relayAll = null, relayAllT = 0, relayAllP = null, relayErr = '', relayDownUntil = 0;   // after a failure, skip the relay for 2 min (no waiting on blocked networks)
+const relayAirport = a => { const c = String(a || '').toUpperCase(); return c.length === 4 && c[0] === 'K' && DATIS_ICAO[c.slice(1)] ? DATIS_ICAO[c.slice(1)] : c; };
+function getRelayAll(force){
+  const base = relayUrl();
+  if(!base) return Promise.resolve(null);
+  if(!force && relayAll && Date.now() - relayAllT < 60000) return Promise.resolve(relayAll);
+  if(!force && Date.now() < relayDownUntil) return Promise.resolve(null);
+  if(!relayAllP){
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
+    relayAllP = fetch(base + '/datis/all', { cache: 'no-store', signal: ac.signal }).then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
+      const by = {};
+      for(const a of (Array.isArray(j) ? j : [])) if(a && a.airport && a.datis){ const ap = relayAirport(a.airport); (by[ap] = by[ap] || []).push({ ...a, airport: ap, datis: String(a.datis).replace(/^[\s\-\u2013\u2014*]+/, ''), src: 'FAA SWIM' }); }
+      relayAll = by; relayAllT = Date.now(); relayErr = ''; return by;
+    }).catch(e => { relayErr = e.name === 'AbortError' ? 'no answer' : e.message; relayDownUntil = Date.now() + 120000; return null; })
+      .finally(() => { clearTimeout(to); relayAllP = null; swimStateShow(); });
+  }
+  return relayAllP;
+}
+function swimStateShow(){
+  const el = $('swimState'); if(!el) return;
+  if(!relayUrl()){ el.textContent = relayOn() ? 'Enter the relay address above' : 'Off: atis.info, Iowa Mesonet / NWS'; return; }
+  el.innerHTML = relayErr ? `<b class="no">Relay not reachable (${esc(relayErr)}): using atis.info</b>`
+    : relayAll ? `<span class="ok">Relay OK · ${Object.keys(relayAll).length} airports</span>` : 'Checking…';
+}
 let atisAll = null, atisAllT = 0, atisAllP = null;
 const atisAllFresh = () => atisAll && Date.now() - atisAllT < 120000;
 function getAtisAll(){
@@ -3505,8 +3583,12 @@ function getAtisAll(){
   if(!atisAllP) atisAllP = fetch(DATIS_API + 'all', { cache: 'no-store' }).then(r => r.json()).then(j => {
     const arr = Array.isArray(j) ? j : Object.values(j || {}).flat(); const by = {};
     for(const a of arr) if(a && a.airport) (by[a.airport] = by[a.airport] || []).push(a);
-    atisAll = by; atisAllT = Date.now(); return atisAll;
-  }).catch(() => null).finally(() => { atisAllP = null; });
+    return by;
+  }).catch(() => null).then(async by => {
+    const rl = await getRelayAll();               // FAA SWIM airports replace atis.info ones
+    if(!by && !rl) return null;
+    atisAll = { ...(by || {}), ...(rl || {}) }; atisAllT = Date.now(); return atisAll;
+  }).finally(() => { atisAllP = null; });
   return atisAllP;
 }
 function rwSummary(icao){
@@ -3777,10 +3859,15 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
   try{ localStorage.setItem('edct_atis_apt', key); }catch{}
   if(!box.innerHTML) box.innerHTML = `<div class="small">Loading D-ATIS for ${esc(key)}…</div>`;
   try{
-    const r = await fetch(DATIS_API + encodeURIComponent(key), { cache: 'no-store' });
-    const j = await r.json().catch(() => null);
-    if(!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status);
-    const list = Array.isArray(j) ? j : [];
+    const rl = await getRelayAll(!auto ? false : true);
+    let list = rl && rl[key] ? rl[key] : null, j = null, src = 'FAA SWIM';
+    if(!list){
+      src = 'atis.info';
+      const r = await fetch(DATIS_API + encodeURIComponent(key), { cache: 'no-store' });
+      j = await r.json().catch(() => null);
+      if(!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status);
+      list = Array.isArray(j) ? j : [];
+    }
     const m0 = box.previousElementSibling && box.previousElementSibling.querySelector('.atisMeta');
     if(!list.length && m0) m0.innerHTML = '';
     if(!list.length){ box.innerHTML = `<div class="banner b-warn">${esc(key)}: no D-ATIS available${j && j.error ? ' (' + esc(j.error) + ')' : ''}. Only US airports with a digital ATIS are covered.${/^C[YZ]/.test(key) ? ' For Canadian airports use <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a>.' : ''}</div>`; return; }
@@ -3788,13 +3875,29 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
     // Loaded time + refresh sit next to the "Highlight runways" checkbox above the ATIS.
     const meta = box.previousElementSibling && box.previousElementSibling.querySelector('.atisMeta');
     const host = meta || box;
-    if(meta) meta.innerHTML = `${esc(key)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a>`;
-    else box.insertAdjacentHTML('beforeend', `<div class="small atis-foot">${esc(key)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a></div>`);
+    if(meta) meta.innerHTML = `${esc(key)} · ${esc(src)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a>`;
+    else box.insertAdjacentHTML('beforeend', `<div class="small atis-foot">${esc(key)} · ${esc(src)} · loaded ${hhmmZ(new Date())} · <a href="#" data-re="1">refresh</a></div>`);
     host.querySelector('[data-re]').onclick = e => { e.preventDefault(); datisLoad(key, box, true); };
   }catch(e){
     box.innerHTML = `<div class="banner b-bad">Could not load D-ATIS for ${esc(key)}: ${esc(e.message)}.</div><div class="small">The D-ATIS feed (atis.info) may be down. Try again shortly, or get it from ATC / the airport ATIS frequency.</div>`;
   }
 }
+(() => {
+  const inp = $('swimRelay'); if(!inp) return;
+  inp.value = relayCustom();
+  const reset = () => { relayAll = null; atisAll = null; relayErr = ''; relayDownUntil = 0; swimStateShow(); if(relayUrl()) getRelayAll(true); if(typeof xwCache !== 'undefined') for(const k in xwCache) delete xwCache[k]; };
+  $('swimOn').checked = relayOn();
+  inp.disabled = !relayOn();
+  $('swimOn').addEventListener('change', () => { try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} inp.disabled = !$('swimOn').checked; reset(); });
+  inp.addEventListener('change', () => {
+    const v = inp.value.trim();
+    if(v && !/^https:\/\/[^\s/]+/i.test(v) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(v)){ $('swimState').innerHTML = '<b class="no">Use the relay\'s https address</b>'; return; }
+    try{ localStorage.setItem('edct_swim_relay', v); }catch{}
+    reset();
+  });
+  swimStateShow();
+  if(relayUrl()) getRelayAll();
+})();
 const lastAtis = () => { try{ return localStorage.getItem('edct_atis_apt') || ''; }catch{ return ''; } };
 $('atisBtn').onclick = () => { $('atisDlg').showModal(); if(!$('atisApt').value) $('atisApt').value = lastAtis(); softFocus($('atisApt')); };
 $('atisClose').onclick = () => $('atisDlg').close();
