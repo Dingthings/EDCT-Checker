@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.17">
+<meta name="app-version" content="2.6.18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -368,10 +368,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.17';
+const APP_VERSION = '2.6.18';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.18', date: '2026-12-09', notes: [ 'Wind Calc: runway lengths shown in full (7,500 × 150, not 7.5k).', 'Wind Calc: an airport with no runway in the built-in list still shows its METAR, TAF, tower and low-vis warnings, with a note that its runways are under 5,000 × 100 ft.', 'Wind Calc: KCRQ (Palomar, runway 06/24, 4,897 × 150 ft) added to the runway list as an exception to the 5,000 × 100 ft minimum; it is always checked and marked as below the minimum.' ] },
   { v: '2.6.17', date: '2026-12-09', notes: [ 'D-ATIS: PRM approaches count (ATL "ILS 8L, ILS PRM 9R, ILS PRM 10": landing 8L, 9R, 10); runway lists joined with OR count (FLL "ILS APCH RWY 10L OR 10R"); runways in a tower-frequency note are no longer highlighted (MIA "RWY 8L, RWY 8R FREQ 118.3 RWY 9, RWY 12 FREQ 123.9") or in "RUNWAY 9R LAHSO SIGNS NOT IN SERVICE" (ATL).' ] },
   { v: '2.6.16', date: '2026-12-09', notes: [ 'Fix: FAA AADC keeps the last program snapshot of an airport for months (e.g. CLL from 20 Dec 2025, SUN from July), and the tool counted those as current, so Quick select listed old programs as "Ground Delay Program in effect" and a lookup could match an old flight. AADC data more than 6 hours old is now treated as no current program: Quick select skips it, and a lookup says there is no current FAA data for that airport (with the date of the old snapshot).', 'With the relay on, the GDP check uses the official FAA NAS Status list through the relay (the browser cannot read it directly); without it the AADC control field is used as before.' ] },
   { v: '2.6.15', date: '2026-12-09', notes: [ 'Relay is on by default in the beta build (main stays off); your own switch setting wins. If the relay can\'t be reached it is turned off for that visit with a red note, and the tool uses atis.info and Iowa Mesonet / NWS.', 'Source lines follow the relay switch: D-ATIS says "FAA SWIM (relay), atis.info if missing" and Wind Calc says "aviationweather.gov (relay), Iowa Mesonet / NWS if missing" while the relay is on; with it off they name atis.info and Iowa Mesonet / NWS as before.', 'Tower hours note shortened to "Does not include holidays, NOTAMs or temporary closures." (the For reference only warning and the Chart Supplement link already say to check).' ] },
@@ -1786,6 +1787,7 @@ CPZ3|06/24,5000,150,60,240
 CQF|01/19,6604,100,9,189
 CRE|05/23,5997,100,46,226
 CRP|13/31,7510,150,136,316;18/36,6080,150,179,359
+CRQ|06/24,4897,150,79,259,x
 CRW|05/23,6715,150,47,227
 CRX|18/36,6500,100,174,354
 CSG|06/24,6997,150,54,234
@@ -3207,11 +3209,11 @@ function rwyIndex(){
     const icao = icao0 || (/^[A-Z]{3}$/.test(lid) ? 'K' + lid : '');
     const rwys = [];
     for(const r of body.split(';')){
-      const [id, len, wid, h1, h2] = r.split(',');
+      const [id, len, wid, h1, h2, flag] = r.split(',');   // flag x: below 5000 × 100, kept as an exception
       const ends = id.split('/');
       if(ends.length !== 2 || !ends.every(e => /^\d{1,2}[LRC]?$/.test(e))) continue;
       const hd = (h, e) => h !== '' && h != null && !isNaN(+h) ? (+h % 360) : (parseInt(e, 10) * 10) % 360;
-      rwys.push({ id, len: +len, wid: +wid, ends: [{ id: ends[0], hdg: hd(h1, ends[0]) }, { id: ends[1], hdg: hd(h2, ends[1]) }] });
+      rwys.push({ id, len: +len, wid: +wid, x: flag === 'x', ends: [{ id: ends[0], hdg: hd(h1, ends[0]) }, { id: ends[1], hdg: hd(h2, ends[1]) }] });
     }
     if(!rwys.length) continue;
     const a = { lid, icao, rwys };
@@ -3399,8 +3401,8 @@ function xwCell(w, end, s){
   return { ok, html: `<td class="${ok ? 'xok' : 'xno'}" title="${esc(tip)}">${ok ? '✓' : '✗'} <span>${esc(txt)}</span></td>` };
 }
 function xwRenderApt(apt, s, met, taf, manual, eta){
-  const rw = apt.rwys.filter(r => r.len >= s.len && r.wid >= s.wid);
-  const ends = rw.flatMap(r => r.ends.map(e => ({ ...e, len: r.len, wid: r.wid })))
+  const rw = apt.rwys.filter(r => r.x || (r.len >= s.len && r.wid >= s.wid));
+  const ends = rw.flatMap(r => r.ends.map(e => ({ ...e, len: r.len, wid: r.wid, x: r.x })))
     .sort((a, b) => parseInt(a.id, 10) - parseInt(b.id, 10) || a.id.localeCompare(b.id));
   const cols = [];
   if(manual) cols.push({ label: 'Manual', sub: manual.txt, wind: manual });
@@ -3431,14 +3433,16 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
   h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf)) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   const filt = s.len > 5000 || s.wid > 100;
-  h += `<div class="small muted">Runways ≥ ${s.len.toLocaleString()} × ${s.wid} ft: ${rw.length} of ${apt.rwys.length}${filt ? '' : ' (minimum built in)'}</div>`;
+  if(!apt.rwys.length) return h + `<div class="small">No runway data: this airport's runways are under 5,000 × 100 ft, so they aren't in the built-in list.</div></div>`;
+  if(apt.rwys.every(r => r.x)) h += `<div class="small muted">Runway ${apt.rwys.map(r => r.id).join(', ')} is under 5,000 × 100 ft: shown as an exception (*)</div>`;
+  else h += `<div class="small muted">Runways ≥ ${s.len.toLocaleString()} × ${s.wid} ft: ${rw.filter(r => !r.x).length} of ${apt.rwys.filter(r => !r.x).length}${rw.some(r => r.x) ? ` · plus ${rw.filter(r => r.x).map(r => r.id).join(', ')} below 5,000 × 100 ft (exception)` : ''}${filt ? '' : ' (minimum built in)'}</div>`;
   if(!ends.length) return h + `<div class="small">No runway ≥ ${s.len.toLocaleString()} × ${s.wid} ft.</div></div>`;
   if(!cols.length) return h + `<div class="small">No wind to check.</div></div>`;
   const grid = ends.map(e => cols.map(c => xwCell(c.wind, e, s)));
   const sum = (ci, label) => { const ok = ends.filter((e, i) => grid[i][ci].ok).map(e => e.id); return `<div class="xwSum"><span class="muted">${esc(label)}:</span> ${ok.length ? `<b class="ok">✓ ${esc(ok.join(' '))}</b>` : '<b class="no">no runway within limits</b>'}</div>`; };
   h += cols.map((c, i) => sum(i, c.label)).join('');
   h += `<div class="xwWrap"><table class="xwT"><thead><tr><th>Rwy</th><th class="xwLW">ft</th>${cols.map(c => `<th>${esc(c.label)}<div class="muted">${esc(c.sub)}</div></th>`).join('')}</tr></thead><tbody>`;
-  ends.forEach((e, i) => { h += `<tr><th>${esc(e.id)}</th><td class="xwLW">${(e.len / 1000).toFixed(1).replace(/\.0$/, '')}k×${e.wid}</td>${grid[i].map(g => g.html).join('')}</tr>`; });
+  ends.forEach((e, i) => { h += `<tr><th>${esc(e.id)}</th><td class="xwLW"${e.x ? ' title="Below 5,000 × 100 ft: exception"' : ''}>${e.len.toLocaleString()} × ${e.wid}${e.x ? ' *' : ''}</td>${grid[i].map(g => g.html).join('')}</tr>`; });
   return h + '</tbody></table></div></div>';
 }
 // Weather is cached for 5 min, so changing a limit, checkbox or ETA redraws at once without reloading.
@@ -3504,18 +3508,20 @@ async function xwRun(force){
   if(mv){ manual = xwParseWind(/KT$|MPS$/.test(mv) ? mv : mv + 'KT'); if(!manual){ out.innerHTML = '<div class="small no">Manual wind: use e.g. 27015G25 or VRB05.</div>'; return; } }
   const ev = $('xwEta').value.trim(), eta = ev ? xwEta(ev) : null;
   $('xwEta').classList.toggle('bad', !!ev && !eta);
-  const need = [...new Set(codes.map(rwyApt).filter(a => a && a.icao && (force || !xwFresh(a.icao))).map(a => a.icao))];
+  // Airports without runway data still get weather / tower checks (ICAO from the code typed).
+  const aptOf = code => rwyApt(code) || (() => { const c = iataLid(code); const icao = /^[A-Z]{4}$/.test(c) ? c : /^[A-Z]{3}$/.test(c) ? 'K' + c : ''; return icao ? { lid: icao[0] === 'K' ? icao.slice(1) : c, icao, rwys: [] } : null; })();
+  const need = [...new Set(codes.map(aptOf).filter(a => a && a.icao && (force || !xwFresh(a.icao))).map(a => a.icao))];
   if(need.length && !out.innerHTML) out.innerHTML = '<div class="small">Loading…</div>';
   if(need.length){ $('xwMeta').textContent = 'Loading…'; await xwLoad(need); }
   const parts = await Promise.all(codes.map(async code => {
-    const apt = rwyApt(code);
-    if(!apt) return `<div class="xwApt"><div class="xwHead"><b>${esc(code)}</b></div><div class="small">Not in the FAA runway list (airports with a runway ≥ 5000 × 100 ft).</div></div>`;
+    const apt = aptOf(code);
+    if(!apt) return `<div class="xwApt"><div class="xwHead"><b>${esc(code)}</b></div><div class="small">Unknown airport code.</div></div>`;
     const wx = apt.icao ? xwCache[apt.icao] : { met: manual ? null : { err: 'no weather station for this airport' }, taf: null };
     return xwRenderApt(apt, s, wx.met, wx.taf, manual, eta);
   }));
   if(seq !== xwSeq) return;          // a newer run started meanwhile
   const y = out.scrollTop; out.innerHTML = parts.join(''); out.scrollTop = y;
-  const ts = Math.min(...codes.map(c => { const a = rwyApt(c); return a && a.icao && xwCache[a.icao] ? xwCache[a.icao].t : Infinity; }));
+  const ts = Math.min(...codes.map(c => { const a = aptOf(c); return a && a.icao && xwCache[a.icao] ? xwCache[a.icao].t : Infinity; }));
   $('xwMeta').innerHTML = (isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '') + (xwRelayErr ? ` · <b class="no">${esc(xwRelayErr)}</b>` : '');
   const r = $('xwRef'); if(r) r.onclick = e => { e.preventDefault(); xwRun(true); };
 }
