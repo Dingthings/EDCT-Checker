@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.22** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.23** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.23 (2026-12-09)
+- Wind Calc: note under the key that wind components are corrected for magnetic heading and variation (METAR / TAF winds are true; runway numbers are magnetic, so components use each runway's true heading).
 
 ### v2.6.22 (2026-12-09)
 - Advisories: ↻ refresh button next to the search; the list also refreshes by itself every 30 s while the window is open (every minute in the background with notifications on). The relay now also reads the FAA advisory list every 90 s, so advisories that FAA SWIM sends late or not at all show up within a couple of minutes.
