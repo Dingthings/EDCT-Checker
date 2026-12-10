@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.21">
+<meta name="app-version" content="2.6.22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -361,7 +361,7 @@ body.atis-only #twrPop{display:none}
 </div></dialog>
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
@@ -399,10 +399,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.21';
+const APP_VERSION = '2.6.22';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.22', date: '2026-12-09', notes: [ 'Advisories: ↻ refresh button next to the search; the list also refreshes by itself every 30 s while the window is open (every minute in the background with notifications on). The relay now also reads the FAA advisory list every 90 s, so advisories that FAA SWIM sends late or not at all show up within a couple of minutes.' ] },
   { v: '2.6.21', date: '2026-12-09', notes: [ 'New 📋 Advisories window (needs the relay): ATCSCC advisories from FAA SWIM for the last 24 hours, in order and straight across 0000Z (the FAA advisory page starts a new day at 0000Z). Newest first by default; search, type filter (GDP, ground stop, reroute, other) and full text on click.', 'Desktop notifications for new advisories while the tool is open in a browser tab (all, only GDP / ground stops, or only your Frequent airports); checks every minute.' ] },
   { v: '2.6.20', date: '2026-12-09', notes: [ 'D-ATIS pop-out: an airport with separate arrival and departure ATIS shows one runway box at the top (landing from the arrival ATIS, departing from the departure ATIS), so the runways are visible without scrolling; the two ATIS texts follow, each labelled with its letter.' ] },
   { v: '2.6.19', date: '2026-12-09', notes: [ 'Tower hours: the Chart Supplement link and the heading use the airport\'s FAA code whatever you type (IATA CLD, ICAO KCRQ or FAA CRQ all link to CRQ; MQT and KSAW to SAW), shown as e.g. "CLD → CRQ".' ] },
@@ -3655,12 +3656,13 @@ async function advOpen(openKey){
 function advSchedule(){
   clearTimeout(advTimer);
   if(!$('advNotify').checked && !$('advDlg').open) return;
-  advTimer = setTimeout(async () => { await advFetch(); if($('advDlg').open) advRender(); advSchedule(); }, 60000);
+  advTimer = setTimeout(async () => { await advFetch(); if($('advDlg').open) advRender(); advSchedule(); }, $('advDlg').open ? 30000 : 60000);
 }
 $('advBtn').onclick = () => { advOpen(); advSchedule(); };
 $('advClose').onclick = () => { $('advDlg').close(); advSchedule(); };
 $('advDlg').addEventListener('click', e => { if(e.target === $('advDlg')){ $('advDlg').close(); advSchedule(); } });
 $('advQ').addEventListener('input', () => advRender());
+$('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $('advMeta').textContent = 'Checking…'; await advFetch(); advRender(); b.disabled = false; advSchedule(); };
 $('advKind').onchange = () => advRender();
 $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(); };
 $('advNotifyWhat').onchange = () => advSave({ what: $('advNotifyWhat').value });
