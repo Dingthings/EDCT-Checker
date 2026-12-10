@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.20">
+<meta name="app-version" content="2.6.21">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -18,11 +18,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-app
 header{background:var(--pri);color:var(--pri-fg);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 header .sp{flex:1}
-@media (max-width:760px){header{padding:8px 10px;gap:6px}header .hl{display:none}header .sp{display:none}header h1,header #ver,header #utcClock,header #themeBtn,header #betaSwitch,header #twrBtn,header #atisBtn,header #xwBtn{padding:0 9px;height:28px}}
-@media (max-width:440px){header{gap:4px;padding:8px 6px}header h1,header #ver,header #utcClock,header #themeBtn,header #betaSwitch,header #twrBtn,header #atisBtn,header #xwBtn{padding:0 7px;font-size:12px}header #ver{display:none}}
-header,header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn{font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
-header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn{display:inline-flex;align-items:center;height:30px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid currentColor;border-radius:16px;font-size:13px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn{background:transparent;color:inherit;cursor:pointer}
+@media (max-width:760px){header{padding:8px 10px;gap:6px}header .hl{display:none}header .sp{display:none}header h1,header #ver,header #utcClock,header #themeBtn,header #betaSwitch,header #twrBtn,header #atisBtn,header #xwBtn,header #advBtn{padding:0 9px;height:28px}}
+@media (max-width:440px){header{gap:4px;padding:8px 6px}header h1,header #ver,header #utcClock,header #themeBtn,header #betaSwitch,header #twrBtn,header #atisBtn,header #xwBtn,header #advBtn{padding:0 7px;font-size:12px}header #ver{display:none}}
+header,header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn,#advBtn{font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header h1,#ver,#utcClock,#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn,#advBtn{display:inline-flex;align-items:center;height:30px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid currentColor;border-radius:16px;font-size:13px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#themeBtn,#betaSwitch,#twrBtn,#atisBtn,#xwBtn,#advBtn{background:transparent;color:inherit;cursor:pointer}
 .layout{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
 .col{min-width:0}
 @media (max-width:900px){
@@ -122,6 +122,24 @@ mark.chgt{background:var(--warn);color:#000;padding:0 4px;border-radius:4px}
 .ptab.on{background:var(--pri);color:var(--pri-fg);border-color:var(--pri)}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px}
 @media (max-width:560px){.hide-sm{display:none}.zt{font-size:18px}.zt-lg{font-size:24px}}
+dialog#advDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
+dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
+#advDlg a{color:var(--pri)}
+#advList{max-height:calc(100vh - 260px);overflow-y:auto;margin-top:10px}
+.adv{border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.adv summary{cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:baseline;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
+.adv .at{flex:1;font-size:13px}
+.adv .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.ak-GDP{background:color-mix(in srgb,#d97706 25%,transparent)}.ak-GS{background:color-mix(in srgb,var(--bad) 28%,transparent)}
+.ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
+.adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.adv.new{border-color:var(--pri)}
+.advdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:5px}.advdot[hidden]{display:none}
+.advIn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px;font-size:13px}
+.advIn label{display:inline-flex;align-items:center;gap:5px}
+.advIn input[type=checkbox]{width:auto}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
 dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 #xwDlg a{color:var(--pri)}
@@ -207,6 +225,7 @@ body.atis-only #twrPop{display:none}
   <button id="twrBtn" type="button" title="Tower hours (FAA data)">🗼<span class="hl">&nbsp;Tower hours</span></button>
   <button id="atisBtn" type="button" title="Current D-ATIS">📻<span class="hl">&nbsp;D-ATIS</span></button>
   <button id="xwBtn" type="button" title="Crosswind / tailwind check of every runway against METAR / TAF">💨<span class="hl">&nbsp;Wind Calc</span></button>
+  <button id="advBtn" type="button" title="ATCSCC advisories, last 24 h (FAA SWIM via relay)">📋<span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark">◐ Auto</button>
 </header>
@@ -340,6 +359,18 @@ body.atis-only #twrPop{display:none}
   <div class="small" style="margin-top:10px"><div>Source: <span class="atisSrc"><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></span></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
   </div>
 </div></dialog>
+<dialog id="advDlg"><div class="card" style="margin:0">
+  <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
+  <div class="advIn">
+    <label><input id="advOld" type="checkbox"> Oldest first</label>
+    <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
+    <select id="advNotifyWhat" style="width:auto;font-size:13px"><option value="all">all advisories</option><option value="prog">GDP and ground stops only</option><option value="freq">my Frequent airports only</option></select>
+    <span class="small muted" id="advMeta"></span>
+  </div>
+  <div id="advList"></div>
+  <div class="small" style="margin-top:8px">Source: ATCSCC advisories from FAA SWIM (TFMS) through the relay, last 24 hours. Official list: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a>.</div>
+</div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calc <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
   <div class="row2"><input id="xwApts" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Airports (e.g. DEN COS APA)" style="flex:1;min-width:0"><button class="btn" id="xwGo" type="button">Check</button></div>
@@ -368,10 +399,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.20';
+const APP_VERSION = '2.6.21';
 const BUILD_DATE = '2026-12-09';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.21', date: '2026-12-09', notes: [ 'New 📋 Advisories window (needs the relay): ATCSCC advisories from FAA SWIM for the last 24 hours, in order and straight across 0000Z (the FAA advisory page starts a new day at 0000Z). Newest first by default; search, type filter (GDP, ground stop, reroute, other) and full text on click.', 'Desktop notifications for new advisories while the tool is open in a browser tab (all, only GDP / ground stops, or only your Frequent airports); checks every minute.' ] },
   { v: '2.6.20', date: '2026-12-09', notes: [ 'D-ATIS pop-out: an airport with separate arrival and departure ATIS shows one runway box at the top (landing from the arrival ATIS, departing from the departure ATIS), so the runways are visible without scrolling; the two ATIS texts follow, each labelled with its letter.' ] },
   { v: '2.6.19', date: '2026-12-09', notes: [ 'Tower hours: the Chart Supplement link and the heading use the airport\'s FAA code whatever you type (IATA CLD, ICAO KCRQ or FAA CRQ all link to CRQ; MQT and KSAW to SAW), shown as e.g. "CLD → CRQ".' ] },
   { v: '2.6.18', date: '2026-12-09', notes: [ 'Wind Calc: runway lengths shown in full (7,500 × 150, not 7.5k).', 'Wind Calc: an airport with no runway in the built-in list still shows its METAR, TAF, tower and low-vis warnings, with a note that its runways are under 5,000 × 100 ft.', 'Wind Calc: KCRQ (Palomar, runway 06/24, 4,897 × 150 ft) added to the runway list as an exception to the 5,000 × 100 ft minimum; it is always checked and marked as below the minimum.' ] },
@@ -3559,6 +3591,94 @@ let xwTypeT = 0;
 }));
 $('xwEta').addEventListener('change', () => { if($('xwOut').innerHTML) xwRun(); });
 xwInit();
+
+// ---- Advisories: ATCSCC advisories (TFMS GADV) from the relay, last 24 h; desktop notifications while open ----
+let advAll = [], advLast = '', advTimer = null, advErr = '';
+const ADV_KEY = 'edct_adv';
+const advSet = () => { try{ return JSON.parse(localStorage.getItem(ADV_KEY) || '{}'); }catch{ return {}; } };
+const advSave = o => { try{ localStorage.setItem(ADV_KEY, JSON.stringify({ ...advSet(), ...o })); }catch{} };
+const advKindOf = a => a.kind || (/REROUTE|\bRTE\b|ROUTE/i.test(a.title) ? 'RR' : 'other');
+const advKey = a => a.sent + '|' + a.number + '|' + a.title;
+async function advFetch(){
+  const base = relayUrl();
+  if(!base){ advErr = 'Turn on the relay (Source → Use relay) to see advisories.'; return false; }
+  try{
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(base + '/advisories', { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to));
+    if(r.status === 404) throw new Error('relay needs the update with /advisories');
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const list = await r.json();
+    const known = new Set(advAll.map(advKey)), fresh = advAll.length ? list.filter(a => !known.has(advKey(a))) : [];
+    advAll = list; advErr = ''; advLast = new Date().toISOString().slice(11, 16) + 'Z';
+    advNotifyNew(fresh, list);
+    return true;
+  }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
+}
+function advMatchNotify(a){
+  const w = $('advNotifyWhat').value;
+  if(w === 'prog') return a.kind === 'GDP' || a.kind === 'GS';
+  if(w === 'freq'){ let f = []; try{ f = Object.keys(datisUse).filter(k => datisUse[k] >= DATIS_FREQ_MIN).map(x => toLid(x)); }catch{} return !!a.airport && f.includes(toLid(a.airport)); }
+  return true;
+}
+function advNotifyNew(fresh, list){
+  // Seen markers survive reloads, so a reload doesn't re-announce the day's advisories.
+  const st = advSet(), seen = st.seen || '';
+  const newer = list.filter(a => a.sent > seen);
+  if(list.length) advSave({ seen: list[list.length - 1].sent });
+  if(!seen) return;
+  if(newer.length && !$('advDlg').open) $('advDot').hidden = false;
+  if(!$('advNotify').checked || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  for(const a of newer.filter(advMatchNotify).slice(-5)){
+    try{
+      const n = new Notification(`ATCSCC ${a.number}${a.airport ? ' · ' + a.airport : ''}${a.kind ? ' · ' + a.kind : ''}`, { body: a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''), tag: advKey(a) });
+      n.onclick = () => { window.focus(); advOpen(advKey(a)); n.close(); };
+    }catch{}
+  }
+}
+function advRender(openKey){
+  const q = $('advQ').value.trim().toUpperCase(), k = $('advKind').value;
+  let l = advAll.filter(a => (!k || (k === 'other' ? !['GDP', 'GS', 'RR'].includes(advKindOf(a)) : advKindOf(a) === k))
+    && (!q || (a.title + ' ' + a.text + ' ' + a.number).toUpperCase().includes(q)));
+  if(!$('advOld').checked) l = [...l].reverse();
+  const tm = t => t ? t.slice(5, 16).replace('T', ' ') + 'Z' : '';
+  $('advMeta').innerHTML = advErr ? `<b class="no">${esc(advErr)}</b>` : `${advAll.length} in 24 h · checked ${esc(advLast)}`;
+  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
+    : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
+  if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
+}
+async function advOpen(openKey){
+  if(!$('advDlg').open) $('advDlg').showModal();
+  $('advDot').hidden = true;
+  if(!advAll.length || !openKey) await advFetch();
+  advRender(openKey);
+}
+function advSchedule(){
+  clearTimeout(advTimer);
+  if(!$('advNotify').checked && !$('advDlg').open) return;
+  advTimer = setTimeout(async () => { await advFetch(); if($('advDlg').open) advRender(); advSchedule(); }, 60000);
+}
+$('advBtn').onclick = () => { advOpen(); advSchedule(); };
+$('advClose').onclick = () => { $('advDlg').close(); advSchedule(); };
+$('advDlg').addEventListener('click', e => { if(e.target === $('advDlg')){ $('advDlg').close(); advSchedule(); } });
+$('advQ').addEventListener('input', () => advRender());
+$('advKind').onchange = () => advRender();
+$('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(); };
+$('advNotifyWhat').onchange = () => advSave({ what: $('advNotifyWhat').value });
+$('advNotify').onchange = async () => {
+  if($('advNotify').checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted'){
+    const p = await Notification.requestPermission().catch(() => 'denied');
+    if(p !== 'granted'){ $('advNotify').checked = false; $('advMeta').innerHTML = '<b class="no">Notifications are blocked for this site in the browser settings.</b>'; }
+  }
+  advSave({ notify: $('advNotify').checked }); advSchedule();
+  if($('advNotify').checked){ await advFetch(); }
+};
+(() => {
+  const st = advSet();
+  $('advOld').checked = !!st.old; $('advNotifyWhat').value = st.what || 'all';
+  $('advNotify').checked = !!st.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  if(typeof Notification === 'undefined'){ $('advNotify').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
+  if($('advNotify').checked) setTimeout(async () => { await advFetch(); advSchedule(); }, 3000);
+})();
 function popTab(which){
   const t = which === 'twr';
   $('popTabTwr').classList.toggle('on', t); $('popTabAtis').classList.toggle('on', !t);
