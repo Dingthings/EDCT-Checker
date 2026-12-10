@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.24">
+<meta name="app-version" content="2.6.25">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -272,29 +272,32 @@ body.atis-only #twrPop{display:none}
   <div class="card c-notif">
     <h2>Notifications</h2>
     <div class="row2">
-      <button class="btn" id="nEnable" type="button">🔔 Enable notifications</button>
+      <button class="btn" id="nEnable" type="button">🔔 Enable</button>
       <button class="btn" id="nTest" type="button">Test</button>
     </div>
     <div class="small" id="nState" style="margin:6px 0"></div>
-    <label class="inl" style="margin-bottom:6px"><input id="nOn" type="checkbox" checked style="width:auto"> Alerts on <span class="small">(uncheck to disable all alerts)</span></label><br>
-    <label class="inl">Alert when EDCT moves ≥ <input id="nThresh" type="number" min="1" max="240" step="1" value="15" style="width:68px;padding:4px 6px;font-size:14px"> min</label><br>
-    <label class="inl" style="margin-top:6px"><input id="nIssued" type="checkbox" checked style="width:auto"> also when an EDCT is issued / removed</label><br>
-    <label class="inl" style="margin-top:6px">Release expires 2 h after the p-time. Warn <input id="pLead" type="number" min="0" max="60" step="1" value="15" style="width:62px;padding:4px 6px;font-size:14px"> min before <span class="small">(flight number turns yellow)</span></label><br>
-    <label class="inl" style="margin-top:6px"><input id="pOn" type="checkbox" checked style="width:auto"> also send an alert when a release is about to expire</label>
+    <label class="inl" style="margin-bottom:6px"><input id="nOn" type="checkbox" checked style="width:auto"> Alerts on</label><br>
+    <label class="inl">EDCT moves ≥ <input id="nThresh" type="number" min="1" max="240" step="1" value="15" style="width:68px;padding:4px 6px;font-size:14px"> min</label><br>
+    <label class="inl" style="margin-top:6px"><input id="nIssued" type="checkbox" checked style="width:auto"> EDCT issued / removed</label><br>
+    <label class="inl" style="margin-top:6px"><input id="pOn" type="checkbox" checked style="width:auto"> Release expiring</label> <label class="inl" style="margin-top:6px" title="A release expires 2 h after the p-time; the flight number turns yellow this long before">· warn <input id="pLead" type="number" min="0" max="60" step="1" value="15" style="width:62px;padding:4px 6px;font-size:14px"> min before</label>
   </div>
 
   <div class="card small src c-src">
     <h2>Source</h2>
+    <label class="inl" style="margin-bottom:2px" title="FAA D-ATIS (SWIM), aviationweather.gov METAR / TAF, FAA NAS Status, advisories"><input id="swimOn" type="checkbox" style="width:auto"> Use SWIM relay</label>
+    <div id="swimState" style="margin:2px 0 6px"></div>
+    <p class="warnline" style="margin:6px 0">Always confirm departure time with the airline / ATC.</p>
+    <details><summary>Data sources</summary>
     <dl>
-      <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA ATCSCC Airport Arrival Demand Chart (AADC)</a>, read live by your browser every 10 min, e.g. <a href="https://www.fly.faa.gov/aadc/api/airports/DEN" target="_blank" rel="noopener"><code>fly.faa.gov/aadc/api/airports/DEN</code></a>.</dd>
-      <dt>Ground delay programs</dt><dd>AADC airport control field (FAA NAS Status when readable).</dd>
-      <dt>Tower hours</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
-      <dt>D-ATIS</dt><dd>FAA SWIM through your relay when set, otherwise <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not an official FAA source). Verify with company sources.</dd>
-      <dt>SWIM relay</dt><dd><label class="inl" style="margin-bottom:4px"><input id="swimOn" type="checkbox" style="width:auto"> Use relay (FAA D-ATIS, aviationweather.gov METAR / TAF)</label><div id="swimState" style="margin-top:3px"></div></dd>
-      <dt>Time zones</dt><dd>Embedded table (mwgg/Airports, IANA zones).</dd>
+      <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a>, read live every 10 min.</dd>
+      <dt>Ground delay programs</dt><dd>FAA NAS Status (through the relay), else AADC.</dd>
+      <dt>Tower hours / runways</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
+      <dt>D-ATIS</dt><dd>FAA SWIM (relay), else <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not official).</dd>
+      <dt>METAR / TAF</dt><dd>aviationweather.gov (relay), else Iowa Mesonet / NWS.</dd>
+      <dt>Time zones</dt><dd>mwgg/Airports (IANA), built in.</dd>
     </dl>
-    <p>Times are TFMS runway times (wheels-off / wheels-on), not gate times. Airlines in FAA CDM (e.g. United and its regionals) receive EDCTs privately; for them the FAA publishes only the controlled arrival time (CTA).</p>
-    <p class="warnline">Always confirm departure time with the airline / ATC.</p>
+    <p>Times are runway times (wheels-off / wheels-on), not gate times. FAA CDM airlines (e.g. United and its regionals) get EDCTs privately; for them only the controlled arrival time (CTA) is public.</p>
+    </details>
   </div>
   <div class="card small c-diag"><details><summary>Connection test (FAA data sources)</summary>
     <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
@@ -399,10 +402,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.24';
-const BUILD_DATE = '2026-12-09';
+const APP_VERSION = '2.6.25';
+const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.25', date: '2026-12-10', notes: [ 'Source card: only the SWIM relay switch and its status stay visible; the data sources fold into a "Data sources" drop-down.', 'Notifications card: shorter labels and status messages.', 'A small browser window no longer switches to the D-ATIS-only view by itself; only the D-ATIS pop-out window uses it.' ] },
   { v: '2.6.24', date: '2026-12-09', notes: [ 'Wind Calc: shorter note, just "Wind components corrected for magnetic heading and variation."' ] },
   { v: '2.6.23', date: '2026-12-09', notes: [ 'Wind Calc: note under the key that wind components are corrected for magnetic heading and variation (METAR / TAF winds are true; runway numbers are magnetic, so components use each runway\'s true heading).' ] },
   { v: '2.6.22', date: '2026-12-09', notes: [ 'Advisories: ↻ refresh button next to the search; the list also refreshes by itself every 30 s while the window is open (every minute in the background with notifications on). The relay now also reads the FAA advisory list every 90 s, so advisories that FAA SWIM sends late or not at all show up within a couple of minutes.' ] },
@@ -1109,17 +1113,17 @@ const notifySupported = 'Notification' in window;
 const edctOf = r => { const c = ctlOf(r); return c ? c.t : null; };
 
 function nStateText(){
-  if(!notifySupported) return 'This browser has no notification support; alerts show on this page only.';
+  if(!notifySupported) return 'No browser notifications here; alerts show on the page.';
   if(location.protocol === 'file:' && Notification.permission !== 'granted')
-    return 'Opened as a local file: browsers may refuse notifications here. Open it from http://localhost (see notes). Alerts still show on this page.';
-  return { granted: 'Notifications on.', denied: 'Blocked in browser settings — alerts show on this page only.', default: 'Click Enable to allow notifications.' }[Notification.permission];
+    return 'Local file: browser may block notifications; alerts show on the page.';
+  return { granted: 'Notifications on.', denied: 'Blocked in browser settings; alerts show on the page.', default: 'Click Enable to allow.' }[Notification.permission];
 }
 function drawNotifyUi(){
   $('nState').textContent = nStateText();
   $('nEnable').classList.toggle('hidden', !notifySupported || Notification.permission === 'granted');
   $('nThresh').value = nSet.thresh; $('nIssued').checked = nSet.issued;
   $('nOn').checked = nSet.enabled; $('pOn').checked = nSet.pOn; $('pLead').value = nSet.pLead;
-  if(!nSet.enabled) $('nState').textContent = 'Alerts are switched off (no pop-ups or banners until you turn them back on).';
+  if(!nSet.enabled) $('nState').textContent = 'Alerts off.';
 }
 $('nEnable').onclick = async () => { try{ await Notification.requestPermission(); }catch{} drawNotifyUi(); };
 $('nThresh').onchange = e => { const v = Math.round(+e.target.value); if(v >= 1 && v <= 240){ nSet.thresh = v; saveNSet(); } drawNotifyUi(); };
@@ -4135,8 +4139,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches || (matchMedia('(hover: no
 const softFocus = el => { if(!TOUCH) el.focus(); };
 function applyAtisView(){
   // Desktop only: a phone's on-screen keyboard also makes the window short, which must not switch views.
-  const small = innerWidth <= 720 && innerHeight <= 620 && !TOUCH;
-  const on = ATIS_POP || small;
+  const on = ATIS_POP;   // only the D-ATIS pop-out window uses the D-ATIS-only view
   if(on === atisOnly) return;
   atisOnly = on; document.body.classList.toggle('atis-only', on);
   if(on){ if($('twrDlg').open) $('twrDlg').close(); $('popTwr').appendChild($('paneTwr')); }

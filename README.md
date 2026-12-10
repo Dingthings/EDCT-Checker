@@ -5,11 +5,16 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.24** | 2026-12-09 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.25** | 2026-12-10 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.25 (2026-12-10)
+- Source card: only the SWIM relay switch and its status stay visible; the data sources fold into a "Data sources" drop-down.
+- Notifications card: shorter labels and status messages.
+- A small browser window no longer switches to the D-ATIS-only view by itself; only the D-ATIS pop-out window uses it.
 
 ### v2.6.24 (2026-12-09)
 - Wind Calc: shorter note, just "Wind components corrected for magnetic heading and variation."
