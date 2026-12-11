@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.29">
+<meta name="app-version" content="2.6.30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -245,6 +245,21 @@ header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h
 #darkPanel #dpVal{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 @keyframes dpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#darkPanel{animation:none}}
+/* 2.6.30 motion (Emil Kowalski's rules: only where it helps, short, ease-out, off for reduced motion) */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg{opacity:0;transform:scale(.97);transition:opacity 120ms ease-in,transform 120ms ease-in,overlay 120ms allow-discrete,display 120ms allow-discrete}
+dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:1;transform:none;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete}
+@starting-style{dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:0;transform:scale(.97)}}
+dialog#advDlg::backdrop,dialog#xwDlg::backdrop,dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{transition:opacity 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete;opacity:1}
+@starting-style{dialog#advDlg[open]::backdrop,dialog#xwDlg[open]::backdrop,dialog#twrDlg[open]::backdrop,dialog#atisDlg[open]::backdrop{opacity:0}}
+dialog#advDlg:not([open])::backdrop,dialog#xwDlg:not([open])::backdrop,dialog#twrDlg:not([open])::backdrop,dialog#atisDlg:not([open])::backdrop{opacity:0}
+body.atis-only dialog#atisDlg{opacity:1;transform:none;transition:none}
+.chg.pulse{animation:chgPulse 900ms var(--ease-out)}
+@keyframes chgPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 85%,transparent);transform:scale(.92)}35%{transform:scale(1.06)}100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--warn) 0%,transparent);transform:none}}
+details.adv.advnew{animation:dropflash 1.4s ease-out}
+#xwOut{transition:opacity 150ms ease}
+#xwOut.busy{opacity:.5}
+@media (prefers-reduced-motion:reduce){dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg,dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{transition:none;transform:none}.chg.pulse,details.adv.advnew,tr.dropped td{animation:none}#xwOut{transition:none}}
 </style>
 </head>
 <body>
@@ -435,10 +450,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.29';
+const APP_VERSION = '2.6.30';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.30', date: '2026-12-10', notes: [ 'Tower hours, D-ATIS, Wind Calculator and Advisories windows fade and grow in when opened and fade out when closed.', 'A new "EDCT changed" chip pulses once when it first appears.', 'A newly added flight row flashes briefly so you can see where it landed; new advisories flash the same way when you open the window.', 'Copy METAR keeps its width when it switches to "✓ Copied".', 'Wind Calculator keeps the previous results on screen (dimmed) while it refreshes, so the window no longer jumps.', 'All of this is off when the system asks for reduced motion.', 'The top bar only re-measures when the window width changes (less work on slow machines).' ] },
   { v: '2.6.29', date: '2026-12-10', notes: [ 'Original blue is back (buttons, tabs and top bar).', 'The wind window is titled "Wind Calculator".', 'Wind Calculator loads faster without the relay: TAFs are fetched at the same time as METARs instead of after them.' ] },
   { v: '2.6.28', date: '2026-12-10', notes: [ 'Top bar: same colour as the ADD button so it stands out from the page again (tools in a translucent group); bigger UTC clock; same height and spacing as the old bar, medium-weight text; the theme button uses clear sun / moon / half-circle icons in full contrast instead of small emoji. The bar stays on one line at every window width: all labels stay until they no longer fit, then the version, switch / theme labels, title, date, tool labels and finally the title drop off in that order.' ] },
   { v: '2.6.27', date: '2026-12-10', notes: [ 'Phone polish: no grey flash when tapping; taps fire without delay; hover highlights only on mouse / trackpad, so they no longer stick after a tap; button labels are not selected by a long press; small number boxes no longer zoom the page on iPhone; the top bar stays clear of the notch in landscape; the phone\'s status bar matches the top bar; the Zulu clock no longer jitters as digits change; lists inside windows no longer scroll the page behind them.', 'New top bar: plain bar in the card colour instead of solid blue; Tower hours, D-ATIS, Wind Calc and Advisories sit together in one tool group; bigger icons; the main / beta switch and theme button are quieter. Calmer blue accent in both themes.' ] },
@@ -1122,6 +1138,7 @@ function setPtime(k, val){
   checkRelease();
 }
 let pendingDraw = false;
+let seenRows = null; const seenChg = new Set();
 function drawRecent(){
   if(dragging) return;
   const ae = document.activeElement;
@@ -1148,6 +1165,14 @@ function drawRecent(){
     return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td><span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(r.callsign)}</span>${alias}<br>${ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
       <td class="hide-sm">${statusPill(r)}</td><td><button class="x" data-del="1" title="Remove">×</button></td></tr>`;
   }).join('');
+  // New rows flash once; an "EDCT changed" chip pulses once when it first appears (not on page load).
+  { const first = seenRows === null; if(first) seenRows = new Set();
+    $('recent').querySelectorAll('tr.row').forEach(tr => {
+      const k = tr.dataset.k;
+      if(!first && !seenRows.has(k)) tr.classList.add('dropped');
+      seenRows.add(k);
+      tr.querySelectorAll('.chg').forEach(c => { const ck = k + '|' + c.textContent; if(!first && !seenChg.has(ck)) c.classList.add('pulse'); seenChg.add(ck); });
+    }); }
   $('recent').querySelectorAll('.pt-in').forEach(inp => {
     inp.onchange = () => { const v = inp.value, k = inp.dataset.k; inp.blur(); setPtime(k, v); };
     inp.onkeydown = e => { if(e.key === 'Enter') inp.blur(); };
@@ -1327,7 +1352,8 @@ function fitHeader(){
 (function(){
   let raf = 0; const go = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitHeader); };
   addEventListener('resize', go);
-  if(window.ResizeObserver) new ResizeObserver(go).observe(document.documentElement);
+  // Only a change in width can change what fits (page height changes on every list redraw are ignored).
+  if(window.ResizeObserver){ let w = 0; new ResizeObserver(en => { const nw = Math.round(en[0].contentRect.width); if(nw !== w){ w = nw; go(); } }).observe(document.documentElement); }
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(go);
   go();
 })();
@@ -3641,7 +3667,7 @@ async function xwRun(force){
   const aptOf = code => rwyApt(code) || (() => { const c = iataLid(code); const icao = /^[A-Z]{4}$/.test(c) ? c : /^[A-Z]{3}$/.test(c) ? 'K' + c : ''; return icao ? { lid: icao[0] === 'K' ? icao.slice(1) : c, icao, rwys: [] } : null; })();
   const need = [...new Set(codes.map(aptOf).filter(a => a && a.icao && (force || !xwFresh(a.icao))).map(a => a.icao))];
   if(need.length && !out.innerHTML) out.innerHTML = '<div class="small">Loading…</div>';
-  if(need.length){ $('xwMeta').textContent = 'Loading…'; await xwLoad(need); }
+  if(need.length){ $('xwMeta').textContent = 'Loading…'; if(out.querySelector('.xwApt')) out.classList.add('busy'); try{ await xwLoad(need); }catch(e){ out.classList.remove('busy'); throw e; } }
   const parts = await Promise.all(codes.map(async code => {
     const apt = aptOf(code);
     if(!apt) return `<div class="xwApt"><div class="xwHead"><b>${esc(code)}</b></div><div class="small">Unknown airport code.</div></div>`;
@@ -3649,7 +3675,7 @@ async function xwRun(force){
     return xwRenderApt(apt, s, wx.met, wx.taf, manual, eta);
   }));
   if(seq !== xwSeq) return;          // a newer run started meanwhile
-  const y = out.scrollTop; out.innerHTML = parts.join(''); out.scrollTop = y;
+  const y = out.scrollTop; out.innerHTML = parts.join(''); out.scrollTop = y; out.classList.remove('busy');
   const ts = Math.min(...codes.map(c => { const a = aptOf(c); return a && a.icao && xwCache[a.icao] ? xwCache[a.icao].t : Infinity; }));
   $('xwMeta').innerHTML = (isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '') + (xwRelayErr ? ` · <b class="no">${esc(xwRelayErr)}</b>` : '');
   const r = $('xwRef'); if(r) r.onclick = e => { e.preventDefault(); xwRun(true); };
@@ -3687,7 +3713,7 @@ $('xwEta').addEventListener('change', () => { if($('xwOut').innerHTML) xwRun(); 
 xwInit();
 
 // ---- Advisories: ATCSCC advisories (TFMS GADV) from the relay, last 24 h; desktop notifications while open ----
-let advAll = [], advLast = '', advTimer = null, advErr = '';
+let advAll = [], advLast = '', advTimer = null, advErr = '', advSeen = null; const advFresh = new Set();
 const ADV_KEY = 'edct_adv';
 const advSet = () => { try{ return JSON.parse(localStorage.getItem(ADV_KEY) || '{}'); }catch{ return {}; } };
 const advSave = o => { try{ localStorage.setItem(ADV_KEY, JSON.stringify({ ...advSet(), ...o })); }catch{} };
@@ -3703,6 +3729,7 @@ async function advFetch(){
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const list = await r.json();
     const known = new Set(advAll.map(advKey)), fresh = advAll.length ? list.filter(a => !known.has(advKey(a))) : [];
+    if(advSeen === null) advSeen = new Set(list.map(advKey)); else list.forEach(a => { const k = advKey(a); if(!advSeen.has(k)){ advSeen.add(k); advFresh.add(k); } });
     advAll = list; advErr = ''; advLast = new Date().toISOString().slice(11, 16) + 'Z';
     advNotifyNew(fresh, list);
     return true;
@@ -3739,6 +3766,8 @@ function advRender(openKey){
   $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
   if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
+  // New advisories flash once, the first time they are on screen with the window open.
+  if($('advDlg').open && advFresh.size) $('advList').querySelectorAll('details.adv').forEach(d => { if([...advFresh].some(k => k === d.dataset.k && advFresh.delete(k))) d.classList.add('advnew'); });
 }
 async function advOpen(openKey){
   if(!$('advDlg').open) $('advDlg').showModal();
@@ -4118,6 +4147,7 @@ function copyTextTo(txt){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.mcopy'); if(!b) return;
+  if(!b.style.minWidth) b.style.minWidth = b.offsetWidth + 'px';
   copyTextTo(b.dataset.m).then(() => { b.textContent = '✓ Copied'; b.classList.add('done'); }, () => { b.textContent = 'Copy failed'; })
     .finally(() => setTimeout(() => { b.textContent = '📋 Copy METAR'; b.classList.remove('done'); }, 1500));
 });
