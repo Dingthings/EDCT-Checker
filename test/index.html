@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.28">
+<meta name="app-version" content="2.6.29">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#2465b3">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#6aa6e8">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0a6fd6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3d9bff">
 <title>EDCT Flight Lookup</title>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--fg:#17202b;--mut:#647182;--line:#dce2ea;--pri:#2465b3;--pri-fg:#fff;--warn:#ffd23f;--bad:#d33a3a;--hover:rgba(36,101,179,.08);--hdr:#2465b3;--hdr-fg:#fff;--hdr-mut:rgba(255,255,255,.78);--hdr-chip:rgba(255,255,255,.14);--hdr-line:rgba(255,255,255,.24);--hdr-hov:rgba(255,255,255,.18);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1218;--card:#161e28;--fg:#e7ecf2;--mut:#98a5b5;--line:#2a3644;--pri:#6aa6e8;--pri-fg:#06121f;--hover:rgba(106,166,232,.12);--hdr:#6aa6e8;--hdr-fg:#06121f;--hdr-mut:rgba(6,18,31,.72);--hdr-chip:rgba(6,18,31,.10);--hdr-line:rgba(6,18,31,.20);--hdr-hov:rgba(6,18,31,.12);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1218;--card:#161e28;--fg:#e7ecf2;--mut:#98a5b5;--line:#2a3644;--pri:#6aa6e8;--pri-fg:#06121f;--hover:rgba(106,166,232,.12);--hdr:#6aa6e8;--hdr-fg:#06121f;--hdr-mut:rgba(6,18,31,.72);--hdr-chip:rgba(6,18,31,.10);--hdr-line:rgba(6,18,31,.20);--hdr-hov:rgba(6,18,31,.12);color-scheme:dark}
+:root{--bg:#f2f4f7;--card:#fff;--fg:#17202b;--mut:#647182;--line:#dce2ea;--pri:#0a6fd6;--pri-fg:#fff;--warn:#ffd23f;--bad:#d33a3a;--hover:rgba(10,111,214,.07);--hdr:#0a6fd6;--hdr-fg:#fff;--hdr-mut:rgba(255,255,255,.78);--hdr-chip:rgba(255,255,255,.14);--hdr-line:rgba(255,255,255,.24);--hdr-hov:rgba(255,255,255,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1218;--card:#161e28;--fg:#e7ecf2;--mut:#98a5b5;--line:#2a3644;--pri:#3d9bff;--pri-fg:#06121f;--hover:rgba(61,155,255,.10);--hdr:#3d9bff;--hdr-fg:#06121f;--hdr-mut:rgba(6,18,31,.72);--hdr-chip:rgba(6,18,31,.10);--hdr-line:rgba(6,18,31,.20);--hdr-hov:rgba(6,18,31,.12);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1218;--card:#161e28;--fg:#e7ecf2;--mut:#98a5b5;--line:#2a3644;--pri:#3d9bff;--pri-fg:#06121f;--hover:rgba(61,155,255,.10);--hdr:#3d9bff;--hdr-fg:#06121f;--hdr-mut:rgba(6,18,31,.72);--hdr-chip:rgba(6,18,31,.10);--hdr-line:rgba(6,18,31,.20);--hdr-hov:rgba(6,18,31,.12);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{--fg:var(--hdr-fg);--mut:var(--hdr-mut);--bg:var(--hdr-chip);--line:var(--hdr-line);--hover:var(--hdr-hov);--pri:var(--hdr-fg);background:var(--hdr);color:var(--fg);border-bottom:1px solid rgba(0,0,0,.25);padding:max(9px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
@@ -408,7 +408,7 @@ header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h
   <div class="small" style="margin-top:8px">Source: ATCSCC advisories from FAA SWIM (TFMS) through the relay, last 24 hours. Official list: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a>.</div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
-  <div class="dhead"><h2 style="margin:0">Wind Calc <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
+  <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
   <div class="row2"><input id="xwApts" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Airports (e.g. DEN COS APA)" style="flex:1;min-width:0"><button class="btn" id="xwGo" type="button">Check</button></div>
   <div class="xwIn">
     <label>Max crosswind <input id="xwX" type="number" min="0" max="60" step="1"> kt</label>
@@ -435,10 +435,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.28';
+const APP_VERSION = '2.6.29';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.29', date: '2026-12-10', notes: [ 'Original blue is back (buttons, tabs and top bar).', 'The wind window is titled "Wind Calculator".', 'Wind Calculator loads faster without the relay: TAFs are fetched at the same time as METARs instead of after them.' ] },
   { v: '2.6.28', date: '2026-12-10', notes: [ 'Top bar: same colour as the ADD button so it stands out from the page again (tools in a translucent group); bigger UTC clock; same height and spacing as the old bar, medium-weight text; the theme button uses clear sun / moon / half-circle icons in full contrast instead of small emoji. The bar stays on one line at every window width: all labels stay until they no longer fit, then the version, switch / theme labels, title, date, tool labels and finally the title drop off in that order.' ] },
   { v: '2.6.27', date: '2026-12-10', notes: [ 'Phone polish: no grey flash when tapping; taps fire without delay; hover highlights only on mouse / trackpad, so they no longer stick after a tap; button labels are not selected by a long press; small number boxes no longer zoom the page on iPhone; the top bar stays clear of the notch in landscape; the phone\'s status bar matches the top bar; the Zulu clock no longer jitters as digits change; lists inside windows no longer scroll the page behind them.', 'New top bar: plain bar in the card colour instead of solid blue; Tower hours, D-ATIS, Wind Calc and Advisories sit together in one tool group; bigger icons; the main / beta switch and theme button are quieter. Calmer blue accent in both themes.' ] },
   { v: '2.6.26', date: '2026-12-10', notes: [ 'Buttons give a small press-in when clicked or tapped (off when the system asks for reduced motion).' ] },
@@ -583,7 +584,7 @@ try{ theme = localStorage.getItem(THEME_KEY) || 'auto'; }catch{}
 function applyTheme(){
   if(theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
   // Phone status bar colour follows the top bar, also when the theme is picked by hand.
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dark = m.media.includes('dark'); m.content = theme === 'auto' ? (dark ? '#6aa6e8' : '#2465b3') : theme === 'dark' ? '#6aa6e8' : '#2465b3'; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dark = m.media.includes('dark'); m.content = theme === 'auto' ? (dark ? '#3d9bff' : '#0a6fd6') : theme === 'dark' ? '#3d9bff' : '#0a6fd6'; });
   { const [ic, nm] = (THEME_LABEL[theme] || THEME_LABEL.auto).split(' '); $('themeBtn').innerHTML = '<span class="ic tic">' + THEME_SVG[theme in THEME_SVG ? theme : 'auto'] + '</span><span class="hl">&nbsp;' + nm + '</span>'; try{ requestAnimationFrame(fitHeader); }catch(e){} $('themeBtn').title = 'Theme: ' + nm + ' (Auto → Light → Dark)'; }
   const tb = $('atisTheme'); if(tb){ tb.textContent = (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[0]; tb.title = 'Theme: ' + (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[1] + ' (click: Auto → Light → Dark)'; }
 }
@@ -3617,10 +3618,11 @@ async function xwLoad(icaos){
     if(b.status === 'fulfilled') rt = xwAwcTafs(b.value);
     if(a.status === 'rejected' && b.status === 'rejected'){ xwRelayErr = 'relay not reachable: turned off, using Iowa Mesonet / NWS'; relayDownUntil = Date.now() + 120000; relayFailed(a.reason && a.reason.name === 'AbortError' ? 'no answer' : (a.reason && a.reason.message)); }
   }
-  const iem = icaos.every(i => rm[i]) ? {} : await xwMetarsIem(icaos.filter(i => !rm[i])).catch(() => ({}));
+  // Iowa Mesonet METARs and NWS TAFs load side by side (TAFs used to wait for the METARs).
+  const iemP = icaos.every(i => rm[i]) ? Promise.resolve({}) : xwMetarsIem(icaos.filter(i => !rm[i])).catch(() => ({}));
   await Promise.all(icaos.map(async icao => {
     const [met, taf] = await Promise.all([
-      rm[icao] || iem[icao] || xwMetar(icao).then(m => ({ ...m, src: 'NWS' })).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message })),
+      rm[icao] || iemP.then(iem => iem[icao] || xwMetar(icao).then(m => ({ ...m, src: 'NWS' })).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message }))),
       rt[icao] || xwTaf(icao).then(t => ({ ...t, src: 'NWS' })).catch(e => ({ err: e.message === 'no TAF' ? 'no TAF issued for this airport' : e.message }))]);
     xwCache[icao] = { met, taf, t: Date.now() };
   }));
