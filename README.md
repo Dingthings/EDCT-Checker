@@ -4,7 +4,7 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking and tower 
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.10** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Main** | **2.6.33** | 2026-12-08 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
 | **Beta** | **2.6.32** | 2026-12-10 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
@@ -72,10 +72,8 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 ### v2.6.11 (2026-12-09)
 - Optional relay on your own computer (swim_relay.py), off until turned on under Source → SWIM relay: D-ATIS comes from the FAA (SWIM STDDS, shown as "FAA SWIM") and Wind Calc METAR / SPECI / TAF from aviationweather.gov. Whatever the relay doesn't have, or when it is off or blocked (e.g. work Wi-Fi), falls back to atis.info and Iowa Mesonet / NWS as before. Each label shows where it came from.
 
-## Main: v2.6.10 (2026-12-08)
-- Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.
-- Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.
-- Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport's FAA code keeps meaning that airport. 358 US airports, from OurAirports.
+## Main: v2.6.33 (2026-12-11)
+- Plane icon for the browser tab and home-screen shortcut.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR tower hours (built in, 28-day cycle). For reference only, not for operational use. This README is updated with each version.</sub>
