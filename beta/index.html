@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.25">
+<meta name="app-version" content="2.6.26">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -215,6 +215,9 @@ body.atis-only #twrPop{display:none}
 .src a{color:var(--pri)}
 .src p{margin:6px 0 0}
 .src .warnline{font-weight:600;color:var(--fg)}
+button,.btn{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 120ms,border-color 120ms}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none}button:active,.btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -402,10 +405,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.25';
+const APP_VERSION = '2.6.26';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.26', date: '2026-12-10', notes: [ 'Buttons give a small press-in when clicked or tapped (off when the system asks for reduced motion).' ] },
   { v: '2.6.25', date: '2026-12-10', notes: [ 'Source card: only the SWIM relay switch and its status stay visible; the data sources fold into a "Data sources" drop-down.', 'Notifications card: shorter labels and status messages.', 'A small browser window no longer switches to the D-ATIS-only view by itself; only the D-ATIS pop-out window uses it.' ] },
   { v: '2.6.24', date: '2026-12-09', notes: [ 'Wind Calc: shorter note, just "Wind components corrected for magnetic heading and variation."' ] },
   { v: '2.6.23', date: '2026-12-09', notes: [ 'Wind Calc: note under the key that wind components are corrected for magnetic heading and variation (METAR / TAF winds are true; runway numbers are magnetic, so components use each runway\'s true heading).' ] },
