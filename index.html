@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.33">
+<meta name="app-version" content="2.6.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -368,11 +368,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.33';
+const APP_VERSION = '2.6.10';
 const BUILD_DATE = '2026-12-08';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
-  { v: '2.6.33', date: '2026-12-11', notes: [ 'Plane icon for the browser tab and home-screen shortcut.' ] },
   { v: '2.6.10', date: '2026-12-08', notes: [ 'Narrow window / phone: Add flight comes first, then the flight details and the Flights list; Quick select, Notifications and Source move below the list. The flight details card uses smaller text so it takes less room.', 'Wind Calc: each airport shows how many of its runways meet your minimum length / width (e.g. "Runways ≥ 9,000 × 150 ft: 3 of 6"), and the length × width column now also shows on phones.', 'Every airport box (EDCT search, Tower hours, D-ATIS, Wind Calc) also takes the airline / IATA code where it differs from the FAA code, e.g. FCA for Glacier Park (FAA GPI, ICAO KGPI), MQT for Marquette (SAW), SCE for State College (UNV). FAA and ICAO codes still come first: an IATA code that is also another airport\'s FAA code keeps meaning that airport. 358 US airports, from OurAirports.' ] },
   { v: '2.6.9', date: '2026-12-08', notes: [ 'Wind Calc: TAFs issued by the airport\'s own weather office (e.g. KBUF) showed the bulletin header ("KBUF 081745 AAA TAFBUF TAF …"); only the TAF itself is shown now, and an amended or corrected TAF is labelled TAF AMD / TAF COR.', 'Wind Calc: minimum runway length and width update the table as you type; values under 5000 ft / 100 ft go back to the minimum, since only runways at least that size are built in.' ] },
   { v: '2.6.8', date: '2026-12-08', notes: [ 'Wind Calc: a special report is labelled SPECI (in the label, the report text and the table column). Iowa Mesonet / NWS do not mark it, so a report away from the station\'s usual minute past the hour (e.g. :52) counts as a SPECI.' ] },
