@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.32">
+<meta name="app-version" content="2.6.31">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -453,11 +453,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.32';
+const APP_VERSION = '2.6.31';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
-  { v: '2.6.32', date: '2026-12-13', notes: [ 'The tab icon plays a short, smooth fly-by when the page loads: the plane crosses from bottom left to top right with a faint trail, then glides back to its place (skipped when the system asks for reduced motion).' ] },
   { v: '2.6.31', date: '2026-12-11', notes: [ 'Renamed to DX Toolbox.', 'Plane icon for the browser tab and home-screen shortcut.' ] },
   { v: '2.6.30', date: '2026-12-10', notes: [ 'Tower hours, D-ATIS, Wind Calculator and Advisories windows fade and grow in when opened and fade out when closed.', 'A new "EDCT changed" chip pulses once when it first appears.', 'A newly added flight row flashes briefly so you can see where it landed; new advisories flash the same way when you open the window.', 'Copy METAR keeps its width when it switches to "✓ Copied".', 'Wind Calculator keeps the previous results on screen (dimmed) while it refreshes, so the window no longer jumps.', 'All of this is off when the system asks for reduced motion.', 'The top bar only re-measures when the window width changes (less work on slow machines).' ] },
   { v: '2.6.29', date: '2026-12-10', notes: [ 'Original blue is back (buttons, tabs and top bar).', 'The wind window is titled "Wind Calculator".', 'Wind Calculator loads faster without the relay: TAFs are fetched at the same time as METARs instead of after them.' ] },
@@ -4313,44 +4312,6 @@ drawRecent();
 checkRelease();
 refreshAll().finally(() => setTimeout(scanPrograms, 500));
 $('airline').focus();
-
-// Tab icon fly-by on page load (~1.6 s, once). All frames are drawn up front so playback is even;
-// a single temporary icon link is swapped while the real icon links are parked, then put back.
-(function faviconFlyBy(){
-  try{
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches || document.visibilityState === 'hidden') return;
-    const links = [...document.querySelectorAll('link[rel="icon"]')]; if(!links.length || !window.Path2D) return;
-    const N = 32, cv = document.createElement('canvas'); cv.width = cv.height = N;
-    const g = cv.getContext('2d'); if(!g) return;
-    const plane = new Path2D('M32 5c2.4 0 3.8 2.6 3.8 5.4V25L57 37.5v5.5L35.8 36.6V48l6.4 4.8V57L32 54l-10.2 3v-4.2l6.4-4.8V36.6L7 43v-5.5L28.2 25V10.4C28.2 7.6 29.6 5 32 5z');
-    const box = new Path2D(); box.roundRect ? box.roundRect(0, 0, 64, 64, 14) : box.rect(0, 0, 64, 64);
-    const ship = (d, sc, a) => { g.save(); g.globalAlpha = a; g.translate(32 + d, 32 - d); g.scale(sc, sc); g.rotate(Math.PI / 4); g.translate(-32, -32); g.fill(plane); g.restore(); };
-    const frame = (d, sc, trail) => {
-      g.clearRect(0, 0, N, N); g.save(); g.scale(N / 64, N / 64);
-      g.fillStyle = '#0a6fd6'; g.fill(box); g.clip(box); g.fillStyle = '#fff';
-      if(trail) for(let k = 3; k >= 1; k--) ship(d - trail * k, sc, 0.12 * (4 - k));   // faint motion trail behind the plane
-      ship(d, sc, 1); g.restore();
-      return cv.toDataURL('image/png');
-    };
-    const FPS = 40, frames = [];
-    const easeInOut = t => 0.5 - Math.cos(Math.PI * t) / 2, easeOut = t => 1 - Math.pow(1 - t, 3);
-    const n1 = Math.round(FPS * 0.8), n2 = Math.round(FPS * 0.6);
-    for(let i = 0; i <= n1; i++){ const u = i / n1, d = -34 + 68 * (0.6 * u + 0.4 * easeInOut(u)); frames.push(frame(d, 0.6, 3.5)); }      // fly-by, bottom left -> top right
-    for(let i = 1; i <= n2; i++){ const k = easeOut(i / n2); frames.push(frame(-30 * (1 - k), 0.6 + 0.4 * k, 0)); } // glide back in, growing to full size
-    const parked = links.map(l => [l, l.parentNode, l.nextSibling]); links.forEach(l => l.remove());
-    const tmp = document.createElement('link'); tmp.rel = 'icon'; tmp.type = 'image/png'; document.head.appendChild(tmp);
-    const done = () => { if(!tmp.isConnected) return; tmp.remove(); for(const [l, par, nx] of parked) par.insertBefore(l, nx && nx.isConnected ? nx : null); };
-    const t0 = performance.now(); let shown = -1;
-    const step = now => {
-      const i = Math.floor((now - t0) * FPS / 1000);
-      if(i >= frames.length){ done(); return; }
-      if(i !== shown){ shown = i; tmp.href = frames[i]; }
-      requestAnimationFrame(step);
-    };
-    tmp.href = frames[0]; requestAnimationFrame(step);
-    setTimeout(done, 4000);   // a throttled background tab still ends on the real icon
-  }catch(e){}
-})();
 </script>
 </body>
 </html>
