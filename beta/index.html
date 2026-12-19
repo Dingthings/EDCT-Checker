@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.31">
+<meta name="app-version" content="2.6.32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -241,11 +241,13 @@ header .tic{display:inline-flex}header .tic svg{display:block}
 @media (max-width:440px){#utcClock{font-size:13px;padding:0 8px}header h1{font-size:13px}}
 @media (max-width:380px){header{gap:3px}.tools button,#betaSwitch,#themeBtn{padding:0 5px}#utcClock{padding:0 6px}header h1{font-size:13px}}
 header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
-#darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
+#darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
 #darkPanel[hidden]{display:none}
-#darkPanel input{width:min(220px,46vw);accent-color:var(--pri)}
+#darkPanel input{writing-mode:vertical-lr;direction:ltr;width:24px;height:min(200px,45vh);margin:2px 0;padding:0;accent-color:var(--pri);cursor:pointer}
+#darkPanel input,#darkPanel input:focus{border:0;background:transparent;outline:none}#darkPanel input:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:12px}
+#darkPanel .dpEnd{font-size:15px;line-height:1}#darkPanel .dpTtl{font-size:11px;color:var(--mut);font-weight:600}
 #darkPanel button{border:0;background:transparent;color:var(--mut);cursor:pointer;font:inherit;padding:4px 6px;border-radius:6px}
-#darkPanel #dpVal{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+#darkPanel #dpVal{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--mut)}
 @keyframes dpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#darkPanel{animation:none}}
 /* 2.6.30 motion (Emil Kowalski's rules: only where it helps, short, ease-out, off for reduced motion) */
@@ -263,6 +265,22 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 #xwOut{transition:opacity 150ms ease}
 #xwOut.busy{opacity:.5}
 @media (prefers-reduced-motion:reduce){dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg,dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{transition:none;transform:none}.chg.pulse,details.adv.advnew,tr.dropped td{animation:none}#xwOut{transition:none}}
+#recent tr.row:nth-child(even) td{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (hover:hover) and (pointer:fine){#recent tr.row:hover td{background:var(--hover)}}
+#recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+#recent.compact td{padding:5px 6px;vertical-align:middle}
+#recent.compact .handle{padding:4px 6px;font-size:16px}
+#recent.compact .cs{font-size:15px;min-width:4.4em;display:inline-block}
+#recent.compact .zt{font-size:16px}
+#recent.compact .lt{font-size:12px;margin-left:6px}
+#recent.compact .fl1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:2px}
+#recent.compact .stub{font-size:11px}
+#recent.compact .pt-wrap{width:auto;min-width:0;margin:0;display:inline-flex;align-items:center;gap:4px;line-height:1}
+#recent.compact .pt-in{width:52px;padding:1px 4px;font-size:12.5px;margin:0;height:22px}
+#recent.compact .x{font-size:16px}
+.advdot{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10.5px/1 system-ui,sans-serif;margin-left:5px;width:auto}
+.adv.unread summary .an::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pri);margin-right:6px;vertical-align:1px}
+.adv.unread summary .at{font-weight:700}
 </style>
 </head>
 <body>
@@ -279,7 +297,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
 </header>
-<div id="darkPanel" hidden role="group" aria-label="Darkness"><span>🌓 Darkness</span><input id="dpRange" type="range" min="0" max="100" step="1"><span id="dpVal"></span><button id="dpReset" type="button" title="Back to the normal theme">Reset</button><button id="dpClose" type="button" title="Hide (the setting stays)">✕</button></div>
+<div id="darkPanel" hidden role="group" aria-label="Darkness"><button id="dpClose" type="button" title="Hide (the setting stays)">✕</button><span class="dpTtl">Darkness</span><span class="dpEnd" title="Lighter">☀️</span><input id="dpRange" type="range" min="0" max="100" step="1" aria-label="Darkness" aria-orientation="vertical"><span class="dpEnd" title="Darker">🌙</span><span id="dpVal"></span><button id="dpReset" type="button" title="Back to the normal theme">Reset</button></div>
 <div class="layout">
 <!-- ================= LEFT: inputs ================= -->
 <div class="col">
@@ -370,6 +388,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
           <option value="manual">Manual (drag)</option>
           <option value="edct">EDCT — earliest first</option>
           <option value="edct-late">EDCT — latest first</option>
+          <option value="ptime">P-time — earliest first</option>
+          <option value="ptime-late">P-time — latest first</option>
         </select>
         <button class="btn" id="refresh" type="button">↻ Force refresh</button>
       </div>
@@ -415,7 +435,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
@@ -453,10 +473,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.31';
+const APP_VERSION = '2.6.32';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.32', date: '2026-12-19', notes: [ 'Sort by P-time (earliest or latest first); flights without a P-time stay at the bottom.', 'Flights list rows alternate plain and shaded, like a spreadsheet, so a long list is easier to follow.', 'With more than 5 flights the list goes compact: the P-time box moves onto the flight-number line and local time sits next to the Zulu time, so more flights fit on screen.', 'Stub-amended / re-filed flights show the regular flight number, with the amended callsign (e.g. UAL123L) small underneath.', 'Advisories: the button shows how many advisories you have not read yet, and unread ones are marked with a dot in the list (opening one marks it read; "Mark all read" clears them). The count keeps updating in the background while the relay is on.', 'Hidden darkness slider is now vertical (brighter at the top, darker at the bottom), and the middle of the range no longer looks muddy: the light side dims to a soft grey, the dark side runs from slate to black, and the accent blue and top bar change along with the page.', 'Fixed repeat release-expiry notifications: each p-time now alerts once, even with several tabs open (main, beta, test) or when FAA data for the flight changes; releases that already expired before the page was open no longer pop up.' ] },
   { v: '2.6.31', date: '2026-12-11', notes: [ 'Renamed to DX Toolbox.', 'Plane icon for the browser tab and home-screen shortcut.' ] },
   { v: '2.6.30', date: '2026-12-10', notes: [ 'Tower hours, D-ATIS, Wind Calculator and Advisories windows fade and grow in when opened and fade out when closed.', 'A new "EDCT changed" chip pulses once when it first appears.', 'A newly added flight row flashes briefly so you can see where it landed; new advisories flash the same way when you open the window.', 'Copy METAR keeps its width when it switches to "✓ Copied".', 'Wind Calculator keeps the previous results on screen (dimmed) while it refreshes, so the window no longer jumps.', 'All of this is off when the system asks for reduced motion.', 'The top bar only re-measures when the window width changes (less work on slow machines).' ] },
   { v: '2.6.29', date: '2026-12-10', notes: [ 'Original blue is back (buttons, tabs and top bar).', 'The wind window is titled "Wind Calculator".', 'Wind Calculator loads faster without the relay: TAFs are fetched at the same time as METARs instead of after them.' ] },
@@ -609,19 +630,30 @@ function applyTheme(){
   const tb = $('atisTheme'); if(tb){ tb.textContent = (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[0]; tb.title = 'Theme: ' + (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[1] + ' (click: Auto → Light → Dark)'; }
 }
 // ---- Easter egg: click the theme button 6 times fast to get a darkness slider ----
-// 0-49 = light theme, dimmed step by step; 50-100 = dark theme, from soft dark to pure black.
-const DARK_KEY = THEME_KEY + '_dark', DARK_VARS = ['--bg', '--card', '--line', '--fg', '--mut'];
+// 0-45 = light theme, dimmed to a soft grey; 55-100 = dark theme, from slate to pure black.
+// 46-54 snaps to the nearer side, so the page never shows grey text on a grey page. Every colour that
+// differs between the themes moves together (page, cards, lines, text, accent blue and the top bar).
+const DARK_VARS = ['--bg', '--card', '--line', '--fg', '--mut', '--pri', '--pri-fg', '--hover', '--hdr', '--hdr-fg', '--hdr-mut', '--hdr-chip', '--hdr-line', '--hdr-hov'];
+const DARK_KEY = THEME_KEY + '_dark';
 let darkV = null; try{ const x = localStorage.getItem(DARK_KEY); if(x !== null && x !== '') darkV = +x; }catch{}
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const rgba = (hex, a) => `rgba(${parseInt(hex.substr(1, 2), 16)},${parseInt(hex.substr(3, 2), 16)},${parseInt(hex.substr(5, 2), 16)},${a})`;
+const DARK_STOPS = {
+  light: { bg: ['#f2f4f7', '#d3d8df'], card: ['#ffffff', '#e2e6eb'], line: ['#dce2ea', '#b8c0cb'], fg: ['#17202b', '#111821'], mut: ['#647182', '#4a5565'], pri: ['#0a6fd6', '#0b5bae'] },
+  dark:  { bg: ['#1d2530', '#000000'], card: ['#273140', '#0b0d10'], line: ['#3a4656', '#1b2027'], fg: ['#eef2f6', '#d3d9e0'], mut: ['#a9b5c3', '#7f8a97'], pri: ['#3d9bff', '#2f7bd0'] }
+};
 function applyDark(){
   const r = document.documentElement;
   if(darkV === null){ DARK_VARS.forEach(k => r.style.removeProperty(k)); return; }
-  const v = Math.max(0, Math.min(100, darkV)), lightSide = v < 50, t = lightSide ? v / 49 : (v - 50) / 50;
-  const P = lightSide
-    ? { '--bg': ['#f2f4f7', '#a9b0ba'], '--card': ['#ffffff', '#c3c9d1'], '--line': ['#dce2ea', '#959eab'], '--fg': ['#17202b', '#0b1118'], '--mut': ['#647182', '#3f4a59'] }
-    : { '--bg': ['#222c38', '#000000'], '--card': ['#2c3846', '#080a0d'], '--line': ['#3e4b5b', '#171d24'], '--fg': ['#eef2f6', '#d2d8df'], '--mut': ['#a9b5c4', '#7c8795'] };
+  const v = Math.max(0, Math.min(100, darkV)), lightSide = v < 50;
+  const t = lightSide ? Math.min(1, v / 45) : Math.max(0, (v - 55) / 45), S = DARK_STOPS[lightSide ? 'light' : 'dark'];
+  const c = {}; for(const k in S) c[k] = mixHex(S[k][0], S[k][1], t);
+  const hf = lightSide ? '#ffffff' : '#06121f';           // top-bar text: white on the light side's blue, dark on the dark side's
+  const set = { '--bg': c.bg, '--card': c.card, '--line': c.line, '--fg': c.fg, '--mut': c.mut, '--pri': c.pri, '--pri-fg': hf,
+    '--hover': rgba(c.pri, lightSide ? .08 : .12), '--hdr': c.pri, '--hdr-fg': hf, '--hdr-mut': rgba(hf, .75),
+    '--hdr-chip': rgba(hf, lightSide ? .14 : .10), '--hdr-line': rgba(hf, lightSide ? .24 : .20), '--hdr-hov': rgba(hf, lightSide ? .18 : .12) };
   r.dataset.theme = lightSide ? 'light' : 'dark';
-  for(const k of DARK_VARS) r.style.setProperty(k, mixHex(P[k][0], P[k][1], t));
+  for(const k of DARK_VARS) r.style.setProperty(k, set[k]);
 }
 function setDark(v){ darkV = v; try{ v === null ? localStorage.removeItem(DARK_KEY) : localStorage.setItem(DARK_KEY, String(v)); }catch{} applyDark(); if(v === null) applyTheme(); }
 function showDarkPanel(){
@@ -989,11 +1021,18 @@ function removeRecent(k){ putRecent(getRecent().filter(r => keyOf(r) !== k)); }
 // ---- Sorting ----
 let sortMode = 'manual';
 try{ sortMode = localStorage.getItem('edct_sort') || 'manual'; }catch{}
-if(!['manual','edct','edct-late'].includes(sortMode)) sortMode = 'manual';
+if(!['manual','edct','edct-late','ptime','ptime-late'].includes(sortMode)) sortMode = 'manual';
 function setSort(m){ sortMode = m; $('sort').value = m; try{ localStorage.setItem('edct_sort', m); }catch{} drawRecent(); }
 function displayed(){
   const list = getRecent();
   if(sortMode === 'manual') return list;
+  if(sortMode === 'ptime' || sortMode === 'ptime-late'){
+    // By release p-time (earliest = expires soonest); flights without a p-time stay at the bottom in list order.
+    const d = sortMode === 'ptime-late' ? -1 : 1;
+    return list.map((r, i) => ({r, i, p: pInst(r)})).sort((a, b) =>
+      ((a.p == null) - (b.p == null)) || (a.p != null && b.p != null ? d * (a.p - b.p) : 0) || (a.i - b.i)
+    ).map(x => x.r);
+  }
   const isEdct = r => !!ctlOf(r);
   const hasEtd = r => !!(r.res && r.res.found && r.res.etd);
   const dir = sortMode === 'edct-late' ? -1 : 1;
@@ -1083,18 +1122,30 @@ function relExpired(r){
 const RELEASE_MIN = 120;   // a release is good for 2 hours after the p-time
 const relDue = r => { const p = pInst(r); return p == null ? null : p + (RELEASE_MIN - nSet.pLead) * 60000; };   // when to warn
 let lastRelSig = '';
+// Cross-tab claim so only one open tab announces a given release (kept for a day).
+function relClaim(id){
+  try{
+    const m = JSON.parse(localStorage.getItem('edct_relnote') || '{}'), now = Date.now();
+    for(const k in m) if(now - m[k] > 864e5) delete m[k];
+    if(m[id]) return false;
+    m[id] = now; localStorage.setItem('edct_relnote', JSON.stringify(m)); return true;
+  }catch{ return true; }
+}
 function checkRelease(){
   const list = getRecent(); let changed = false;
   const next = list.map(r0 => {
     // p-times saved by v1.9.5-1.9.9 may sit on the wrong day: re-anchor once to the closest HHMM to now
     const r = (r0.ptime && r0.pAtV !== 2) ? (changed = true, {...r0, pAt: ptimeMs(r0.ptime, Date.now()), pAtV: 2}) : r0;
-    const exp = relExpired(r);
-    if(exp && !r.pNotified){
+    const exp = relExpired(r), pi = pInst(r);
+    if(r.pNotified === true){ changed = true; return {...r, pNotified: pi}; }   // older builds stored true: already alerted
+    if(exp && r.pNotified !== pi){
       changed = true;
-      if(nSet.pOn) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info');
-      return {...r, pNotified: true};
+      // Alert once per p-time: also across tabs (main / beta / test share this list), and not for
+      // releases that had already run out before this page was open.
+      const stale = Date.now() > pi + (RELEASE_MIN + 10) * 60000;
+      if(nSet.pOn && !stale && relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
+      return {...r, pNotified: pi};
     }
-    if(!exp && r.pNotified){ changed = true; return {...r, pNotified: false}; }
     return r;
   });
   const sig = next.filter(relExpired).map(keyOf).join('|');
@@ -1124,9 +1175,10 @@ function tickPt(){
   });
 }
 setInterval(tickPt, 20000);
-function ptimeBox(r, k){
+function ptimeBox(r, k, compact){
   const a = ptAgo(r);
-  const tag = a ? `<br><span class="pdelta${a.over ? ' pd-later' : ''}" data-k="${k}" title="Time since the p-time (current Zulu minus p-time)">${a.text}</span>` : '';
+  const tag = a ? `${compact ? '' : '<br>'}<span class="pdelta${a.over ? ' pd-later' : ''}" data-k="${k}" title="Time since the p-time (current Zulu minus p-time)">${a.text}</span>` : '';
+  if(compact) return `<span class="pt-wrap" title="${esc(relTitle(r))}"><span class="pt-lbl">P-time</span><input class="pt-in" data-k="${k}" inputmode="numeric" maxlength="6" placeholder="HHMM" value="${esc(r.ptime || '')}" title="UTC, HHMM (the departure time the flight was sent with)" aria-label="Release P-time">${tag}</span>`;
   return `<div class="pt-wrap" title="${esc(relTitle(r))}"><span class="pt-lbl">Release P-time</span><br><input class="pt-in" data-k="${k}" inputmode="numeric" maxlength="6" placeholder="HHMM" value="${esc(r.ptime || '')}" title="UTC, HHMM (the departure time the flight was sent with)" aria-label="Release P-time">${tag}</div>`;
 }
 function setPtime(k, val){
@@ -1149,11 +1201,13 @@ function drawRecent(){
   if(ae && ae.classList && ae.classList.contains('pt-in')){ pendingDraw = true; return; }   // never rebuild rows while typing a p-time   // a refresh finishing mid-drag must not rebuild the rows
   const list = displayed();
   const anyEdct = list.some(r => !!ctlOf(r));
-  const showNote = sortMode !== 'manual' && list.length && !anyEdct;
+  const showNote = sortMode.startsWith('edct') && list.length && !anyEdct;
   $('sortNote').classList.toggle('hidden', !showNote);
   $('sortNote').textContent = showNote ? 'No flight in the list has a published EDCT right now; sorted by departure time instead.' : '';
   $('emptyMsg').classList.toggle('hidden', !!list.length);
   $('rCount').textContent = list.length ? `(${list.length})` : '';
+  const compact = list.length > 5;
+  $('recent').classList.toggle('compact', compact);
   $('recent').innerHTML = list.map(r => {
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
     const ci = changeInfo(r);
@@ -1161,12 +1215,14 @@ function drawRecent(){
     if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
-        <br><span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
+        ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
         ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
     }
-    const alias = res && res.found && res.acid && res.acid !== r.callsign ? `<br><span class="small">${esc(res.acid)}</span>` : '';
+    // Show the regular flight number; a stub-amended / re-filed callsign (UAL123L) goes small underneath.
+    const act = (res && res.found && res.acid) || r.callsign, shown = fltCore(r.callsign) || r.callsign;
+    const alias = act !== shown ? `<span class="stub">${esc(act)}</span>` : '';
     const k = esc(keyOf(r));
-    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td><span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(r.callsign)}</span>${alias}<br>${ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
+    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td>${compact ? '<div class="fl1">' : ''}<span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(shown)}</span>${compact ? ptimeBox(r, k, true) + '</div>' + alias : alias + ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
       <td class="hide-sm">${statusPill(r)}</td><td><button class="x" data-del="1" title="Remove">×</button></td></tr>`;
   }).join('');
   // New rows flash once; an "EDCT changed" chip pulses once when it first appears (not on page load).
@@ -1236,12 +1292,12 @@ let unseen = 0;
 const baseTitle = () => `DX Toolbox v${APP_VERSION}`;
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ unseen = 0; document.title = baseTitle(); } });
 
-function alertUser(title, body, tag, kind, force){
+function alertUser(title, body, tag, kind, force, quietRepeat){
   if(!nSet.enabled && !force) return;
   let sys = 'not permitted';
   if(notifySupported && Notification.permission === 'granted'){
     try{
-      const n = new Notification(title, { body, tag, renotify: true, requireInteraction: true });
+      const n = new Notification(title, { body, tag, renotify: !quietRepeat, requireInteraction: true });
       n.onclick = () => { window.focus(); n.close(); };
       sys = 'sent';
     }catch(e){ console.warn('Notification failed', e); sys = 'failed: ' + (e.message || e.name) + (/illegal constructor/i.test(e.message || '') ? ' (this browser only allows notifications from a service worker, e.g. Android Chrome)' : ''); }
@@ -3723,6 +3779,24 @@ const advSet = () => { try{ return JSON.parse(localStorage.getItem(ADV_KEY) || '
 const advSave = o => { try{ localStorage.setItem(ADV_KEY, JSON.stringify({ ...advSet(), ...o })); }catch{} };
 const advKindOf = a => a.kind || (/REROUTE|\bRTE\b|ROUTE/i.test(a.title) ? 'RR' : 'other');
 const advKey = a => a.sent + '|' + a.number + '|' + a.title;
+// Read / unread: keys of advisories you have opened (or cleared with Mark all read), kept in this browser.
+const ADV_READ = 'edct_adv_read';
+let advRead = null;
+try{ const x = JSON.parse(localStorage.getItem(ADV_READ) || 'null'); if(Array.isArray(x)) advRead = new Set(x); }catch{}
+const advReadSave = () => { try{ localStorage.setItem(ADV_READ, JSON.stringify([...advRead])); }catch{} };
+const advUnread = a => advRead && !advRead.has(advKey(a));
+function advBadge(){
+  const n = advAll.filter(advUnread).length, d = $('advDot');
+  d.textContent = n > 99 ? '99+' : String(n); d.hidden = !n;
+  $('advBtn').title = 'ATCSCC advisories, last 24 h (FAA SWIM via relay)' + (n ? ` · ${n} unread` : '');
+  const mr = $('advMarkAll'); if(mr) mr.disabled = !n;
+}
+function advMarkRead(keys){
+  if(!advRead) advRead = new Set();
+  keys.forEach(k => advRead.add(k));
+  const live = new Set(advAll.map(advKey)); for(const k of advRead) if(!live.has(k)) advRead.delete(k);   // keep only the last 24 h
+  advReadSave(); advBadge();
+}
 async function advFetch(){
   const base = relayUrl();
   if(!base){ advErr = 'Turn on the relay (Source → Use relay) to see advisories.'; return false; }
@@ -3735,6 +3809,8 @@ async function advFetch(){
     const known = new Set(advAll.map(advKey)), fresh = advAll.length ? list.filter(a => !known.has(advKey(a))) : [];
     if(advSeen === null) advSeen = new Set(list.map(advKey)); else list.forEach(a => { const k = advKey(a); if(!advSeen.has(k)){ advSeen.add(k); advFresh.add(k); } });
     advAll = list; advErr = ''; advLast = new Date().toISOString().slice(11, 16) + 'Z';
+    if(!advRead){ advRead = new Set(list.map(advKey)); advReadSave(); }   // first time: today's backlog counts as read
+    advBadge();
     advNotifyNew(fresh, list);
     return true;
   }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
@@ -3751,7 +3827,6 @@ function advNotifyNew(fresh, list){
   const newer = list.filter(a => a.sent > seen);
   if(list.length) advSave({ seen: list[list.length - 1].sent });
   if(!seen) return;
-  if(newer.length && !$('advDlg').open) $('advDot').hidden = false;
   if(!$('advNotify').checked || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   for(const a of newer.filter(advMatchNotify).slice(-5)){
     try{
@@ -3767,21 +3842,26 @@ function advRender(openKey){
   if(!$('advOld').checked) l = [...l].reverse();
   const tm = t => t ? t.slice(5, 16).replace('T', ' ') + 'Z' : '';
   $('advMeta').innerHTML = advErr ? `<b class="no">${esc(advErr)}</b>` : `${advAll.length} in 24 h · checked ${esc(advLast)}`;
-  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
+  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
   if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
+  $('advList').querySelectorAll('details.adv').forEach(d => {
+    const key = d.dataset.k;
+    if(d.open && d.classList.contains('unread')){ d.classList.remove('unread'); advMarkRead([key]); }
+    d.addEventListener('toggle', () => { if(d.open && d.classList.contains('unread')){ d.classList.remove('unread'); advMarkRead([key]); } });
+  });
+  advBadge();
   // New advisories flash once, the first time they are on screen with the window open.
   if($('advDlg').open && advFresh.size) $('advList').querySelectorAll('details.adv').forEach(d => { if([...advFresh].some(k => k === d.dataset.k && advFresh.delete(k))) d.classList.add('advnew'); });
 }
 async function advOpen(openKey){
   if(!$('advDlg').open) $('advDlg').showModal();
-  $('advDot').hidden = true;
   if(!advAll.length || !openKey) await advFetch();
   advRender(openKey);
 }
 function advSchedule(){
   clearTimeout(advTimer);
-  if(!$('advNotify').checked && !$('advDlg').open) return;
+  if(!$('advNotify').checked && !$('advDlg').open && !relayUrl()) return;   // the unread count updates in the background while the relay is on
   advTimer = setTimeout(async () => { await advFetch(); if($('advDlg').open) advRender(); advSchedule(); }, $('advDlg').open ? 30000 : 60000);
 }
 $('advBtn').onclick = () => { advOpen(); advSchedule(); };
@@ -3790,6 +3870,7 @@ $('advDlg').addEventListener('click', e => { if(e.target === $('advDlg')){ $('ad
 $('advQ').addEventListener('input', () => advRender());
 $('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $('advMeta').textContent = 'Checking…'; await advFetch(); advRender(); b.disabled = false; advSchedule(); };
 $('advKind').onchange = () => advRender();
+$('advMarkAll').onclick = () => { advMarkRead(advAll.map(advKey)); advRender(); };
 $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(); };
 $('advNotifyWhat').onchange = () => advSave({ what: $('advNotifyWhat').value });
 $('advNotify').onchange = async () => {
@@ -3805,7 +3886,7 @@ $('advNotify').onchange = async () => {
   $('advOld').checked = !!st.old; $('advNotifyWhat').value = st.what || 'all';
   $('advNotify').checked = !!st.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   if(typeof Notification === 'undefined'){ $('advNotify').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
-  if($('advNotify').checked) setTimeout(async () => { await advFetch(); advSchedule(); }, 3000);
+  setTimeout(async () => { if($('advNotify').checked || relayUrl()){ await advFetch(); advSchedule(); } }, 3000);
 })();
 function popTab(which){
   const t = which === 'twr';
