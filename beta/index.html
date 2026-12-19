@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.32">
+<meta name="app-version" content="2.6.33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -281,6 +281,10 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 .advdot{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10.5px/1 system-ui,sans-serif;margin-left:5px;width:auto}
 .adv.unread summary .an::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pri);margin-right:6px;vertical-align:1px}
 .adv.unread summary .at{font-weight:700}
+.xwLbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xwCopy{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;font:500 11.5px/1 system-ui,sans-serif;padding:3px 7px;cursor:pointer;width:auto}
+@media (hover:hover) and (pointer:fine){.xwCopy:hover{border-color:var(--pri);color:var(--pri)}}
+.xwTs{font-weight:500;font-size:12px}
 </style>
 </head>
 <body>
@@ -473,10 +477,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.32';
+const APP_VERSION = '2.6.33';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.33', date: '2026-12-19', notes: [ 'Wind Calculator: 📋 Copy buttons for each airport\'s METAR and TAF.', 'Wind Calculator: a warning when the METAR is missing any of time, wind, visibility, sky condition, temperature, dew point or altimeter.', 'Wind Calculator: when aviationweather.gov has no current METAR for an airport (the backup source was used, the METAR is over 75 min old, or there is none), a link opens that airport\'s weather.gov time series to check the latest observations.' ] },
   { v: '2.6.32', date: '2026-12-19', notes: [ 'Sort by P-time (earliest or latest first); flights without a P-time stay at the bottom.', 'Flights list rows alternate plain and shaded, like a spreadsheet, so a long list is easier to follow.', 'With more than 5 flights the list goes compact: the P-time box moves onto the flight-number line and local time sits next to the Zulu time, so more flights fit on screen.', 'Stub-amended / re-filed flights show the regular flight number, with the amended callsign (e.g. UAL123L) small underneath.', 'Advisories: the button shows how many advisories you have not read yet, and unread ones are marked with a dot in the list (opening one marks it read; "Mark all read" clears them). The count keeps updating in the background while the relay is on.', 'Hidden darkness slider is now vertical (brighter at the top, darker at the bottom), and the middle of the range no longer looks muddy: the light side dims to a soft grey, the dark side runs from slate to black, and the accent blue and top bar change along with the page.', 'Fixed repeat release-expiry notifications: each p-time now alerts once, even with several tabs open (main, beta, test) or when FAA data for the flight changes; releases that already expired before the page was open no longer pop up.' ] },
   { v: '2.6.31', date: '2026-12-11', notes: [ 'Renamed to DX Toolbox.', 'Plane icon for the browser tab and home-screen shortcut.' ] },
   { v: '2.6.30', date: '2026-12-10', notes: [ 'Tower hours, D-ATIS, Wind Calculator and Advisories windows fade and grow in when opened and fade out when closed.', 'A new "EDCT changed" chip pulses once when it first appears.', 'A newly added flight row flashes briefly so you can see where it landed; new advisories flash the same way when you open the window.', 'Copy METAR keeps its width when it switches to "✓ Copied".', 'Wind Calculator keeps the previous results on screen (dimmed) while it refreshes, so the window no longer jumps.', 'All of this is off when the system asks for reduced motion.', 'The top bar only re-measures when the window width changes (less work on slow machines).' ] },
@@ -3614,6 +3619,19 @@ function xwCell(w, end, s){
   const tip = `${end.id} (true ${String(end.hdg).padStart(3, '0')}°) · wind ${w.txt}${s.gust && w.gst ? ' (gust used)' : ''}${c.vrb ? ' · VRB: worst case' : ''} · ${c.tw > 0 ? 'tailwind ' + c.tw : 'headwind ' + c.hw} kt, crosswind ${c.xw} kt`;
   return { ok, html: `<td class="${ok ? 'xok' : 'xno'}" title="${esc(tip)}">${ok ? '✓' : '✗'} <span>${esc(txt)}</span></td>` };
 }
+// Which standard METAR groups are missing (checked in the body before RMK).
+function metarMissing(raw){
+  let b = ' ' + String(raw).replace(/\s+/g, ' ').replace(/^\s*(METAR|SPECI)\s+/, '').split(/\sRMK\s/)[0] + ' ';
+  const has = re => re.test(b), out = [];
+  if(!has(/\s\d{6}Z\s/)) out.push('time');
+  if(!has(/\s(\d{3}|VRB)\d{2,3}(G\d{2,3})?(KT|MPS)\s/)) out.push('wind');
+  if(!has(/\s(M?\d{1,2}|\d \d\/\d|M?\d\/\d{1,2})SM\s/) && !has(/\sCAVOK\s/) && !has(/\s\d{4}(NDV)?\s/)) out.push('visibility');
+  if(!has(/\s(CLR|SKC|NSC|NCD|CAVOK|(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)?|VV(\d{3}|\/\/\/))\s/)) out.push('sky condition');
+  const td = /\s(M?\d{2})\/(M?\d{2})?\s/.exec(b);
+  if(!td) out.push('temperature', 'dew point'); else if(!td[2]) out.push('dew point');
+  if(!has(/\s[AQ]\d{4}\s/)) out.push('altimeter');
+  return out;
+}
 function xwRenderApt(apt, s, met, taf, manual, eta){
   const rw = apt.rwys.filter(r => r.x || (r.len >= s.len && r.wid >= s.wid));
   const ends = rw.flatMap(r => r.ends.map(e => ({ ...e, len: r.len, wid: r.wid, x: r.x })))
@@ -3639,12 +3657,20 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     const low = xwLowWx(used);
     if(low.length) h += `<div class="banner b-bad" style="margin:4px 0 6px" title="${esc('ETA ' + xwTime(eta) + ': ' + low.join(' · '))}">⚠️ Low vis warning: below 2 NAVAID</div>`;
   }
-  const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
+  const lbl = (t, copy) => `<div class="xwLbl muted small"><span>${t}</span>${copy ? `<button type="button" class="xwCopy" data-c="${esc(copy)}" title="Copy to clipboard">📋 Copy</button>` : ''}</div>`;
+  // aviationweather.gov had no current METAR: offer the airport's weather.gov time series to check.
+  const icao = apt.icao || '', tsUrl = icao ? `https://www.weather.gov/wrh/timeseries?site=${encodeURIComponent(icao)}&hours=12&obs=raw` : '';
+  const metOld = met && met.time && Date.now() - met.time > 75 * 60000;
+  const noAwc = !met || met.err || met.src !== 'aviationweather.gov' || metOld;
+  const tsLink = tsUrl && noAwc ? ` <a class="xwTs" href="${tsUrl}" target="_blank" rel="noopener" title="weather.gov time series (latest observations) for ${esc(icao)}">weather.gov time series ↗</a>` : '';
   const srcName = x => x && x.src ? ` <span style="font-weight:400">· ${esc(x.src === 'IEM' ? 'Iowa Mesonet' : x.src)}</span>` : '';
-  h += lbl((met && met.speci ? 'SPECI' : 'METAR') + srcName(met)) + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
+  const miss = met && met.raw ? metarMissing(met.raw) : [];
+  h += lbl((met && met.speci ? 'SPECI' : 'METAR') + srcName(met) + tsLink, met && met.raw) + (metOld ? `<div class="small no">⚠️ Latest METAR is ${Math.round((Date.now() - met.time) / 60000)} min old.</div>` : '')
+    + (miss.length ? `<div class="banner b-warn" style="margin:4px 0;padding:4px 8px;font-size:13px">⚠️ METAR is missing: ${esc(miss.join(', '))}</div>` : '')
+    + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
-  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf)) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
+  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf), taf && taf.raw ? 'TAF ' + (taf.amd ? taf.amd + ' ' : '') + taf.raw : '') + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   const filt = s.len > 5000 || s.wid > 100;
   if(!apt.rwys.length) return h + `<div class="small">No runway data: this airport's runways are under 5,000 × 100 ft, so they aren't in the built-in list.</div></div>`;
@@ -4224,6 +4250,12 @@ function atisMetar(t, icao){
   const id = /^[A-Z0-9]{4}$/.test(icao || '') ? icao : 'K' + String(icao || '').slice(-3);
   return `${speci ? 'SPECI ' : ''}${id} ${String(d.getUTCDate()).padStart(2, '0')}${tm[1]}${tm[2]}Z ${body}`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.xwCopy'); if(!b) return;
+  if(!b.style.minWidth) b.style.minWidth = b.offsetWidth + 'px';
+  copyTextTo(b.dataset.c).then(() => { b.textContent = '✓ Copied'; }, () => { b.textContent = 'Copy failed'; });
+  setTimeout(() => { b.textContent = '📋 Copy'; }, 1500);
+});
 function copyTextTo(txt){
   if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
   const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
