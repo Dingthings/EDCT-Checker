@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.35">
+<meta name="app-version" content="2.6.37">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -323,11 +323,11 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <div class="route">
         <div><label for="dep">Departure (optional)</label><input id="dep" maxlength="4" placeholder="any"></div>
         <div class="arrow">→</div>
-        <div><label for="arr" id="arrLbl">Arrival airport</label><input id="arr" maxlength="4" placeholder="DEN" title="Left blank = DEN"></div>
+        <div><label for="arr" id="arrLbl">Arrival (optional)</label><input id="arr" maxlength="4" placeholder="any" title="Leave blank to search for the flight"></div>
       </div>
       <button class="go" id="go">ADD</button>
       <div class="hint hidden" id="manHint">Manual flights are not looked up in FAA data and are not refreshed. They only track the 2-hour release from the p-time (yellow flag + alert). Use this when the flight can't be fetched.</div>
-      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away.</div>
+      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away. Leave arrival blank to search for the flight.</div>
     </form>
     <div id="addLog"></div>
   </div>
@@ -478,10 +478,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.35';
+const APP_VERSION = '2.6.37';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.37', date: '2026-12-28', notes: [ 'The FAA SWIM relay is now on by default on main, beta and test (it was on by default only on beta). If you turned it off yourself before, it stays off until you tick it again.', 'Add flight: the arrival airport is optional. Leave it blank and the flight is searched for: first in the FAA SWIM flight data from the relay (when on), then in FAA arrival data already loaded, then across the FAA AADC airports, most likely first: airports with current programs, arrivals already in your list, the airline\'s hubs, the big hubs, then the rest, stopping as soon as it is found.' ] },
   { v: '2.6.35', date: '2026-12-28', notes: [ 'Add flight: Tab moves through the boxes normally again (airline, flight number, departure, arrival, ADD) instead of only switching between airline and flight number.' ] },
   { v: '2.6.34', date: '2026-12-23', notes: [ 'Wind Calculator: when no METAR is available (or the latest is over 75 min old) for an airport with D-ATIS, the METAR is built from the D-ATIS weather, the same text as the D-ATIS window\'s Copy METAR, labelled "from D-ATIS".', 'Wind Calculator: 📋 Copy all METARs and 📋 Copy all TAFs buttons above the results copy every airport\'s METAR or TAF at once.', 'Runway and tower-hours data now update themselves each FAA 28-day cycle: the relay downloads the new FAA NASR files when a cycle takes effect and the page switches to them (the built-in copy stays as the fallback). Once loaded, the newer data is remembered in this browser, so it is used even with the relay off.' ] },
   { v: '2.6.33', date: '2026-12-19', notes: [ 'Wind Calculator: 📋 Copy buttons for each airport\'s METAR and TAF.', 'Wind Calculator: a warning when the METAR is missing any of time, wind, visibility, sky condition, temperature, dew point or altimeter.', 'Wind Calculator: when aviationweather.gov has no current METAR for an airport (the backup source was used, the METAR is over 75 min old, or there is none), a link opens that airport\'s weather.gov time series to check the latest observations.' ] },
@@ -617,7 +618,6 @@ const CHANGELOG = [
     'Initial release: EDCT/flight lookup using the FAA AADC arrival-demand API.' ] }
 ];
 const REFRESH_MS = 10 * 60 * 1000;
-const DEFAULT_ARR = 'DEN';   // used when the arrival box is left blank
 const MAX_FLIGHTS = 50;
 let mode = 'flight';
 
@@ -961,10 +961,72 @@ function logAdd(text){
   const d = document.createElement('div'); d.textContent = '… ' + text;
   $('addLog').prepend(d);
   while($('addLog').children.length > 30) $('addLog').lastChild.remove();
-  return (ok, msg) => { d.className = ok ? 'ok' : 'no'; d.textContent = (ok ? '✓ ' : '✗ ') + msg; };
+  const fn = (ok, msg) => { d.className = ok ? 'ok' : 'no'; d.textContent = (ok ? '✓ ' : '✗ ') + msg; };
+  fn.el = d; return fn;
 }
 
+// Hubs searched early when the arrival is left blank (operator code -> its hubs, mainline hubs for regionals).
+const AL_HUBS = {
+  UAL: ['DEN', 'ORD', 'IAH', 'EWR', 'SFO', 'IAD', 'LAX'], SKW: ['DEN', 'ORD', 'SFO', 'LAX', 'SLC', 'IAH', 'DTW', 'MSP', 'SEA', 'PHX', 'DFW'],
+  RPA: ['ORD', 'IAD', 'EWR', 'DCA', 'LGA', 'PHL', 'CLT', 'IND'], ASH: ['IAH', 'DEN', 'ORD', 'IAD'], GJS: ['ORD', 'IAD', 'EWR', 'DEN'],
+  AAL: ['DFW', 'CLT', 'ORD', 'PHL', 'PHX', 'MIA', 'DCA', 'LAX', 'JFK', 'LGA'], ENY: ['DFW', 'ORD', 'MIA', 'LGA'], JIA: ['CLT', 'DCA', 'PHL'], PDT: ['CLT', 'PHL', 'DCA'],
+  DAL: ['ATL', 'MSP', 'DTW', 'SLC', 'JFK', 'LGA', 'BOS', 'SEA', 'LAX'], EDV: ['ATL', 'MSP', 'DTW', 'JFK', 'LGA'],
+  SWA: ['MDW', 'DEN', 'LAS', 'BWI', 'PHX', 'DAL', 'HOU', 'OAK', 'MCO', 'ATL'], ASA: ['SEA', 'PDX', 'SFO', 'LAX', 'ANC'], QXE: ['SEA', 'PDX'],
+  JBU: ['JFK', 'BOS', 'FLL', 'MCO', 'EWR'], NKS: ['FLL', 'LAS', 'MCO', 'DTW', 'EWR'], FFT: ['DEN', 'LAS', 'MCO', 'PHL', 'ATL'], AAY: ['LAS', 'MCO', 'PIE', 'AZA'],
+  FDX: ['MEM', 'IND', 'OAK'], UPS: ['SDF', 'ONT', 'PHL']
+};
+const BIG_HUBS = ['ATL', 'ORD', 'DFW', 'DEN', 'LAX', 'JFK', 'SFO', 'LAS', 'SEA', 'CLT', 'EWR', 'MCO', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'LGA',
+  'PHL', 'SLC', 'BWI', 'DCA', 'IAD', 'SAN', 'MDW', 'TPA', 'BNA', 'AUS', 'HNL', 'DAL', 'PDX', 'STL', 'HOU', 'RDU', 'MSY', 'SJC', 'SMF', 'OAK', 'SAT', 'MCI', 'CLE', 'IND', 'PIT', 'CVG', 'CMH'];
+// Arrival left blank: find the flight's destination.
+// 1) FAA SWIM (TFMS) flight data from the relay, 2) FAA AADC airports already loaded, 3) every AADC airport.
+async function findArr(callsign, dep, tell){
+  const base = relayUrl();
+  if(base){
+    try{
+      const r = await fetch(base.replace(/\/$/, '') + '/flight?acid=' + encodeURIComponent(callsign), { cache: 'no-store' });
+      const j = r.ok ? await r.json() : null;
+      if(j && j.arr && (!dep || toLid(j.dep) === dep)) return { arr: toLid(j.arr), src: 'FAA SWIM' };
+    }catch{}
+  }
+  const hit = j => j && !aadcStale(j) && findFlight(j, callsign, dep);
+  for(const a of Object.keys(aadcCache)){
+    try{ if(hit(await aadcCache[a].p)) return { arr: a, src: 'FAA AADC' }; }catch{}
+  }
+  let list;
+  try{ list = await fetch('https://www.fly.faa.gov/aadc/api/airports').then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  catch(e){ return { err: 'could not read the FAA AADC airport list (' + e.message + ')' }; }
+  // Most likely first, so the search usually ends within a few airports instead of running through all of them:
+  // airports with current programs (last Quick select scan), arrivals already in your list, this airline's hubs,
+  // the big hubs, then everything else.
+  const al = (callsign.match(/^[A-Z]{3}/) || [''])[0];
+  const pri = [
+    ...(qs.airports || []).map(x => x.apt),
+    ...getRecent().map(r => r.arr),
+    ...(AL_HUBS[al] || []),
+    ...BIG_HUBS
+  ];
+  const rank = new Map(); pri.forEach((a, i) => { if(!rank.has(a)) rank.set(a, i); });
+  const q = list.filter(a => !aadcCache[a]).sort((x, y) => (rank.has(x) ? rank.get(x) : 1e6) - (rank.has(y) ? rank.get(y) : 1e6));
+  let n = 0, found = null;
+  const worker = async () => { while(q.length && !found){
+    const a = q.shift();
+    try{
+      const j = await fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(a)}`).then(r => r.ok ? r.json() : null);
+      if(!found && hit(j)){ found = a; aadcCache[a] = { t: Date.now(), p: Promise.resolve(j) }; }
+    }catch{}
+    n++; if(!found) tell(`${callsign} → searching FAA arrival data… ${n}/${q.length + n}`);
+  }};
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return found ? { arr: found, src: 'FAA AADC', n } : null;
+}
 async function lookup(q, opts = {}){
+  if(!q.arr){
+    const d0 = logAdd(`${q.callsign} → searching…`), tell = t => { d0.el.textContent = '… ' + t; };
+    const f = await findArr(q.callsign, q.dep, tell);
+    if(!f || f.err){ d0(false, `${q.callsign}: ${f && f.err ? f.err : 'not found in FAA arrival data. Only flights into FAA AADC airports can be found; enter the arrival airport'}`); return; }
+    d0.el.remove();
+    q = { ...q, arr: f.arr };
+  }
   const done = logAdd(`${q.callsign} → ${q.arr}`);
   try{
     const res = await check(q);
@@ -1483,7 +1545,7 @@ document.addEventListener('visibilitychange', () => {
 // Enter adds and keeps focus; Tab moves through the boxes in their normal order.
 $('f').onsubmit = e => {
   e.preventDefault();
-  const dep = toLid($('dep').value), arr = toLid($('arr').value) || DEFAULT_ARR;   // blank arrival box = DEN
+  const dep = toLid($('dep').value), arr = toLid($('arr').value);   // blank arrival = search for the flight
   let callsign;
   if(mode === 'flight'){
     const al = toIcaoAirline($('airline').value), num = $('flight').value.trim().toUpperCase();
@@ -1499,7 +1561,6 @@ $('f').onsubmit = e => {
     else $('mPtime').focus();
     return;
   }
-  if(!arr){ $('arr').focus(); logAdd('Enter an arrival airport')(false, 'Enter an arrival airport first'); return; }
   lookup({callsign, dep, arr});
   // Keep airline + arrival, clear flight number (and departure), stay in the flight-number box
   if(mode === 'flight'){ $('flight').value = ''; $('dep').value = ''; $('flight').focus(); }
@@ -3971,9 +4032,9 @@ const DATIS_OLD = { PBI: 'DJT', KPBI: 'KDJT' };   // Palm Beach is listed as DJT
 // Optional SWIM relay (swim_relay.py on the user's computer): FAA D-ATIS from STDDS, same shape as atis.info.
 // Built-in relay address (your own computer). Users can switch the relay off, or enter another address.
 const RELAY_DEFAULT = (() => { try{ return atob('==Adl5mLzRnL3YTZmZDbpFGduETL05WZpx2YulGa09yL6MHc0RHa'.split('').reverse().join('')); }catch{ return ''; } })();
-// Relay default: on in the beta build, off in main; the user's own choice wins. If it can't be reached
+// Relay default: on everywhere (main, beta, test); the user's own choice wins. If it can't be reached
 // it is switched off for this visit (red note), and tried again on the next visit.
-const RELAY_DEFAULT_ON = /\/beta(\/|$)/i.test(location.pathname);
+const RELAY_DEFAULT_ON = true;   // on by default for main, beta and test (the switch in Source still turns it off)
 let relayOffNow = '';
 const relayOn = () => { if(relayOffNow) return false; try{ const v = localStorage.getItem('edct_swim_on'); return v === null ? RELAY_DEFAULT_ON : v === '1'; }catch{ return RELAY_DEFAULT_ON; } };
 function relayFailed(msg){
