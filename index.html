@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.44">
+<meta name="app-version" content="2.6.46">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -323,11 +323,11 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <div class="route">
         <div><label for="dep">Departure (optional)</label><input id="dep" maxlength="4" placeholder="any"></div>
         <div class="arrow">→</div>
-        <div><label for="arr" id="arrLbl">Arrival (optional)</label><input id="arr" maxlength="4" placeholder="any" title="Leave blank to search for the flight"></div>
+        <div><label for="arr" id="arrLbl">Arrival airport</label><input id="arr" maxlength="4" placeholder="e.g. DEN" title="Required"></div>
       </div>
       <button class="go" id="go">ADD</button>
       <div class="hint hidden" id="manHint">Manual flights are not looked up in FAA data and are not refreshed. They only track the 2-hour release from the p-time (yellow flag + alert). Use this when the flight can't be fetched.</div>
-      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away. Leave arrival blank to search for the flight.</div>
+      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away.</div>
     </form>
     <div id="addLog"></div>
   </div>
@@ -478,10 +478,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.44';
+const APP_VERSION = '2.6.46';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.46', date: '2026-12-28', notes: [ 'Add flight: the arrival airport is required again for now, because searching for it could read every FAA AADC airport. (Manual entries can still leave it blank.)' ] },
   { v: '2.6.44', date: '2026-12-28', notes: [ 'Quick select no longer scans the FAA AADC airports when the page opens. Press ↻ to scan. The scan stops if the FAA stops answering.' ] },
   { v: '2.6.37', date: '2026-12-28', notes: [ 'The FAA SWIM relay is now on by default on main, beta and test (it was on by default only on beta). If you turned it off yourself before, it stays off until you tick it again.', 'Add flight: the arrival airport is optional. Leave it blank and the flight is searched for: first in the FAA SWIM flight data from the relay (when on), then in FAA arrival data already loaded, then across the FAA AADC airports, most likely first: airports with current programs, arrivals already in your list, the airline\'s hubs, the big hubs, then the rest, stopping as soon as it is found.' ] },
   { v: '2.6.35', date: '2026-12-28', notes: [ 'Add flight: Tab moves through the boxes normally again (airline, flight number, departure, arrival, ADD) instead of only switching between airline and flight number.' ] },
@@ -1546,7 +1547,7 @@ document.addEventListener('visibilitychange', () => {
 // Enter adds and keeps focus; Tab moves through the boxes in their normal order.
 $('f').onsubmit = e => {
   e.preventDefault();
-  const dep = toLid($('dep').value), arr = toLid($('arr').value);   // blank arrival = search for the flight
+  const dep = toLid($('dep').value), arr = toLid($('arr').value);
   let callsign;
   if(mode === 'flight'){
     const al = toIcaoAirline($('airline').value), num = $('flight').value.trim().toUpperCase();
@@ -1562,6 +1563,7 @@ $('f').onsubmit = e => {
     else $('mPtime').focus();
     return;
   }
+  if(!arr){ $('arr').focus(); logAdd('')(false, `${callsign}: enter the arrival airport`); return; }   // required for now: the search reads too many AADC airports
   lookup({callsign, dep, arr});
   // Keep airline + arrival, clear flight number (and departure), stay in the flight-number box
   if(mode === 'flight'){ $('flight').value = ''; $('dep').value = ''; $('flight').focus(); }
