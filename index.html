@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.31">
+<meta name="app-version" content="2.6.34">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -241,11 +241,13 @@ header .tic{display:inline-flex}header .tic svg{display:block}
 @media (max-width:440px){#utcClock{font-size:13px;padding:0 8px}header h1{font-size:13px}}
 @media (max-width:380px){header{gap:3px}.tools button,#betaSwitch,#themeBtn{padding:0 5px}#utcClock{padding:0 6px}header h1{font-size:13px}}
 header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
-#darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
+#darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
 #darkPanel[hidden]{display:none}
-#darkPanel input{width:min(220px,46vw);accent-color:var(--pri)}
+#darkPanel input{writing-mode:vertical-lr;direction:ltr;width:24px;height:min(200px,45vh);margin:2px 0;padding:0;accent-color:var(--pri);cursor:pointer}
+#darkPanel input,#darkPanel input:focus{border:0;background:transparent;outline:none}#darkPanel input:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:12px}
+#darkPanel .dpEnd{font-size:15px;line-height:1}#darkPanel .dpTtl{font-size:11px;color:var(--mut);font-weight:600}
 #darkPanel button{border:0;background:transparent;color:var(--mut);cursor:pointer;font:inherit;padding:4px 6px;border-radius:6px}
-#darkPanel #dpVal{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+#darkPanel #dpVal{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--mut)}
 @keyframes dpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#darkPanel{animation:none}}
 /* 2.6.30 motion (Emil Kowalski's rules: only where it helps, short, ease-out, off for reduced motion) */
@@ -263,6 +265,27 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 #xwOut{transition:opacity 150ms ease}
 #xwOut.busy{opacity:.5}
 @media (prefers-reduced-motion:reduce){dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg,dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{transition:none;transform:none}.chg.pulse,details.adv.advnew,tr.dropped td{animation:none}#xwOut{transition:none}}
+#recent tr.row:nth-child(even) td{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (hover:hover) and (pointer:fine){#recent tr.row:hover td{background:var(--hover)}}
+#recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+#recent.compact td{padding:5px 6px;vertical-align:middle}
+#recent.compact .handle{padding:4px 6px;font-size:16px}
+#recent.compact .cs{font-size:15px;min-width:4.4em;display:inline-block}
+#recent.compact .zt{font-size:16px}
+#recent.compact .lt{font-size:12px;margin-left:6px}
+#recent.compact .fl1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:2px}
+#recent.compact .stub{font-size:11px}
+#recent.compact .pt-wrap{width:auto;min-width:0;margin:0;display:inline-flex;align-items:center;gap:4px;line-height:1}
+#recent.compact .pt-in{width:52px;padding:1px 4px;font-size:12.5px;margin:0;height:22px}
+#recent.compact .x{font-size:16px}
+.advdot{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#ef4444;color:#fff;font:700 10.5px/1 system-ui,sans-serif;margin-left:5px;width:auto}
+.adv.unread summary .an::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pri);margin-right:6px;vertical-align:1px}
+.adv.unread summary .at{font-weight:700}
+.xwLbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xwCopy{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;font:500 11.5px/1 system-ui,sans-serif;padding:3px 7px;cursor:pointer;width:auto}
+@media (hover:hover) and (pointer:fine){.xwCopy:hover{border-color:var(--pri);color:var(--pri)}}
+.xwTs{font-weight:500;font-size:12px}
+.xwAll{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.xwAll .xwCopy{font-size:12.5px;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -279,7 +302,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
 </header>
-<div id="darkPanel" hidden role="group" aria-label="Darkness"><span>🌓 Darkness</span><input id="dpRange" type="range" min="0" max="100" step="1"><span id="dpVal"></span><button id="dpReset" type="button" title="Back to the normal theme">Reset</button><button id="dpClose" type="button" title="Hide (the setting stays)">✕</button></div>
+<div id="darkPanel" hidden role="group" aria-label="Darkness"><button id="dpClose" type="button" title="Hide (the setting stays)">✕</button><span class="dpTtl">Darkness</span><span class="dpEnd" title="Lighter">☀️</span><input id="dpRange" type="range" min="0" max="100" step="1" aria-label="Darkness" aria-orientation="vertical"><span class="dpEnd" title="Darker">🌙</span><span id="dpVal"></span><button id="dpReset" type="button" title="Back to the normal theme">Reset</button></div>
 <div class="layout">
 <!-- ================= LEFT: inputs ================= -->
 <div class="col">
@@ -370,6 +393,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
           <option value="manual">Manual (drag)</option>
           <option value="edct">EDCT — earliest first</option>
           <option value="edct-late">EDCT — latest first</option>
+          <option value="ptime">P-time — earliest first</option>
+          <option value="ptime-late">P-time — latest first</option>
         </select>
         <button class="btn" id="refresh" type="button">↻ Force refresh</button>
       </div>
@@ -415,7 +440,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">Ground stop</option><option value="RR">Reroute</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
@@ -453,10 +478,13 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.31';
+const APP_VERSION = '2.6.34';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.34', date: '2026-12-23', notes: [ 'Wind Calculator: when no METAR is available (or the latest is over 75 min old) for an airport with D-ATIS, the METAR is built from the D-ATIS weather, the same text as the D-ATIS window\'s Copy METAR, labelled "from D-ATIS".', 'Wind Calculator: 📋 Copy all METARs and 📋 Copy all TAFs buttons above the results copy every airport\'s METAR or TAF at once.', 'Runway and tower-hours data now update themselves each FAA 28-day cycle: the relay downloads the new FAA NASR files when a cycle takes effect and the page switches to them (the built-in copy stays as the fallback). Once loaded, the newer data is remembered in this browser, so it is used even with the relay off.' ] },
+  { v: '2.6.33', date: '2026-12-19', notes: [ 'Wind Calculator: 📋 Copy buttons for each airport\'s METAR and TAF.', 'Wind Calculator: a warning when the METAR is missing any of time, wind, visibility, sky condition, temperature, dew point or altimeter.', 'Wind Calculator: when aviationweather.gov has no current METAR for an airport (the backup source was used, the METAR is over 75 min old, or there is none), a link opens that airport\'s weather.gov time series to check the latest observations.' ] },
+  { v: '2.6.32', date: '2026-12-19', notes: [ 'Sort by P-time (earliest or latest first); flights without a P-time stay at the bottom.', 'Flights list rows alternate plain and shaded, like a spreadsheet, so a long list is easier to follow.', 'With more than 5 flights the list goes compact: the P-time box moves onto the flight-number line and local time sits next to the Zulu time, so more flights fit on screen.', 'Stub-amended / re-filed flights show the regular flight number, with the amended callsign (e.g. UAL123L) small underneath.', 'Advisories: the button shows how many advisories you have not read yet, and unread ones are marked with a dot in the list (opening one marks it read; "Mark all read" clears them). The count keeps updating in the background while the relay is on.', 'Hidden darkness slider is now vertical (brighter at the top, darker at the bottom), and the middle of the range no longer looks muddy: the light side dims to a soft grey, the dark side runs from slate to black, and the accent blue and top bar change along with the page.', 'Fixed repeat release-expiry notifications: each p-time now alerts once, even with several tabs open (main, beta, test) or when FAA data for the flight changes; releases that already expired before the page was open no longer pop up.' ] },
   { v: '2.6.31', date: '2026-12-11', notes: [ 'Renamed to DX Toolbox.', 'Plane icon for the browser tab and home-screen shortcut.' ] },
   { v: '2.6.30', date: '2026-12-10', notes: [ 'Tower hours, D-ATIS, Wind Calculator and Advisories windows fade and grow in when opened and fade out when closed.', 'A new "EDCT changed" chip pulses once when it first appears.', 'A newly added flight row flashes briefly so you can see where it landed; new advisories flash the same way when you open the window.', 'Copy METAR keeps its width when it switches to "✓ Copied".', 'Wind Calculator keeps the previous results on screen (dimmed) while it refreshes, so the window no longer jumps.', 'All of this is off when the system asks for reduced motion.', 'The top bar only re-measures when the window width changes (less work on slow machines).' ] },
   { v: '2.6.29', date: '2026-12-10', notes: [ 'Original blue is back (buttons, tabs and top bar).', 'The wind window is titled "Wind Calculator".', 'Wind Calculator loads faster without the relay: TAFs are fetched at the same time as METARs instead of after them.' ] },
@@ -609,19 +637,30 @@ function applyTheme(){
   const tb = $('atisTheme'); if(tb){ tb.textContent = (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[0]; tb.title = 'Theme: ' + (THEME_LABEL[theme] || THEME_LABEL.auto).split(' ')[1] + ' (click: Auto → Light → Dark)'; }
 }
 // ---- Easter egg: click the theme button 6 times fast to get a darkness slider ----
-// 0-49 = light theme, dimmed step by step; 50-100 = dark theme, from soft dark to pure black.
-const DARK_KEY = THEME_KEY + '_dark', DARK_VARS = ['--bg', '--card', '--line', '--fg', '--mut'];
+// 0-45 = light theme, dimmed to a soft grey; 55-100 = dark theme, from slate to pure black.
+// 46-54 snaps to the nearer side, so the page never shows grey text on a grey page. Every colour that
+// differs between the themes moves together (page, cards, lines, text, accent blue and the top bar).
+const DARK_VARS = ['--bg', '--card', '--line', '--fg', '--mut', '--pri', '--pri-fg', '--hover', '--hdr', '--hdr-fg', '--hdr-mut', '--hdr-chip', '--hdr-line', '--hdr-hov'];
+const DARK_KEY = THEME_KEY + '_dark';
 let darkV = null; try{ const x = localStorage.getItem(DARK_KEY); if(x !== null && x !== '') darkV = +x; }catch{}
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const rgba = (hex, a) => `rgba(${parseInt(hex.substr(1, 2), 16)},${parseInt(hex.substr(3, 2), 16)},${parseInt(hex.substr(5, 2), 16)},${a})`;
+const DARK_STOPS = {
+  light: { bg: ['#f2f4f7', '#d3d8df'], card: ['#ffffff', '#e2e6eb'], line: ['#dce2ea', '#b8c0cb'], fg: ['#17202b', '#111821'], mut: ['#647182', '#4a5565'], pri: ['#0a6fd6', '#0b5bae'] },
+  dark:  { bg: ['#1d2530', '#000000'], card: ['#273140', '#0b0d10'], line: ['#3a4656', '#1b2027'], fg: ['#eef2f6', '#d3d9e0'], mut: ['#a9b5c3', '#7f8a97'], pri: ['#3d9bff', '#2f7bd0'] }
+};
 function applyDark(){
   const r = document.documentElement;
   if(darkV === null){ DARK_VARS.forEach(k => r.style.removeProperty(k)); return; }
-  const v = Math.max(0, Math.min(100, darkV)), lightSide = v < 50, t = lightSide ? v / 49 : (v - 50) / 50;
-  const P = lightSide
-    ? { '--bg': ['#f2f4f7', '#a9b0ba'], '--card': ['#ffffff', '#c3c9d1'], '--line': ['#dce2ea', '#959eab'], '--fg': ['#17202b', '#0b1118'], '--mut': ['#647182', '#3f4a59'] }
-    : { '--bg': ['#222c38', '#000000'], '--card': ['#2c3846', '#080a0d'], '--line': ['#3e4b5b', '#171d24'], '--fg': ['#eef2f6', '#d2d8df'], '--mut': ['#a9b5c4', '#7c8795'] };
+  const v = Math.max(0, Math.min(100, darkV)), lightSide = v < 50;
+  const t = lightSide ? Math.min(1, v / 45) : Math.max(0, (v - 55) / 45), S = DARK_STOPS[lightSide ? 'light' : 'dark'];
+  const c = {}; for(const k in S) c[k] = mixHex(S[k][0], S[k][1], t);
+  const hf = lightSide ? '#ffffff' : '#06121f';           // top-bar text: white on the light side's blue, dark on the dark side's
+  const set = { '--bg': c.bg, '--card': c.card, '--line': c.line, '--fg': c.fg, '--mut': c.mut, '--pri': c.pri, '--pri-fg': hf,
+    '--hover': rgba(c.pri, lightSide ? .08 : .12), '--hdr': c.pri, '--hdr-fg': hf, '--hdr-mut': rgba(hf, .75),
+    '--hdr-chip': rgba(hf, lightSide ? .14 : .10), '--hdr-line': rgba(hf, lightSide ? .24 : .20), '--hdr-hov': rgba(hf, lightSide ? .18 : .12) };
   r.dataset.theme = lightSide ? 'light' : 'dark';
-  for(const k of DARK_VARS) r.style.setProperty(k, mixHex(P[k][0], P[k][1], t));
+  for(const k of DARK_VARS) r.style.setProperty(k, set[k]);
 }
 function setDark(v){ darkV = v; try{ v === null ? localStorage.removeItem(DARK_KEY) : localStorage.setItem(DARK_KEY, String(v)); }catch{} applyDark(); if(v === null) applyTheme(); }
 function showDarkPanel(){
@@ -989,11 +1028,18 @@ function removeRecent(k){ putRecent(getRecent().filter(r => keyOf(r) !== k)); }
 // ---- Sorting ----
 let sortMode = 'manual';
 try{ sortMode = localStorage.getItem('edct_sort') || 'manual'; }catch{}
-if(!['manual','edct','edct-late'].includes(sortMode)) sortMode = 'manual';
+if(!['manual','edct','edct-late','ptime','ptime-late'].includes(sortMode)) sortMode = 'manual';
 function setSort(m){ sortMode = m; $('sort').value = m; try{ localStorage.setItem('edct_sort', m); }catch{} drawRecent(); }
 function displayed(){
   const list = getRecent();
   if(sortMode === 'manual') return list;
+  if(sortMode === 'ptime' || sortMode === 'ptime-late'){
+    // By release p-time (earliest = expires soonest); flights without a p-time stay at the bottom in list order.
+    const d = sortMode === 'ptime-late' ? -1 : 1;
+    return list.map((r, i) => ({r, i, p: pInst(r)})).sort((a, b) =>
+      ((a.p == null) - (b.p == null)) || (a.p != null && b.p != null ? d * (a.p - b.p) : 0) || (a.i - b.i)
+    ).map(x => x.r);
+  }
   const isEdct = r => !!ctlOf(r);
   const hasEtd = r => !!(r.res && r.res.found && r.res.etd);
   const dir = sortMode === 'edct-late' ? -1 : 1;
@@ -1083,18 +1129,30 @@ function relExpired(r){
 const RELEASE_MIN = 120;   // a release is good for 2 hours after the p-time
 const relDue = r => { const p = pInst(r); return p == null ? null : p + (RELEASE_MIN - nSet.pLead) * 60000; };   // when to warn
 let lastRelSig = '';
+// Cross-tab claim so only one open tab announces a given release (kept for a day).
+function relClaim(id){
+  try{
+    const m = JSON.parse(localStorage.getItem('edct_relnote') || '{}'), now = Date.now();
+    for(const k in m) if(now - m[k] > 864e5) delete m[k];
+    if(m[id]) return false;
+    m[id] = now; localStorage.setItem('edct_relnote', JSON.stringify(m)); return true;
+  }catch{ return true; }
+}
 function checkRelease(){
   const list = getRecent(); let changed = false;
   const next = list.map(r0 => {
     // p-times saved by v1.9.5-1.9.9 may sit on the wrong day: re-anchor once to the closest HHMM to now
     const r = (r0.ptime && r0.pAtV !== 2) ? (changed = true, {...r0, pAt: ptimeMs(r0.ptime, Date.now()), pAtV: 2}) : r0;
-    const exp = relExpired(r);
-    if(exp && !r.pNotified){
+    const exp = relExpired(r), pi = pInst(r);
+    if(r.pNotified === true){ changed = true; return {...r, pNotified: pi}; }   // older builds stored true: already alerted
+    if(exp && r.pNotified !== pi){
       changed = true;
-      if(nSet.pOn) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info');
-      return {...r, pNotified: true};
+      // Alert once per p-time: also across tabs (main / beta / test share this list), and not for
+      // releases that had already run out before this page was open.
+      const stale = Date.now() > pi + (RELEASE_MIN + 10) * 60000;
+      if(nSet.pOn && !stale && relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
+      return {...r, pNotified: pi};
     }
-    if(!exp && r.pNotified){ changed = true; return {...r, pNotified: false}; }
     return r;
   });
   const sig = next.filter(relExpired).map(keyOf).join('|');
@@ -1124,9 +1182,10 @@ function tickPt(){
   });
 }
 setInterval(tickPt, 20000);
-function ptimeBox(r, k){
+function ptimeBox(r, k, compact){
   const a = ptAgo(r);
-  const tag = a ? `<br><span class="pdelta${a.over ? ' pd-later' : ''}" data-k="${k}" title="Time since the p-time (current Zulu minus p-time)">${a.text}</span>` : '';
+  const tag = a ? `${compact ? '' : '<br>'}<span class="pdelta${a.over ? ' pd-later' : ''}" data-k="${k}" title="Time since the p-time (current Zulu minus p-time)">${a.text}</span>` : '';
+  if(compact) return `<span class="pt-wrap" title="${esc(relTitle(r))}"><span class="pt-lbl">P-time</span><input class="pt-in" data-k="${k}" inputmode="numeric" maxlength="6" placeholder="HHMM" value="${esc(r.ptime || '')}" title="UTC, HHMM (the departure time the flight was sent with)" aria-label="Release P-time">${tag}</span>`;
   return `<div class="pt-wrap" title="${esc(relTitle(r))}"><span class="pt-lbl">Release P-time</span><br><input class="pt-in" data-k="${k}" inputmode="numeric" maxlength="6" placeholder="HHMM" value="${esc(r.ptime || '')}" title="UTC, HHMM (the departure time the flight was sent with)" aria-label="Release P-time">${tag}</div>`;
 }
 function setPtime(k, val){
@@ -1149,11 +1208,13 @@ function drawRecent(){
   if(ae && ae.classList && ae.classList.contains('pt-in')){ pendingDraw = true; return; }   // never rebuild rows while typing a p-time   // a refresh finishing mid-drag must not rebuild the rows
   const list = displayed();
   const anyEdct = list.some(r => !!ctlOf(r));
-  const showNote = sortMode !== 'manual' && list.length && !anyEdct;
+  const showNote = sortMode.startsWith('edct') && list.length && !anyEdct;
   $('sortNote').classList.toggle('hidden', !showNote);
   $('sortNote').textContent = showNote ? 'No flight in the list has a published EDCT right now; sorted by departure time instead.' : '';
   $('emptyMsg').classList.toggle('hidden', !!list.length);
   $('rCount').textContent = list.length ? `(${list.length})` : '';
+  const compact = list.length > 5;
+  $('recent').classList.toggle('compact', compact);
   $('recent').innerHTML = list.map(r => {
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
     const ci = changeInfo(r);
@@ -1161,12 +1222,14 @@ function drawRecent(){
     if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
-        <br><span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
+        ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
         ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
     }
-    const alias = res && res.found && res.acid && res.acid !== r.callsign ? `<br><span class="small">${esc(res.acid)}</span>` : '';
+    // Show the regular flight number; a stub-amended / re-filed callsign (UAL123L) goes small underneath.
+    const act = (res && res.found && res.acid) || r.callsign, shown = fltCore(r.callsign) || r.callsign;
+    const alias = act !== shown ? `<span class="stub">${esc(act)}</span>` : '';
     const k = esc(keyOf(r));
-    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td><span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(r.callsign)}</span>${alias}<br>${ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
+    return `<tr class="row" data-k="${k}"><td class="handle" title="Drag to reorder">⋮⋮</td><td>${compact ? '<div class="fl1">' : ''}<span class="cs${relExpired(r) ? ' rel-exp' : ''}"${relExpired(r) ? ' title="Release expires ' + fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000)) + ' (2 h after the p-time)"' : ''}>${esc(shown)}</span>${compact ? ptimeBox(r, k, true) + '</div>' + alias : alias + ptimeBox(r, k)}</td><td>${esc(d0 || '?')}→${esc(r.arr || '?')}</td><td>${dep}</td>
       <td class="hide-sm">${statusPill(r)}</td><td><button class="x" data-del="1" title="Remove">×</button></td></tr>`;
   }).join('');
   // New rows flash once; an "EDCT changed" chip pulses once when it first appears (not on page load).
@@ -1236,12 +1299,12 @@ let unseen = 0;
 const baseTitle = () => `DX Toolbox v${APP_VERSION}`;
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ unseen = 0; document.title = baseTitle(); } });
 
-function alertUser(title, body, tag, kind, force){
+function alertUser(title, body, tag, kind, force, quietRepeat){
   if(!nSet.enabled && !force) return;
   let sys = 'not permitted';
   if(notifySupported && Notification.permission === 'granted'){
     try{
-      const n = new Notification(title, { body, tag, renotify: true, requireInteraction: true });
+      const n = new Notification(title, { body, tag, renotify: !quietRepeat, requireInteraction: true });
       n.onclick = () => { window.focus(); n.close(); };
       sys = 'sent';
     }catch(e){ console.warn('Notification failed', e); sys = 'failed: ' + (e.message || e.name) + (/illegal constructor/i.test(e.message || '') ? ' (this browser only allows notifications from a service worker, e.g. Android Chrome)' : ''); }
@@ -1595,8 +1658,8 @@ $('diagBtn').onclick = diagnose;
 // Source: FAA NASR "ATC_BASE" TWR_HRS field (same data AirNav shows). Times are LOCAL unless marked Z;
 // "Z++" = UTC, one hour earlier during Daylight Saving Time. The FAA does not let other sites download NASR,
 // so the table is embedded and refreshed with each 28-day cycle (rebuild the file).
-const TWR_DATA = {"eff":"2026-11-26","hrs":{"24":"ABE ABI ABQ ACY ADW AEX AFW AGC ALB ANC APA ATL AUS AVP BDL BFI BGR BHM BIL BLV BNA BOI BOS BUF BUR BWI CAE CAK CHS CLE CLT CMH COS CRP CRW CVG CVS CYVR DAB DAL DAY DCA DEN DET DFW DJT DLH DOV DPA DSM DTW DYS EDF EFD ELP EWR FAI FAR FAT FAY FFO FLL FMH FTW FTY FWA FXE GEG GRK GSN GSO GTB GTF GUM HNL HOP HOU HRT HST HTS HUF IAD IAH ICT ILN IND JAX JFK LAL LAN LAS LAX LBB LCK LEX LGA LHD LIT LRF LSV MCF MCI MCO MDT MDW MEM MHT MIA MKC MKE MSP MSY MYNN NGU NKT NTU NUW OAK OFF OKC OMA ONT ORD ORF PDX PHL PHX PIA PIT POB PSM RDU RFD RIC RIV RNO ROA ROC RVR SAN SAT SDF SEA SFO SGF SHV SJU SKA SKF SLC SMF STL SUU SWF SYR TCM TEB TIK TOL TPA TUL TUS TYS UAM VPS WRB WRI YIP YNG","0800-1600 MON-FRI.":"06FA","BY NOTAM":"13NC","0900-0100 MON-FRI, OTHER TIMES BY NOTAM.":"22XS","OPS DURING TRAINING ONLY":"2CB","0800-2000":"ABY AHN ARB EMT MCN OLM RNM SDM TIW WHP","0600-2200 MAY 15-SEP 30; 0600-2100 OCT 1-MAY 14":"ACK","0600-0000":"ACT AMA BGM BRO DVT ELM ERI HFD HRL HSV MAF MFE PTK RDG RSW SAV SJC SRQ TRI","0700-2300 MON-FRI; 0700-1700 SAT-SUN":"ADM","0630-2000 1 OCT-31 MAR, 0700-2200 1 APR-30 SEP.":"ADQ","0600-2200":"ADS AEG APF BJC BMI BPT CWA CWF CYS DBQ DEC DTO DTS ECP ESN EWN FMN FYV GGG GJT HHR HIO HLN HUT HVN HYA ITO IXD JRF KOA LCH LEB LIH LWS MHK MIE MLU MSO MTN MWH OWB PIH PRC PSC PUB RAP RDM SAW SGR SPI TKI TTN TUP TXK UNV YKM","OPR SR OR 1245Z++ (WHICHEVER IS LATER) TO SS MON-FRI, 1430Z++ TO 2130Z++ SAT, EXCLUDING SUN AND HOL.":"AFF","0645-2300":"AGS","0830-1630 MON-SAT":"AID","0800-2000 1 AUG-14 JUN. 0800-2200 15 JUN- 31 JUL.":"AKN","0700-2200":"ALN BAF BKV CCR CRQ DTN DWH DXR EDC EVB FMY GMU GON GTU HGR ISM LOU LWM MOT MRI OAJ ORL OUN PWA RHV RVS SSF STX SUA TTD VCT VLD","0600-2000":"ALO FIN GTR HND LOT PDT RYN SBP SFF SMX UGN VCV","0600-1830":"ALW MKK","0700-2100 OCT-APR; 0700-2200 MAY-SEP":"ANE","0700-2000":"APC ASE FWS GRI IDA LMT OCF OGD RAL STS TCL TOA UAO","0800-1600 WKDAYS; EXCP HOLS (ANG).":"APN","0600-2100":"ARA ASG CHD CXO GYR JLN JVL LSE MFR MRY MYF OXC PGD ROW SAC SDL TWF UES","0700-2100":"ARR ASH BAZ BBG CFO CMA CNO COU CRE CXY ENW EYW FDK FPR FUL GCK GKY GYH HKS HKY HQZ HSA HWD HWO HXD JKA JWN JXN LAF LVK LZU MDH MER MOD MWC NEW OJC OLV OTH OXR PAE PAO PMP POC PVU RBD RME SAF SBD SCK SEE SGJ SJT SLE SMO SPG SQL TIX TME WJF","0530-2300":"ATW FSM PNS XNA","0700-2100 MON-FRI; 0800-1700 SAT & SUN":"AUO","0630-2300":"AVL ILG SFB","0600-2300":"AZO BFL CHO CMI EVV GPT GYY HPN ILM LNS MBS MFD MGM MKG MOB MSN MYR PAH PHF PIE PNE PSP SBA SUS TLH","OPR H24 FR 1400Z++ MON THRU 0600Z++ SAT, AND/OR BY NOTAM; CLSD WKEND AND HOL.":"BAB","OPR 1300-0400Z++ MON-FRI 1400-2200Z++ WKENDS; CLSD AFGSC FAMILY DAYS & FEDERAL HOL AND 1200-1500Z++ THIRD FRI MONTHLY FOR A-G MAINT.":"BAD","0630-2200":"BAK BDR CPS EWB FLO ISO","0700-2300":"BCT BED BTL CDW CEF CGF CKB CNW FOK FRG IAG JQF JST LUK MGW OPF OSU PKB RYY SLN STC SUN TMB","0700-1730 MON-FRI":"BEC","0700-2200 1 APR - 31 OCT; 0700-2000 1 NOV - 31 MAR.":"BET","0700-1900 SUN; 0700-2200 MON; 0330-2200 TUE THRU FRI; 0400-1900 SAT.":"BFM","1500-0700Z++ MON-SUN EXC HOLS":"BIF","1700-0100Z++ MON-FRI; EXC FED HOL":"BIG","0600-2400":"BIS ISP LRD MLB","MON-FRI 1400-0500Z++, CLSD HOLS.":"BIX","OPR 1330-0530Z++ TUE-SAT, 1500-2300Z++ SUN-MON.":"BKF","0700-1800 MON-FRI EXC HOL, OT BY OPE NEC ONLY.":"BKH","0700 MON TO 2300 FRI; 0700-2300 SAT; SUN 0800-0000":"BKL","MON-FRI 1300-2100Z++; EXC FED HOLS; OT BY NOTAM.":"BKT","0700-2230":"BLI","0630-2130":"BMG RDD TYR","0730-1730":"BOW","SUN THRU SAT 1100-0100Z AND OTHER TIMES BY NOTAM.":"BQN","1715-0100Z MON-FRI":"BSF","0500-0000":"BTR FSD","0530-0000":"BTV GRR","0730-1930 MON-FRI; CLSD SAT-SUN.":"BVI","0700-2100 15 MAY-31 OCT; 0700-2000 01 NOV-14 MAY":"BVY","0530-0030":"BZN","0700-1900 MON-FRI, 1200-1700 SUN, CLSD SAT & HOLS.":"CBM","0700-1900 MON-FRI; 0700-1700 SAT-SUN":"CGI","0600-2350":"CHA","0700-1900":"CIC GLH GYI LEE MKL MWA OMN SIG TOP","0500-2330":"CID","0800-2100":"CLL","1400-2200Z++ MON-FRI EXCP FED HOL.":"CMY","1300-0500Z++ MON-FRI; SAT-SUN CLSD; HOL CLSD. AIR FIELD CLSD THIRD FRI OF MONTH.":"COF","0500-2100":"CPR MHR","0600-2300 MON-FRI; 0700-2200 SAT-SUN":"CRG","0900-2100":"CSG","0900-0100 MON-FRI ; EXCEPT FEDERAL HOL.":"CSM","1500-0700Z++":"CYPK CYXX NUQ","1500-0500Z++":"CYXY","1400-0800Z++":"CYYJ","1100-0230Z++ MON-FRI EXC HOL.":"DAA","0600-2100 MON-FRI; 0800-2000 SAT & SUN.":"DHN","1300-0100Z++ MON-FRI; 2100-2359Z SUN EXCP HOLS":"DLF","M-F 1200-0700Z; WKEND, HOL, AND ACC DOWN DAYS 1500-0000Z.":"DMA","0530-2030":"EAU","1200-0300Z++.":"ECG","OPR 1400-0600Z++MON-FRI, 1400-2200Z++ SAT, CLSD SUN AND HOL.":"EDW","0700-1900 HRS.":"EGE","1445-0600Z++ MON-FRI EXC HOL, OT SEE FAR PART 93.83 SPECIAL AIR TRAFFIC RULES.":"EGI","1600-0800Z++":"EIL","0700-2100 MON-FRI, 0800-1800 SAT-SUN.":"EKM","0600-2200 MAY 1 - SEP 30; 0700-2100 OCT 1 - APR 30":"ENA","1300-0200Z++WKD, 1900-2300Z++ SUN ; CLSD SAT & FEDERAL HOL. GND CTL AND CLNC DEL SVC AVBL 15 MIN PRIOR TO AFLD OPENING. OTHER TIMES BY NOTAM":"END","OPR HX, CTC BASE OPS FOR INFO. DSN 635-6122 FOR PPR-6115.":"EOD","0600-2330":"EUG GFK","MON-THU 0700-1800, FRI 0800-1200.":"EZM","1200-0400Z++ MON-FRI EXC FEDERAL HOL.":"FAF","1310-0500Z++ MON-SAT. CLSD HOL, OTR TIMES BY NOTAM.":"FBG","1700-0800Z++ MON-FRI; EXC HOL.":"FBK","0600-2100, 1ST SUN IN NOV-2ND SAT IN MAR; 0600-2200, 2ND SUN IN MAR-1ST SAT IN NOV.":"FCM","1400-0900Z++ MON-THU, 1500-0100Z++ FRI; CLSD WKENDS & HOLS":"FCS","MAY 15-AUG 15 0530-2100, AUG 16-MAY14 0600-2100.":"FFZ","1400-2300Z++MON-FRI, EXC HOL.":"FHK","0600Z MON-0600Z SAT; EXCP HOL, OTHER TIMES BY NOTAM.":"FHU","0600-2100 (1 APR-30 SEP); 0700-1900 (1 OCT-31 MAR)":"FLG","1500-0100Z++":"FNL","0545-2330":"FNT","0545-2200":"FOE","OPR 1400++ - 0700Z++ MON-THU; 1400-2200Z++ FRI, EXC HOL.":"FRI","1500-0700Z++ MON-FRI EXCEPT FED HOLS.":"FRN","CLSD PERMLY":"FSI","1230-0400Z++ MON-SAT; CLSD WKENDS & HOL. CONTACT GODMAN ADVISORY.":"FTK","JUN 1 - SEP 30 - 0600-2000, OCT 1 - MAY 31 0700-1900":"GCN","0600-2030 MON-FRI; 0700-1900 SAT & SUN":"GEU","0600-1800":"GLS HOB","0645-2230":"GNV MMU","OPR 1200-2200Z TUE-FRI OR BY NOTAM":"GOV","0800-0000":"GPI","0700-2100 DALGT TIME; 0800-1800 STANDARD TIME":"GPM","0530-2330":"GRB","OPR H24 MON-FRI, CLSD WKENDS & HOLS.":"GRF","1200-0400Z++":"GSB MGE","0600-2345":"GSP","1500-0600Z++ 01 JAN- 31 DEC MON-FRI; CLSD HOL.":"GUR","1230-0400Z++, CLSD FED HOLS.":"GUS","0730-1600 MON-FRI, IRREGULAR OTHER HOURS":"GVT","0800-1800":"GWO IFP","OPR 1430-0630Z MON-FRI, 1500-2359Z WKEND, CLSD HOL.":"GXF","1200-0400Z++ EXCLD HOL.":"HBE","0800-1600":"HDC","0630-2230":"HEF IPT LYH","OPR 1130-0545Z++ OR TIL MISSION CMPLT, MON-FRI EXC HOL, OT CTC CAIRNS TWR.":"HEY","1310-0500Z++MON-SAT, EXC FED HOL.":"HFF","OPR 1730-0900Z MON-FRI EXC HOL AND WKEND; OT BY NOTAM.":"HHI","OPR 1500-0700Z++ MON-SAT; 1600-0000Z++ SAT-SUN. CLSD FED HOL.":"HIF","0700-2200 MON-FRI; 1000-2000 SAT-SUN":"HLG","OPR 1400-0600Z++ MON-FRI EXC HOL, OT CTC ROBERT GRAY TWR 120.75 285.5 AIRBORNE;133.85 225.4 ON GND.":"HLR","0900Z++ MON THRU 0100Z++FRI; SAT 1500-2200Z++, EXC FOR FINAL SAT OF EV MONTH. CLSD SUN & FEDERAL HOL.":"HMN","OPR 1330-2130Z++ MON-FRI EXC HOLS.":"HUA","0600-1900":"HUM","0700-2100 EFF 01 APR 2021":"HYI","24 EXC BY NOTAM":"IAB","OPR H24 0630Z++ MON THRU 0615Z++ SAT; CLSD WKEND AND HOL.":"INS","0645 - 2130":"INT","0530-2100":"ITH","0500-2400":"IWA","0700-2130":"JAC","1200-0500Z++":"JAN","0600-2130":"JEF SUX","1 APR - SEP 30 0600 - 2300, 1 OCT - MAR 31, 0700 - 2000.":"JNU","1230-2230Z++MON-FRI; 24 HRS PPR.":"JPN","0800-2000; OPRS SAT BFR MEMORIAL DAY TO SUN AFT LABOR DAY.":"JPX","0800-SS MON-FRI, 0800-SS SAT-SUN AS REQ":"JSD","1300-2300Z++":"JYO","2000-0400Z TUE-SAT, EXCLD FED HOL":"KWA","0800-1900":"LAW","0615-2200":"LBE","0800-1630 MON-FRI":"LCQ","OPR 1100-0300Z++ MON-FRI; 1300-2100Z++ WK END TO SUPPORT REG SKED DRILL (RSD) GUARD WK END ONCE A MONTH;CLSD FEDERAL HOL AND ACC DOWN DAYS UNLESS OPS APV BY 1 FWCC.":"LFI","0530-2230":"LFT MLI","0615-2345":"LGB","0600-1600 MON-FRI, CLSD HOL, O/T BY NOTAM.":"LGF","1230-0400Z++ M-F, EXCEPT HOLIDAYS.":"LHW","0600 - 2200":"LNK","0700-2330 MON-FRI EXCP HOLS":"LOR","1230++MON-0400Z++ SAT, EXC HOLIDAYS.":"LSF","1500-0830Z++ MON-FRI; CLSD WKEND AND HOL.":"LTS","1330-0530Z MON-THU; 1330-0130Z FRI; CLSD WKENDS, HOLS, & ACC FAMILY DAYS":"LUF","0900-1900":"LWB","1100-0100Z++ UTC-5(-4DT); OTR HRS ON REQ.":"MBGT","1100-0100Z++ UTC-5(-4DT). OTR HRS ON REQ.":"MBPV","0600-2200, OTR TIMES BY NOTAM":"MEI","0700-1700 MON-FRI":"MHV","OPERATES 24 HRS FROM 1200Z++ MON THRU 0400Z++ FRI. SAT & SUN 1500-2300Z++.":"MIB","0700-2100 OCT 1-APR 30; 0700-2200 MAY 1-SEP 30":"MIC","1300-0400Z++ MON-FRI EXC HOL, 1300-2100Z++ SAT-SUN":"MMT","0700-2200 MON-FRI, 0700-1900 SAT-SUN":"MQY","1200-0400Z++; OT BY NOTAM":"MRB","1230-0400Z++ EXC HOLS":"MTC","TWR OPR 1400-0600Z++ MON-FRI; CLSD WKEND & HOL.":"MUI","1400 - 0700Z++ MON - THU; 1400 - 0100Z++ FRI; 1500 - 2300Z++ SAT - SUN; CLSD HOL.":"MUO","0600-2200 MAY 15 - OCT 31; 0700-1700 NOV 1 MAY14":"MVY","1400-0400Z++ WKDAYS; 1600-0000Z++ WKENDS, CLSD FED HOLS.":"MXF","1100-0300Z++ UTC-5(-4DT) OT PPR":"MYGF","OPR 1200-0400Z++ MON-THU, 1200-2400Z++ FRI, 2000-2200Z++ SUN, CLSD SAT AND HOL, OT BY NOTAM.":"NBC","1300-0500Z++ MON-FRI, 1500-2300Z++ SAT,SUN; CLSD HOL EXC BY NOTAM.":"NBG","OPR 1 OCT-30 APR 1300-0600Z++ MON-THU; 1300-2400Z++ FRI; 1 MAY-30 SEP 1400-0700Z++ MON-THU; 1400-0100Z++ FRI":"NCA","1300-0400Z++ MON-THU; 1400-0400Z++ FRI; 2300-0300Z++ SUN; CLSD SAT & HOL OR NOTAM.":"NDZ","MON-WED 1300-1700Z++ THU-FRI 1300-0100Z++.":"NEL","SEE RMRKS":"NEN","1600-0800 MON-THU, 1600-0100Z++ FRI; CLSD SAT, SUN AND HOL.":"NFG","1530-0700Z++ MON-FRI, SAT 1800-0200Z++, SUN 2000-0200Z++, CLDS HOL, OT BY NOTAM":"NFL","1300-0500Z++ MON-FRI; 1500-2300Z++ SAT & SUN, OT BY NOTAM.":"NFW","0830-1700 MON; 0830-0100 TUE-FRI; 2100-0100 SAT; CLSD SUN & HOLS":"NGF","1300-0500Z++ MON-THU; 1300-0100Z++ FRI; CLSD SAT, SUN & HOL.":"NGP","1400-0500Z++ MON-THU; 1400-0100Z++ FRI; (DT 1300-0400Z MON-THU; 1300-0000Z FRI).":"NGW","24 HRS++ MON-SUN, OTHER TIMES BY NOTAM.":"NHK","M-F 0800-2300 CLOSED SAT, SUN AND ALL FEDERAL HOLIDAYS.":"NHU","1530-0630Z++ MON-FRI; CLSD ALTN FRI. 2300-0000Z++ SUN. OPN 1530-2030Z++, CLSD 2030Z++, OPN 2300-0000Z++ 1ST WORKING/ NON-HOL FRI OF THE MONTH. SAT-SUN OPR BY PPR/LCL USE ONLY.":"NID","24 HRS. SEE FLIP AP/1 SUPPLEMENT ARPT INFO. CLOSURES PUBLISHED VIA NOTAM.":"NIP","1500-0700Z++ MON-THU; 1500-0200Z++ FRI; 1500-2300Z++ SAT; CLSD SUN AND HOL.":"NJK","OPNS HRS PUBLISHED BY 2ND MARINE AIR WING; CTC AIR OPS REQ SCHEDULE/USAGE DSN 582-0674. C252-466-0674.":"NJM","0800-1730 MON-FRI":"NJW","1530-0800Z MON-THU; 1630-0200Z++ FRI; CLSD SAT; 2200-0200Z++SUN. FLD CLSD NATL HOLS.":"NKX","1600-0800Z++ MON-FRI, 1800-0200Z++ SAT-SUN":"NLC","OPR 1300-0500Z++ MON-THUR; 1300-2300Z++ FRI, CLSD SAT, SUN & HOLS EXC BY NOTAM. .":"NMM","1330-2130Z++ MON-FRI; CLSD SAT, SUN AND HOL BY NOTAM; HRS SUBJECT TO CHG IN SUPPORT OF TRAWING-2 FLT OPR.":"NOG","1300-0300Z++ MON-FRI; CLSD SAT; 2100-0230Z++ SUN, HOL BY NOTAM.":"NPA","0900-0200++ MON; 0800-0200++ TUE-FRI; 0700-0200++ SAT; 0700-1900++ SUN":"NQA","1345-0600Z++ MON-THU 1345-2345Z++ FRI; CLSD SAT, SUN & HOL EXC BY NOTAM. HRS SUBJECT TO CHG.":"NQI","1200-0300Z++, OTHER TIMES BY NOTAM.":"NQX","1300-0400Z (DT 1200-0400) MON-THU; 1300-2300Z++ FRI; CLSD SAT, SUN AND FEDERAL HOLS.":"NRB","1600-0630Z MON-THU (1500-0600Z DT) AND 1600-0200Z++ FRI. CLSD FR 0200Z++ DAY PRIOR TIL 1600Z++ DAY FLW GOVT HOL.":"NRS","1245-0445Z++ MON-FRI, CLSD SAT, SUN & HOL; OTR BY NOTAM.":"NSE","0700-1630 MON-FRI":"NSI","1500-0700Z++, CLSD HOL, OT CTC LOS ANGELES CENTER":"NTD","0800-1800 MON-THU; 0800-1600 FRI; CLSD WKEND & HOL, OTHER TIMES BY NOTAM.":"NUC","MON-FRI, EXC HOL, OT O/R, 1400-2200Z++ OR SS, WHICHEVER OCCURS FIRST.":"NUI","1330Z++-SS MON-FRI":"NWL","IREG":"NY22","1300-0200Z++ MON-THU; 1300-2200Z++ FRI; OPR SAT, SUN, AND HOL BY NOTAM ONLY.":"NYG","1430-0600Z DLY, CLSD HOL. MIL AVN OPS NOT AUTHORIZED 1430-1500Z DLY DUE TO AFLD MAINT.":"NYL","1430Z++ MON- 0600Z++ SAT; 1600Z++ SAT- 0600Z++ SUN; 1600Z++ SUN- 0600Z++ MON. CLSD 0200Z++ DAY PRIOR TO 1430Z++ DAY FOLLOWING ALL FEDERAL HOLIDAYS. SEE FLIP AP/1 SUPPLEMENTARY ARPT INFO.":"NZY","0600-2300 (MAR-NOV) 0600-2400 (NOV-MAR)":"OGG","MON-FRI 0800-2300; SAT-SUN 0900-1800; CLSD HOLS.":"OQU","0630-2100":"ORH WDG","16 MAR-31 OCT 0600-2200, 1 NOV-15 MAR 0600-2100":"OSH","0700-2000 1 NOV - 30 APR, 0700-2200 1 MAY - 31 OCT":"OWD","1200-0700Z++MON-FRI":"OZR","1200-0400Z++ MON-FRI, 1500-2300Z++ SAT-SUN, CLSD THANKSGIVING/CHRISTMAS DAY.":"PAM","0800L-0000L MON-FRI, CLSD SAT-SUN & HOL.":"PCA","0630-2300 MON-FRI 0700-2300 SAT & SUN":"PDK","OPR 1330-0600Z++.":"PMD","1300-0500Z++ DLY":"POE","0700-2200 (15 MAY-14 SEP); 0700-2100 (15 SEP- 14 MAY)":"POU","MON-FRI 0600-2000; SAT-SUN 0800-1800.":"PQL","SUN-FRI 0530-0030 SAT 0530-0000":"PVD","0600-2200 MON-FRI & 0700-2200 SAT-SUN":"PWK","0545-0000":"PWM","1400-0730Z++ MON-THU, 1400-0100Z++ FRI, CLSD SAT, SUN, GLOBAL STRIKE COMD DOWN DAYS, & HOL.":"RCA","OPR 1200-0530Z++; CLSD HOL.":"RDR","MON-FRI 1300-0100Z++, CLSD WEEKEND & FEDERAL HOL.":"RND","OCT 1-APR 30 0700-2000; MAY 1-SEP 30 0700-2100":"RNT","0530-1930 MON-FRI; 0800-1900 SAT-SUN":"ROG","0500-2300":"RST","1300-0445Z++ MON-THU, 1400-2200Z++ FRI, CLSD HOL.":"RYM","0530-0000 SUN-FRI, 0530-2345 SAT.":"SBN","0600-2230":"SBY","0730-2230 MON-FRI; 0730-2100 WKNDS AND HOLS; CLSD THANKSGIVING & CHRISTMAS; OTR TIMES BY NOTAM.":"SCH","0700-1900 MON-FRI; 0900-1700 SAT & SUN":"SEM","TUE-THU 1030-2300, FRI 0730-1600. FOR WEEKEND HOURS CALL 601-558-4603, DSN 286-4603.":"SH1","1500-2400Z++ FRI-MON; 1500-0600Z++ TUE-THU; CLSD ALL FEDERAL HOLS; EXP CLOSURE OR RDCD SVC PER NOTAM":"SLI","0630-1500":"SLJ","0615-2300":"SNA","0600-1900 OCT-MAR; 0500-1900 APR-SEP":"SNS","OPR 1200-0200Z++ MON-FRI; 1800-2300Z++ SUN; CLSD SAT AND HOL, OT USE CTAF.":"SPS","OPR 1100-0300Z++ MON-FRI, 1300-2100Z++ SAT-SUN, CLSD FED HOL, AND ACC FAMILY DAYS.":"SSC","WED-THU 0800-0000, FRI-TUE 0800-1800, OT BY NOTAM":"STJ","0600-2200 MON-FRI, 0700-2200 SAT-SUN":"STP","0700-2230, ATCT CLOSES 1 HR EARLIER DRG DALGT SAVINGS TIME.":"STT","1230Z ++ MON-0400Z ++ SAT, EXC HOL.":"SVN","0800-2200":"SWO","1230-0000Z++MON-FRI EXC HOL.":"SXS","24, CLSD HOL.":"SZL","1300-0400Z++ MON-FRI EXC HOL":"TBN","1100-0100Z UTC-4":"TNCM","OPR H24 FM 1300Z++ MON THRU 0305Z++ FRI, CLSD WKEND AND HOL; OTR TIMES BY NOTAM.":"TNX","1400-2200Z++ MON-FRI EXCP HOLS.":"TOI","1100-0200Z UTC-4":"TQPF TUPJ","MAR 15-APR 30 0700-1930; MAY 1-AUG 31 0700-2000; SEP 1-30 0700-1900; OCT 1-MAR 14 0700-1800.":"TRK","0800-1700 MON-FRI, EXC HOL.":"TTS","0700 - 2100 EST; 0700 - 2200 EDT":"TVC","1100-0300Z++ UTC-4(-3DT)":"TXKF","0730-1930":"TZR","1300-0600Z++ MON-THU, 1300-0000Z++ FRI, CLSD SAT, SUN AND HOL, AND ACC FAMILY DAYS.":"VAD","0800-1700 EXCPT SAT-SUN & HOLIDAYS":"VBG","0600-2000 OCT-MAR; 0600-2100 APR-SEP":"VGT","0600-2245":"VNY","1400-2200Z++ MON-FRI; EXC HOL, CLOSED OTHER TIMES EXCEPT VALIDATED OVERSEAS OR ANG MSN, CK NOTAM FOR CURRENT AFLD HR.":"VOK","0700-2300 MON-FRI, 0700-2100 SAT-SUN.":"VQQ","0700-0100":"VRB","1300-2230Z++ OR BY NOTAM.":"VUJ","OPR 1200-2200Z++ MON-FRI EXC FED HOL AND BY NOTAM.":"WAL","NO SPECIFIC WORK HOURS MON-FRI; CLSD SAT, SUN & HOLIDAYS.":"XMR"},"alias":{"PADQ":"ADQ","PAKN":"AKN","PANC":"ANC","PABE":"BET","PABI":"BIG","PHBK":"BKH","TJBQ":"BQN","PHSF":"BSF","PAED":"EDF","PAEI":"EIL","PAEN":"ENA","PAFA":"FAI","PAFB":"FBK","PAFR":"FRN","PGSN":"GSN","PGUM":"GUM","PHHI":"HHI","PHNL":"HNL","PHTO":"ITO","PAJN":"JNU","PHJR":"JRF","PHKO":"KOA","PKWA":"KWA","PALH":"LHD","PHLI":"LIH","PHMK":"MKK","PAMR":"MRI","PHNG":"NGF","PHOG":"OGG","TJRV":"RVR","TJIG":"SIG","TJSJ":"SJU","TIST":"STT","TISX":"STX","PGUA":"UAM"}};
-const RWY_DATA = `
+let TWR_DATA = {"eff":"2026-11-26","hrs":{"24":"ABE ABI ABQ ACY ADW AEX AFW AGC ALB ANC APA ATL AUS AVP BDL BFI BGR BHM BIL BLV BNA BOI BOS BUF BUR BWI CAE CAK CHS CLE CLT CMH COS CRP CRW CVG CVS CYVR DAB DAL DAY DCA DEN DET DFW DJT DLH DOV DPA DSM DTW DYS EDF EFD ELP EWR FAI FAR FAT FAY FFO FLL FMH FTW FTY FWA FXE GEG GRK GSN GSO GTB GTF GUM HNL HOP HOU HRT HST HTS HUF IAD IAH ICT ILN IND JAX JFK LAL LAN LAS LAX LBB LCK LEX LGA LHD LIT LRF LSV MCF MCI MCO MDT MDW MEM MHT MIA MKC MKE MSP MSY MYNN NGU NKT NTU NUW OAK OFF OKC OMA ONT ORD ORF PDX PHL PHX PIA PIT POB PSM RDU RFD RIC RIV RNO ROA ROC RVR SAN SAT SDF SEA SFO SGF SHV SJU SKA SKF SLC SMF STL SUU SWF SYR TCM TEB TIK TOL TPA TUL TUS TYS UAM VPS WRB WRI YIP YNG","0800-1600 MON-FRI.":"06FA","BY NOTAM":"13NC","0900-0100 MON-FRI, OTHER TIMES BY NOTAM.":"22XS","OPS DURING TRAINING ONLY":"2CB","0800-2000":"ABY AHN ARB EMT MCN OLM RNM SDM TIW WHP","0600-2200 MAY 15-SEP 30; 0600-2100 OCT 1-MAY 14":"ACK","0600-0000":"ACT AMA BGM BRO DVT ELM ERI HFD HRL HSV MAF MFE PTK RDG RSW SAV SJC SRQ TRI","0700-2300 MON-FRI; 0700-1700 SAT-SUN":"ADM","0630-2000 1 OCT-31 MAR, 0700-2200 1 APR-30 SEP.":"ADQ","0600-2200":"ADS AEG APF BJC BMI BPT CWA CWF CYS DBQ DEC DTO DTS ECP ESN EWN FMN FYV GGG GJT HHR HIO HLN HUT HVN HYA ITO IXD JRF KOA LCH LEB LIH LWS MHK MIE MLU MSO MTN MWH OWB PIH PRC PSC PUB RAP RDM SAW SGR SPI TKI TTN TUP TXK UNV YKM","OPR SR OR 1245Z++ (WHICHEVER IS LATER) TO SS MON-FRI, 1430Z++ TO 2130Z++ SAT, EXCLUDING SUN AND HOL.":"AFF","0645-2300":"AGS","0830-1630 MON-SAT":"AID","0800-2000 1 AUG-14 JUN. 0800-2200 15 JUN- 31 JUL.":"AKN","0700-2200":"ALN BAF BKV CCR CRQ DTN DWH DXR EDC EVB FMY GMU GON GTU HGR ISM LOU LWM MOT MRI OAJ ORL OUN PWA RHV RVS SSF STX SUA TTD VCT VLD","0600-2000":"ALO FIN GTR HND LOT PDT RYN SBP SFF SMX UGN VCV","0600-1830":"ALW MKK","0700-2100 OCT-APR; 0700-2200 MAY-SEP":"ANE","0700-2000":"APC ASE FWS GRI IDA LMT OCF OGD RAL STS TCL TOA UAO","0800-1600 WKDAYS; EXCP HOLS (ANG).":"APN","0600-2100":"ARA ASG CHD CXO GYR JLN JVL LSE MFR MRY MYF OXC PGD ROW SAC SDL TWF UES","0700-2100":"ARR ASH BAZ BBG CFO CMA CNO COU CRE CXY ENW EYW FDK FPR FUL GCK GKY GYH HKS HKY HQZ HSA HWD HWO HXD JKA JWN JXN LAF LVK LZU MDH MER MOD MWC NEW OJC OLV OTH OXR PAE PAO PMP POC PVU RBD RME SAF SBD SCK SEE SGJ SJT SLE SMO SPG SQL TIX TME WJF","0530-2300":"ATW FSM PNS XNA","0700-2100 MON-FRI; 0800-1700 SAT & SUN":"AUO","0630-2300":"AVL ILG SFB","0600-2300":"AZO BFL CHO CMI EVV GPT GYY HPN ILM LNS MBS MFD MGM MKG MOB MSN MYR PAH PHF PIE PNE PSP SBA SUS TLH","OPR H24 FR 1400Z++ MON THRU 0600Z++ SAT, AND/OR BY NOTAM; CLSD WKEND AND HOL.":"BAB","OPR 1300-0400Z++ MON-FRI 1400-2200Z++ WKENDS; CLSD AFGSC FAMILY DAYS & FEDERAL HOL AND 1200-1500Z++ THIRD FRI MONTHLY FOR A-G MAINT.":"BAD","0630-2200":"BAK BDR CPS EWB FLO ISO","0700-2300":"BCT BED BTL CDW CEF CGF CKB CNW FOK FRG IAG JQF JST LUK MGW OPF OSU PKB RYY SLN STC SUN TMB","0700-1730 MON-FRI":"BEC","0700-2200 1 APR - 31 OCT; 0700-2000 1 NOV - 31 MAR.":"BET","0700-1900 SUN; 0700-2200 MON; 0330-2200 TUE THRU FRI; 0400-1900 SAT.":"BFM","1500-0700Z++ MON-SUN EXC HOLS":"BIF","1700-0100Z++ MON-FRI; EXC FED HOL":"BIG","0600-2400":"BIS ISP LRD MLB","MON-FRI 1400-0500Z++, CLSD HOLS.":"BIX","OPR 1330-0530Z++ TUE-SAT, 1500-2300Z++ SUN-MON.":"BKF","0700-1800 MON-FRI EXC HOL, OT BY OPE NEC ONLY.":"BKH","0700 MON TO 2300 FRI; 0700-2300 SAT; SUN 0800-0000":"BKL","MON-FRI 1300-2100Z++; EXC FED HOLS; OT BY NOTAM.":"BKT","0700-2230":"BLI","0630-2130":"BMG RDD TYR","0730-1730":"BOW","SUN THRU SAT 1100-0100Z AND OTHER TIMES BY NOTAM.":"BQN","1715-0100Z MON-FRI":"BSF","0500-0000":"BTR FSD","0530-0000":"BTV GRR","0730-1930 MON-FRI; CLSD SAT-SUN.":"BVI","0700-2100 15 MAY-31 OCT; 0700-2000 01 NOV-14 MAY":"BVY","0530-0030":"BZN","0700-1900 MON-FRI, 1200-1700 SUN, CLSD SAT & HOLS.":"CBM","0700-1900 MON-FRI; 0700-1700 SAT-SUN":"CGI","0600-2350":"CHA","0700-1900":"CIC GLH GYI LEE MKL MWA OMN SIG TOP","0500-2330":"CID","0800-2100":"CLL","1400-2200Z++ MON-FRI EXCP FED HOL.":"CMY","1300-0500Z++ MON-FRI; SAT-SUN CLSD; HOL CLSD. AIR FIELD CLSD THIRD FRI OF MONTH.":"COF","0500-2100":"CPR MHR","0600-2300 MON-FRI; 0700-2200 SAT-SUN":"CRG","0900-2100":"CSG","0900-0100 MON-FRI ; EXCEPT FEDERAL HOL.":"CSM","1500-0700Z++":"CYPK CYXX NUQ","1500-0500Z++":"CYXY","1400-0800Z++":"CYYJ","1100-0230Z++ MON-FRI EXC HOL.":"DAA","0600-2100 MON-FRI; 0800-2000 SAT & SUN.":"DHN","1300-0100Z++ MON-FRI; 2100-2359Z SUN EXCP HOLS":"DLF","M-F 1200-0700Z; WKEND, HOL, AND ACC DOWN DAYS 1500-0000Z.":"DMA","0530-2030":"EAU","1200-0300Z++.":"ECG","OPR 1400-0600Z++MON-FRI, 1400-2200Z++ SAT, CLSD SUN AND HOL.":"EDW","0700-1900 HRS.":"EGE","1445-0600Z++ MON-FRI EXC HOL, OT SEE FAR PART 93.83 SPECIAL AIR TRAFFIC RULES.":"EGI","1600-0800Z++":"EIL","0700-2100 MON-FRI, 0800-1800 SAT-SUN.":"EKM","0600-2200 MAY 1 - SEP 30; 0700-2100 OCT 1 - APR 30":"ENA","1300-0200Z++WKD, 1900-2300Z++ SUN ; CLSD SAT & FEDERAL HOL. GND CTL AND CLNC DEL SVC AVBL 15 MIN PRIOR TO AFLD OPENING. OTHER TIMES BY NOTAM":"END","OPR HX, CTC BASE OPS FOR INFO. DSN 635-6122 FOR PPR-6115.":"EOD","0600-2330":"EUG GFK","MON-THU 0700-1800, FRI 0800-1200.":"EZM","1200-0400Z++ MON-FRI EXC FEDERAL HOL.":"FAF","1310-0500Z++ MON-SAT. CLSD HOL, OTR TIMES BY NOTAM.":"FBG","1700-0800Z++ MON-FRI; EXC HOL.":"FBK","0600-2100, 1ST SUN IN NOV-2ND SAT IN MAR; 0600-2200, 2ND SUN IN MAR-1ST SAT IN NOV.":"FCM","1400-0900Z++ MON-THU, 1500-0100Z++ FRI; CLSD WKENDS & HOLS":"FCS","MAY 15-AUG 15 0530-2100, AUG 16-MAY14 0600-2100.":"FFZ","1400-2300Z++MON-FRI, EXC HOL.":"FHK","0600Z MON-0600Z SAT; EXCP HOL, OTHER TIMES BY NOTAM.":"FHU","0600-2100 (1 APR-30 SEP); 0700-1900 (1 OCT-31 MAR)":"FLG","1500-0100Z++":"FNL","0545-2330":"FNT","0545-2200":"FOE","OPR 1400++ - 0700Z++ MON-THU; 1400-2200Z++ FRI, EXC HOL.":"FRI","1500-0700Z++ MON-FRI EXCEPT FED HOLS.":"FRN","CLSD PERMLY":"FSI","1230-0400Z++ MON-SAT; CLSD WKENDS & HOL. CONTACT GODMAN ADVISORY.":"FTK","JUN 1 - SEP 30 - 0600-2000, OCT 1 - MAY 31 0700-1900":"GCN","0600-2030 MON-FRI; 0700-1900 SAT & SUN":"GEU","0600-1800":"GLS HOB","0645-2230":"GNV MMU","OPR 1200-2200Z TUE-FRI OR BY NOTAM":"GOV","0800-0000":"GPI","0700-2100 DALGT TIME; 0800-1800 STANDARD TIME":"GPM","0530-2330":"GRB","OPR H24 MON-FRI, CLSD WKENDS & HOLS.":"GRF","1200-0400Z++":"GSB MGE","0600-2345":"GSP","1500-0600Z++ 01 JAN- 31 DEC MON-FRI; CLSD HOL.":"GUR","1230-0400Z++, CLSD FED HOLS.":"GUS","0730-1600 MON-FRI, IRREGULAR OTHER HOURS":"GVT","0800-1800":"GWO IFP","OPR 1430-0630Z MON-FRI, 1500-2359Z WKEND, CLSD HOL.":"GXF","1200-0400Z++ EXCLD HOL.":"HBE","0800-1600":"HDC","0630-2230":"HEF IPT LYH","OPR 1130-0545Z++ OR TIL MISSION CMPLT, MON-FRI EXC HOL, OT CTC CAIRNS TWR.":"HEY","1310-0500Z++MON-SAT, EXC FED HOL.":"HFF","OPR 1730-0900Z MON-FRI EXC HOL AND WKEND; OT BY NOTAM.":"HHI","OPR 1500-0700Z++ MON-SAT; 1600-0000Z++ SAT-SUN. CLSD FED HOL.":"HIF","0700-2200 MON-FRI; 1000-2000 SAT-SUN":"HLG","OPR 1400-0600Z++ MON-FRI EXC HOL, OT CTC ROBERT GRAY TWR 120.75 285.5 AIRBORNE;133.85 225.4 ON GND.":"HLR","0900Z++ MON THRU 0100Z++FRI; SAT 1500-2200Z++, EXC FOR FINAL SAT OF EV MONTH. CLSD SUN & FEDERAL HOL.":"HMN","OPR 1330-2130Z++ MON-FRI EXC HOLS.":"HUA","0600-1900":"HUM","0700-2100 EFF 01 APR 2021":"HYI","24 EXC BY NOTAM":"IAB","OPR H24 0630Z++ MON THRU 0615Z++ SAT; CLSD WKEND AND HOL.":"INS","0645 - 2130":"INT","0530-2100":"ITH","0500-2400":"IWA","0700-2130":"JAC","1200-0500Z++":"JAN","0600-2130":"JEF SUX","1 APR - SEP 30 0600 - 2300, 1 OCT - MAR 31, 0700 - 2000.":"JNU","1230-2230Z++MON-FRI; 24 HRS PPR.":"JPN","0800-2000; OPRS SAT BFR MEMORIAL DAY TO SUN AFT LABOR DAY.":"JPX","0800-SS MON-FRI, 0800-SS SAT-SUN AS REQ":"JSD","1300-2300Z++":"JYO","2000-0400Z TUE-SAT, EXCLD FED HOL":"KWA","0800-1900":"LAW","0615-2200":"LBE","0800-1630 MON-FRI":"LCQ","OPR 1100-0300Z++ MON-FRI; 1300-2100Z++ WK END TO SUPPORT REG SKED DRILL (RSD) GUARD WK END ONCE A MONTH;CLSD FEDERAL HOL AND ACC DOWN DAYS UNLESS OPS APV BY 1 FWCC.":"LFI","0530-2230":"LFT MLI","0615-2345":"LGB","0600-1600 MON-FRI, CLSD HOL, O/T BY NOTAM.":"LGF","1230-0400Z++ M-F, EXCEPT HOLIDAYS.":"LHW","0600 - 2200":"LNK","0700-2330 MON-FRI EXCP HOLS":"LOR","1230++MON-0400Z++ SAT, EXC HOLIDAYS.":"LSF","1500-0830Z++ MON-FRI; CLSD WKEND AND HOL.":"LTS","1330-0530Z MON-THU; 1330-0130Z FRI; CLSD WKENDS, HOLS, & ACC FAMILY DAYS":"LUF","0900-1900":"LWB","1100-0100Z++ UTC-5(-4DT); OTR HRS ON REQ.":"MBGT","1100-0100Z++ UTC-5(-4DT). OTR HRS ON REQ.":"MBPV","0600-2200, OTR TIMES BY NOTAM":"MEI","0700-1700 MON-FRI":"MHV","OPERATES 24 HRS FROM 1200Z++ MON THRU 0400Z++ FRI. SAT & SUN 1500-2300Z++.":"MIB","0700-2100 OCT 1-APR 30; 0700-2200 MAY 1-SEP 30":"MIC","1300-0400Z++ MON-FRI EXC HOL, 1300-2100Z++ SAT-SUN":"MMT","0700-2200 MON-FRI, 0700-1900 SAT-SUN":"MQY","1200-0400Z++; OT BY NOTAM":"MRB","1230-0400Z++ EXC HOLS":"MTC","TWR OPR 1400-0600Z++ MON-FRI; CLSD WKEND & HOL.":"MUI","1400 - 0700Z++ MON - THU; 1400 - 0100Z++ FRI; 1500 - 2300Z++ SAT - SUN; CLSD HOL.":"MUO","0600-2200 MAY 15 - OCT 31; 0700-1700 NOV 1 MAY14":"MVY","1400-0400Z++ WKDAYS; 1600-0000Z++ WKENDS, CLSD FED HOLS.":"MXF","1100-0300Z++ UTC-5(-4DT) OT PPR":"MYGF","OPR 1200-0400Z++ MON-THU, 1200-2400Z++ FRI, 2000-2200Z++ SUN, CLSD SAT AND HOL, OT BY NOTAM.":"NBC","1300-0500Z++ MON-FRI, 1500-2300Z++ SAT,SUN; CLSD HOL EXC BY NOTAM.":"NBG","OPR 1 OCT-30 APR 1300-0600Z++ MON-THU; 1300-2400Z++ FRI; 1 MAY-30 SEP 1400-0700Z++ MON-THU; 1400-0100Z++ FRI":"NCA","1300-0400Z++ MON-THU; 1400-0400Z++ FRI; 2300-0300Z++ SUN; CLSD SAT & HOL OR NOTAM.":"NDZ","MON-WED 1300-1700Z++ THU-FRI 1300-0100Z++.":"NEL","SEE RMRKS":"NEN","1600-0800 MON-THU, 1600-0100Z++ FRI; CLSD SAT, SUN AND HOL.":"NFG","1530-0700Z++ MON-FRI, SAT 1800-0200Z++, SUN 2000-0200Z++, CLDS HOL, OT BY NOTAM":"NFL","1300-0500Z++ MON-FRI; 1500-2300Z++ SAT & SUN, OT BY NOTAM.":"NFW","0830-1700 MON; 0830-0100 TUE-FRI; 2100-0100 SAT; CLSD SUN & HOLS":"NGF","1300-0500Z++ MON-THU; 1300-0100Z++ FRI; CLSD SAT, SUN & HOL.":"NGP","1400-0500Z++ MON-THU; 1400-0100Z++ FRI; (DT 1300-0400Z MON-THU; 1300-0000Z FRI).":"NGW","24 HRS++ MON-SUN, OTHER TIMES BY NOTAM.":"NHK","M-F 0800-2300 CLOSED SAT, SUN AND ALL FEDERAL HOLIDAYS.":"NHU","1530-0630Z++ MON-FRI; CLSD ALTN FRI. 2300-0000Z++ SUN. OPN 1530-2030Z++, CLSD 2030Z++, OPN 2300-0000Z++ 1ST WORKING/ NON-HOL FRI OF THE MONTH. SAT-SUN OPR BY PPR/LCL USE ONLY.":"NID","24 HRS. SEE FLIP AP/1 SUPPLEMENT ARPT INFO. CLOSURES PUBLISHED VIA NOTAM.":"NIP","1500-0700Z++ MON-THU; 1500-0200Z++ FRI; 1500-2300Z++ SAT; CLSD SUN AND HOL.":"NJK","OPNS HRS PUBLISHED BY 2ND MARINE AIR WING; CTC AIR OPS REQ SCHEDULE/USAGE DSN 582-0674. C252-466-0674.":"NJM","0800-1730 MON-FRI":"NJW","1530-0800Z MON-THU; 1630-0200Z++ FRI; CLSD SAT; 2200-0200Z++SUN. FLD CLSD NATL HOLS.":"NKX","1600-0800Z++ MON-FRI, 1800-0200Z++ SAT-SUN":"NLC","OPR 1300-0500Z++ MON-THUR; 1300-2300Z++ FRI, CLSD SAT, SUN & HOLS EXC BY NOTAM. .":"NMM","1330-2130Z++ MON-FRI; CLSD SAT, SUN AND HOL BY NOTAM; HRS SUBJECT TO CHG IN SUPPORT OF TRAWING-2 FLT OPR.":"NOG","1300-0300Z++ MON-FRI; CLSD SAT; 2100-0230Z++ SUN, HOL BY NOTAM.":"NPA","0900-0200++ MON; 0800-0200++ TUE-FRI; 0700-0200++ SAT; 0700-1900++ SUN":"NQA","1345-0600Z++ MON-THU 1345-2345Z++ FRI; CLSD SAT, SUN & HOL EXC BY NOTAM. HRS SUBJECT TO CHG.":"NQI","1200-0300Z++, OTHER TIMES BY NOTAM.":"NQX","1300-0400Z (DT 1200-0400) MON-THU; 1300-2300Z++ FRI; CLSD SAT, SUN AND FEDERAL HOLS.":"NRB","1600-0630Z MON-THU (1500-0600Z DT) AND 1600-0200Z++ FRI. CLSD FR 0200Z++ DAY PRIOR TIL 1600Z++ DAY FLW GOVT HOL.":"NRS","1245-0445Z++ MON-FRI, CLSD SAT, SUN & HOL; OTR BY NOTAM.":"NSE","0700-1630 MON-FRI":"NSI","1500-0700Z++, CLSD HOL, OT CTC LOS ANGELES CENTER":"NTD","0800-1800 MON-THU; 0800-1600 FRI; CLSD WKEND & HOL, OTHER TIMES BY NOTAM.":"NUC","MON-FRI, EXC HOL, OT O/R, 1400-2200Z++ OR SS, WHICHEVER OCCURS FIRST.":"NUI","1330Z++-SS MON-FRI":"NWL","IREG":"NY22","1300-0200Z++ MON-THU; 1300-2200Z++ FRI; OPR SAT, SUN, AND HOL BY NOTAM ONLY.":"NYG","1430-0600Z DLY, CLSD HOL. MIL AVN OPS NOT AUTHORIZED 1430-1500Z DLY DUE TO AFLD MAINT.":"NYL","1430Z++ MON- 0600Z++ SAT; 1600Z++ SAT- 0600Z++ SUN; 1600Z++ SUN- 0600Z++ MON. CLSD 0200Z++ DAY PRIOR TO 1430Z++ DAY FOLLOWING ALL FEDERAL HOLIDAYS. SEE FLIP AP/1 SUPPLEMENTARY ARPT INFO.":"NZY","0600-2300 (MAR-NOV) 0600-2400 (NOV-MAR)":"OGG","MON-FRI 0800-2300; SAT-SUN 0900-1800; CLSD HOLS.":"OQU","0630-2100":"ORH WDG","16 MAR-31 OCT 0600-2200, 1 NOV-15 MAR 0600-2100":"OSH","0700-2000 1 NOV - 30 APR, 0700-2200 1 MAY - 31 OCT":"OWD","1200-0700Z++MON-FRI":"OZR","1200-0400Z++ MON-FRI, 1500-2300Z++ SAT-SUN, CLSD THANKSGIVING/CHRISTMAS DAY.":"PAM","0800L-0000L MON-FRI, CLSD SAT-SUN & HOL.":"PCA","0630-2300 MON-FRI 0700-2300 SAT & SUN":"PDK","OPR 1330-0600Z++.":"PMD","1300-0500Z++ DLY":"POE","0700-2200 (15 MAY-14 SEP); 0700-2100 (15 SEP- 14 MAY)":"POU","MON-FRI 0600-2000; SAT-SUN 0800-1800.":"PQL","SUN-FRI 0530-0030 SAT 0530-0000":"PVD","0600-2200 MON-FRI & 0700-2200 SAT-SUN":"PWK","0545-0000":"PWM","1400-0730Z++ MON-THU, 1400-0100Z++ FRI, CLSD SAT, SUN, GLOBAL STRIKE COMD DOWN DAYS, & HOL.":"RCA","OPR 1200-0530Z++; CLSD HOL.":"RDR","MON-FRI 1300-0100Z++, CLSD WEEKEND & FEDERAL HOL.":"RND","OCT 1-APR 30 0700-2000; MAY 1-SEP 30 0700-2100":"RNT","0530-1930 MON-FRI; 0800-1900 SAT-SUN":"ROG","0500-2300":"RST","1300-0445Z++ MON-THU, 1400-2200Z++ FRI, CLSD HOL.":"RYM","0530-0000 SUN-FRI, 0530-2345 SAT.":"SBN","0600-2230":"SBY","0730-2230 MON-FRI; 0730-2100 WKNDS AND HOLS; CLSD THANKSGIVING & CHRISTMAS; OTR TIMES BY NOTAM.":"SCH","0700-1900 MON-FRI; 0900-1700 SAT & SUN":"SEM","TUE-THU 1030-2300, FRI 0730-1600. FOR WEEKEND HOURS CALL 601-558-4603, DSN 286-4603.":"SH1","1500-2400Z++ FRI-MON; 1500-0600Z++ TUE-THU; CLSD ALL FEDERAL HOLS; EXP CLOSURE OR RDCD SVC PER NOTAM":"SLI","0630-1500":"SLJ","0615-2300":"SNA","0600-1900 OCT-MAR; 0500-1900 APR-SEP":"SNS","OPR 1200-0200Z++ MON-FRI; 1800-2300Z++ SUN; CLSD SAT AND HOL, OT USE CTAF.":"SPS","OPR 1100-0300Z++ MON-FRI, 1300-2100Z++ SAT-SUN, CLSD FED HOL, AND ACC FAMILY DAYS.":"SSC","WED-THU 0800-0000, FRI-TUE 0800-1800, OT BY NOTAM":"STJ","0600-2200 MON-FRI, 0700-2200 SAT-SUN":"STP","0700-2230, ATCT CLOSES 1 HR EARLIER DRG DALGT SAVINGS TIME.":"STT","1230Z ++ MON-0400Z ++ SAT, EXC HOL.":"SVN","0800-2200":"SWO","1230-0000Z++MON-FRI EXC HOL.":"SXS","24, CLSD HOL.":"SZL","1300-0400Z++ MON-FRI EXC HOL":"TBN","1100-0100Z UTC-4":"TNCM","OPR H24 FM 1300Z++ MON THRU 0305Z++ FRI, CLSD WKEND AND HOL; OTR TIMES BY NOTAM.":"TNX","1400-2200Z++ MON-FRI EXCP HOLS.":"TOI","1100-0200Z UTC-4":"TQPF TUPJ","MAR 15-APR 30 0700-1930; MAY 1-AUG 31 0700-2000; SEP 1-30 0700-1900; OCT 1-MAR 14 0700-1800.":"TRK","0800-1700 MON-FRI, EXC HOL.":"TTS","0700 - 2100 EST; 0700 - 2200 EDT":"TVC","1100-0300Z++ UTC-4(-3DT)":"TXKF","0730-1930":"TZR","1300-0600Z++ MON-THU, 1300-0000Z++ FRI, CLSD SAT, SUN AND HOL, AND ACC FAMILY DAYS.":"VAD","0800-1700 EXCPT SAT-SUN & HOLIDAYS":"VBG","0600-2000 OCT-MAR; 0600-2100 APR-SEP":"VGT","0600-2245":"VNY","1400-2200Z++ MON-FRI; EXC HOL, CLOSED OTHER TIMES EXCEPT VALIDATED OVERSEAS OR ANG MSN, CK NOTAM FOR CURRENT AFLD HR.":"VOK","0700-2300 MON-FRI, 0700-2100 SAT-SUN.":"VQQ","0700-0100":"VRB","1300-2230Z++ OR BY NOTAM.":"VUJ","OPR 1200-2200Z++ MON-FRI EXC FED HOL AND BY NOTAM.":"WAL","NO SPECIFIC WORK HOURS MON-FRI; CLSD SAT, SUN & HOLIDAYS.":"XMR"},"alias":{"PADQ":"ADQ","PAKN":"AKN","PANC":"ANC","PABE":"BET","PABI":"BIG","PHBK":"BKH","TJBQ":"BQN","PHSF":"BSF","PAED":"EDF","PAEI":"EIL","PAEN":"ENA","PAFA":"FAI","PAFB":"FBK","PAFR":"FRN","PGSN":"GSN","PGUM":"GUM","PHHI":"HHI","PHNL":"HNL","PHTO":"ITO","PAJN":"JNU","PHJR":"JRF","PHKO":"KOA","PKWA":"KWA","PALH":"LHD","PHLI":"LIH","PHMK":"MKK","PAMR":"MRI","PHNG":"NGF","PHOG":"OGG","TJRV":"RVR","TJIG":"SIG","TJSJ":"SJU","TIST":"STT","TISX":"STX","PGUA":"UAM"}};
+let RWY_DATA = `
 04AZ|17/35,8968,150,182,2
 04CA|08/26,8047,150,91,271
 06A|13/31,5005,100,129,309
@@ -3201,7 +3264,12 @@ YKN|13/31,6094,100,140,320
 YNG|05/23,5002,150,45,225;14/32,9003,150,135,315
 ZPH|01/19,6201,100,0,180;05/23,5001,100,43,223
 `;
-const TWR_EFF = Date.UTC(+TWR_DATA.eff.slice(0,4), +TWR_DATA.eff.slice(5,7) - 1, +TWR_DATA.eff.slice(8,10), 9, 1);
+// Newer FAA NASR tables saved earlier from the relay (shared by main / beta / test) replace the built-in copy.
+const NASR_KEY = 'edct_nasr';
+const nasrOk = d => d && typeof d.eff === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.eff) && typeof d.rwy === 'string' && d.rwy.split('\n').length > 1200
+  && d.twr && d.twr.hrs && d.twr.alias && Date.parse(d.eff + 'T09:01:00Z') <= Date.now();
+try{ const c = JSON.parse(localStorage.getItem(NASR_KEY) || 'null'); if(nasrOk(c) && c.eff > TWR_DATA.eff){ RWY_DATA = c.rwy; TWR_DATA = { ...c.twr, eff: c.eff }; } }catch{}
+let TWR_EFF = Date.UTC(+TWR_DATA.eff.slice(0,4), +TWR_DATA.eff.slice(5,7) - 1, +TWR_DATA.eff.slice(8,10), 9, 1);
 const TWR = {};
 const TWR_TZ = { CFO: 'America/Denver', FIN: 'America/New_York', LOR: 'America/Chicago', NHU: 'America/New_York', SIG: 'America/Puerto_Rico', STX: 'America/St_Thomas', STT: 'America/St_Thomas' };   // towers missing from the time-zone table
 for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
@@ -3354,8 +3422,8 @@ $('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twr
 // ---- Xwinds: METAR / TAF wind components against every runway ≥ min length × width ----
 // RWY_DATA (FAA NASR APT_RWY / APT_RWY_END): "LID[,ICAO]|RWY,len,wid,trueHdgEnd1,trueHdgEnd2;..."
 // Only open airports, hard-surface runways ≥ 5000 ft × 100 ft. Headings are TRUE (METAR/TAF winds are true).
-const RWY_EFF_STR = '2026-11-26';
-const RWY_EFF = Date.UTC(2026, 10, 26, 9, 1);
+let RWY_EFF_STR = TWR_DATA.eff;
+let RWY_EFF = Date.parse(RWY_EFF_STR + 'T09:01:00Z');
 const rwyStale = () => Date.now() > RWY_EFF + 28 * 86400000;
 let RWY_IDX = null;
 function rwyIndex(){
@@ -3558,6 +3626,19 @@ function xwCell(w, end, s){
   const tip = `${end.id} (true ${String(end.hdg).padStart(3, '0')}°) · wind ${w.txt}${s.gust && w.gst ? ' (gust used)' : ''}${c.vrb ? ' · VRB: worst case' : ''} · ${c.tw > 0 ? 'tailwind ' + c.tw : 'headwind ' + c.hw} kt, crosswind ${c.xw} kt`;
   return { ok, html: `<td class="${ok ? 'xok' : 'xno'}" title="${esc(tip)}">${ok ? '✓' : '✗'} <span>${esc(txt)}</span></td>` };
 }
+// Which standard METAR groups are missing (checked in the body before RMK).
+function metarMissing(raw){
+  let b = ' ' + String(raw).replace(/\s+/g, ' ').replace(/^\s*(METAR|SPECI)\s+/, '').split(/\sRMK\s/)[0] + ' ';
+  const has = re => re.test(b), out = [];
+  if(!has(/\s\d{6}Z\s/)) out.push('time');
+  if(!has(/\s(\d{3}|VRB)\d{2,3}(G\d{2,3})?(KT|MPS)\s/)) out.push('wind');
+  if(!has(/\s(M?\d{1,2}|\d \d\/\d|M?\d\/\d{1,2})SM\s/) && !has(/\sCAVOK\s/) && !has(/\s\d{4}(NDV)?\s/)) out.push('visibility');
+  if(!has(/\s(CLR|SKC|NSC|NCD|CAVOK|(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)?|VV(\d{3}|\/\/\/))\s/)) out.push('sky condition');
+  const td = /\s(M?\d{2})\/(M?\d{2})?\s/.exec(b);
+  if(!td) out.push('temperature', 'dew point'); else if(!td[2]) out.push('dew point');
+  if(!has(/\s[AQ]\d{4}\s/)) out.push('altimeter');
+  return out;
+}
 function xwRenderApt(apt, s, met, taf, manual, eta){
   const rw = apt.rwys.filter(r => r.x || (r.len >= s.len && r.wid >= s.wid));
   const ends = rw.flatMap(r => r.ends.map(e => ({ ...e, len: r.len, wid: r.wid, x: r.x })))
@@ -3583,12 +3664,20 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
     const low = xwLowWx(used);
     if(low.length) h += `<div class="banner b-bad" style="margin:4px 0 6px" title="${esc('ETA ' + xwTime(eta) + ': ' + low.join(' · '))}">⚠️ Low vis warning: below 2 NAVAID</div>`;
   }
-  const lbl = t => `<div class="xwLbl muted small">${t}</div>`;
-  const srcName = x => x && x.src ? ` <span style="font-weight:400">· ${esc(x.src === 'IEM' ? 'Iowa Mesonet' : x.src)}</span>` : '';
-  h += lbl((met && met.speci ? 'SPECI' : 'METAR') + srcName(met)) + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
+  const lbl = (t, copy) => `<div class="xwLbl muted small"><span>${t}</span>${copy ? `<button type="button" class="xwCopy" data-c="${esc(copy)}" title="Copy to clipboard">📋 Copy</button>` : ''}</div>`;
+  // aviationweather.gov had no current METAR: offer the airport's weather.gov time series to check.
+  const icao = apt.icao || '', tsUrl = icao ? `https://www.weather.gov/wrh/timeseries?site=${encodeURIComponent(icao)}&hours=12&obs=raw` : '';
+  const metOld = met && met.time && Date.now() - met.time > 75 * 60000;
+  const noAwc = !met || met.err || met.src !== 'aviationweather.gov' || metOld;
+  const tsLink = tsUrl && noAwc ? ` <a class="xwTs" href="${tsUrl}" target="_blank" rel="noopener" title="weather.gov time series (latest observations) for ${esc(icao)}">weather.gov time series ↗</a>` : '';
+  const srcName = x => x && x.src ? ` <span style="font-weight:400">· ${esc(x.src === 'IEM' ? 'Iowa Mesonet' : x.src === 'D-ATIS' ? 'from D-ATIS' + (x.info ? ' info ' + x.info : '') : x.src)}</span>` : '';
+  const miss = met && met.raw ? metarMissing(met.raw) : [];
+  h += lbl((met && met.speci ? 'SPECI' : 'METAR') + srcName(met) + tsLink, met && met.raw) + (metOld ? `<div class="small no">⚠️ Latest METAR is ${Math.round((Date.now() - met.time) / 60000)} min old.</div>` : '')
+    + (miss.length ? `<div class="banner b-warn" style="margin:4px 0;padding:4px 8px;font-size:13px">⚠️ METAR is missing: ${esc(miss.join(', '))}</div>` : '')
+    + (met && met.raw ? `<div class="xwRaw">${esc(met.raw)}</div>`
     : met && met.wind ? `<div class="xwRaw">${esc(xwTime(met.time))} wind ${esc(met.wind.txt)} <span class="muted">(NWS observation, no METAR text)</span></div>`
     : `<div class="small no">${esc(met && met.err || 'not available')}</div>`);
-  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf)) + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
+  h += lbl('TAF' + (taf && taf.amd ? ' ' + taf.amd : '') + srcName(taf), taf && taf.raw ? 'TAF ' + (taf.amd ? taf.amd + ' ' : '') + taf.raw : '') + (taf && taf.raw ? `<div class="xwRaw xwTaf">${xwTafHtml(taf.raw, used)}</div>` : `<div class="small no">${esc(taf && taf.err || 'not available')}</div>`);
   if(eta && taf && taf.periods && !used.length) h += `<div class="small no">ETA ${esc(xwTime(eta))} is outside the TAF.</div>`;
   const filt = s.len > 5000 || s.wid > 100;
   if(!apt.rwys.length) return h + `<div class="small">No runway data: this airport's runways are under 5,000 × 100 ft, so they aren't in the built-in list.</div></div>`;
@@ -3654,8 +3743,25 @@ async function xwLoad(icaos){
     const [met, taf] = await Promise.all([
       rm[icao] || iemP.then(iem => iem[icao] || xwMetar(icao).then(m => ({ ...m, src: 'NWS' })).catch(e => ({ err: e.message === 'HTTP 404' ? 'no weather station' : e.message }))),
       rt[icao] || xwTaf(icao).then(t => ({ ...t, src: 'NWS' })).catch(e => ({ err: e.message === 'no TAF' ? 'no TAF issued for this airport' : e.message }))]);
-    xwCache[icao] = { met, taf, t: Date.now() };
+    xwCache[icao] = { met: await xwAtisMetar(icao, met), taf, t: Date.now() };
   }));
+}
+// No METAR (or one over 75 min old) but the airport has D-ATIS: build the METAR from the ATIS weather,
+// the same text the D-ATIS window's Copy METAR gives.
+async function xwAtisMetar(icao, met){
+  const old = met && met.time && Date.now() - met.time > 75 * 60000;
+  if(met && met.raw && !met.err && !old) return met;
+  try{
+    const all = await getAtisAll(); if(!all) return met;
+    const list = all[icao] || all[icao.slice(1)] || []; if(!list.length) return met;
+    const a = list.find(x => x.type === 'combined') || list.find(x => x.type === 'arr') || list[0];
+    const raw = atisMetar(String(a.datis || '').trim(), icao); if(!raw) return met;
+    const tm = /\b(\d{2})(\d{2})(\d{2})Z\b/.exec(raw), now = new Date();
+    let time = tm ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), +tm[1], +tm[2], +tm[3]) : Date.now();
+    if(time - Date.now() > 864e5) time = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, +tm[1], +tm[2], +tm[3]);
+    if(met && met.time && met.raw && time <= met.time) return met;        // the METAR we have is newer after all
+    return { raw, time, wind: xwParseWind(raw), speci: /^SPECI\b/.test(raw), src: 'D-ATIS', info: a.code || '' };
+  }catch(e){ return met; }
 }
 let xwSeq = 0;
 async function xwRun(force){
@@ -3679,7 +3785,12 @@ async function xwRun(force){
     return xwRenderApt(apt, s, wx.met, wx.taf, manual, eta);
   }));
   if(seq !== xwSeq) return;          // a newer run started meanwhile
-  const y = out.scrollTop; out.innerHTML = parts.join(''); out.scrollTop = y; out.classList.remove('busy');
+  // Copy every airport's METAR / TAF at once (one per line, in the order typed).
+  const wxs = codes.map(c => { const a = aptOf(c); return a && a.icao ? xwCache[a.icao] : null; }).filter(Boolean);
+  const allMet = wxs.map(w => w.met && w.met.raw).filter(Boolean).join('\n');
+  const allTaf = wxs.map(w => w.taf && w.taf.raw ? 'TAF ' + (w.taf.amd ? w.taf.amd + ' ' : '') + w.taf.raw : '').filter(Boolean).join('\n');
+  const bar = codes.length > 1 && (allMet || allTaf) ? `<div class="xwAll">${allMet ? `<button type="button" class="xwCopy" data-l="📋 Copy all METARs" data-c="${esc(allMet)}">📋 Copy all METARs</button>` : ''}${allTaf ? `<button type="button" class="xwCopy" data-l="📋 Copy all TAFs" data-c="${esc(allTaf)}">📋 Copy all TAFs</button>` : ''}</div>` : '';
+  const y = out.scrollTop; out.innerHTML = bar + parts.join(''); out.scrollTop = y; out.classList.remove('busy');
   const ts = Math.min(...codes.map(c => { const a = aptOf(c); return a && a.icao && xwCache[a.icao] ? xwCache[a.icao].t : Infinity; }));
   $('xwMeta').innerHTML = (isFinite(ts) ? `Loaded ${new Date(ts).toISOString().slice(11, 16)}Z · <a href="#" id="xwRef">refresh</a>` : '') + (xwRelayErr ? ` · <b class="no">${esc(xwRelayErr)}</b>` : '');
   const r = $('xwRef'); if(r) r.onclick = e => { e.preventDefault(); xwRun(true); };
@@ -3695,7 +3806,7 @@ function xwInit(){
   const s = xwSettings();
   $('xwApts').value = s.apts; $('xwX').value = s.xw; $('xwT').value = s.tw; $('xwLen').value = s.len; $('xwWid').value = s.wid;
   $('xwGust').checked = s.gust;
-  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}</div><div id="xwWxSrc"></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div><div>Wind components corrected for magnetic heading and variation.</div>`;   // filled by srcLinesShow() once the relay setting is loaded
+  $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out (turn on the SWIM relay and it updates automatically).</b>' : ''}</div><div id="xwWxSrc"></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div><div>Wind components corrected for magnetic heading and variation.</div>`;   // filled by srcLinesShow() once the relay setting is loaded
 }
 $('xwBtn').onclick = () => { $('xwDlg').showModal(); softFocus($('xwApts')); if($('xwApts').value && !$('xwOut').innerHTML) xwRun(); };
 $('xwClose').onclick = () => $('xwDlg').close();
@@ -3723,6 +3834,24 @@ const advSet = () => { try{ return JSON.parse(localStorage.getItem(ADV_KEY) || '
 const advSave = o => { try{ localStorage.setItem(ADV_KEY, JSON.stringify({ ...advSet(), ...o })); }catch{} };
 const advKindOf = a => a.kind || (/REROUTE|\bRTE\b|ROUTE/i.test(a.title) ? 'RR' : 'other');
 const advKey = a => a.sent + '|' + a.number + '|' + a.title;
+// Read / unread: keys of advisories you have opened (or cleared with Mark all read), kept in this browser.
+const ADV_READ = 'edct_adv_read';
+let advRead = null;
+try{ const x = JSON.parse(localStorage.getItem(ADV_READ) || 'null'); if(Array.isArray(x)) advRead = new Set(x); }catch{}
+const advReadSave = () => { try{ localStorage.setItem(ADV_READ, JSON.stringify([...advRead])); }catch{} };
+const advUnread = a => advRead && !advRead.has(advKey(a));
+function advBadge(){
+  const n = advAll.filter(advUnread).length, d = $('advDot');
+  d.textContent = n > 99 ? '99+' : String(n); d.hidden = !n;
+  $('advBtn').title = 'ATCSCC advisories, last 24 h (FAA SWIM via relay)' + (n ? ` · ${n} unread` : '');
+  const mr = $('advMarkAll'); if(mr) mr.disabled = !n;
+}
+function advMarkRead(keys){
+  if(!advRead) advRead = new Set();
+  keys.forEach(k => advRead.add(k));
+  const live = new Set(advAll.map(advKey)); for(const k of advRead) if(!live.has(k)) advRead.delete(k);   // keep only the last 24 h
+  advReadSave(); advBadge();
+}
 async function advFetch(){
   const base = relayUrl();
   if(!base){ advErr = 'Turn on the relay (Source → Use relay) to see advisories.'; return false; }
@@ -3735,6 +3864,8 @@ async function advFetch(){
     const known = new Set(advAll.map(advKey)), fresh = advAll.length ? list.filter(a => !known.has(advKey(a))) : [];
     if(advSeen === null) advSeen = new Set(list.map(advKey)); else list.forEach(a => { const k = advKey(a); if(!advSeen.has(k)){ advSeen.add(k); advFresh.add(k); } });
     advAll = list; advErr = ''; advLast = new Date().toISOString().slice(11, 16) + 'Z';
+    if(!advRead){ advRead = new Set(list.map(advKey)); advReadSave(); }   // first time: today's backlog counts as read
+    advBadge();
     advNotifyNew(fresh, list);
     return true;
   }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
@@ -3751,7 +3882,6 @@ function advNotifyNew(fresh, list){
   const newer = list.filter(a => a.sent > seen);
   if(list.length) advSave({ seen: list[list.length - 1].sent });
   if(!seen) return;
-  if(newer.length && !$('advDlg').open) $('advDot').hidden = false;
   if(!$('advNotify').checked || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   for(const a of newer.filter(advMatchNotify).slice(-5)){
     try{
@@ -3767,21 +3897,26 @@ function advRender(openKey){
   if(!$('advOld').checked) l = [...l].reverse();
   const tm = t => t ? t.slice(5, 16).replace('T', ' ') + 'Z' : '';
   $('advMeta').innerHTML = advErr ? `<b class="no">${esc(advErr)}</b>` : `${advAll.length} in 24 h · checked ${esc(advLast)}`;
-  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
+  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
   if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
+  $('advList').querySelectorAll('details.adv').forEach(d => {
+    const key = d.dataset.k;
+    if(d.open && d.classList.contains('unread')){ d.classList.remove('unread'); advMarkRead([key]); }
+    d.addEventListener('toggle', () => { if(d.open && d.classList.contains('unread')){ d.classList.remove('unread'); advMarkRead([key]); } });
+  });
+  advBadge();
   // New advisories flash once, the first time they are on screen with the window open.
   if($('advDlg').open && advFresh.size) $('advList').querySelectorAll('details.adv').forEach(d => { if([...advFresh].some(k => k === d.dataset.k && advFresh.delete(k))) d.classList.add('advnew'); });
 }
 async function advOpen(openKey){
   if(!$('advDlg').open) $('advDlg').showModal();
-  $('advDot').hidden = true;
   if(!advAll.length || !openKey) await advFetch();
   advRender(openKey);
 }
 function advSchedule(){
   clearTimeout(advTimer);
-  if(!$('advNotify').checked && !$('advDlg').open) return;
+  if(!$('advNotify').checked && !$('advDlg').open && !relayUrl()) return;   // the unread count updates in the background while the relay is on
   advTimer = setTimeout(async () => { await advFetch(); if($('advDlg').open) advRender(); advSchedule(); }, $('advDlg').open ? 30000 : 60000);
 }
 $('advBtn').onclick = () => { advOpen(); advSchedule(); };
@@ -3790,6 +3925,7 @@ $('advDlg').addEventListener('click', e => { if(e.target === $('advDlg')){ $('ad
 $('advQ').addEventListener('input', () => advRender());
 $('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $('advMeta').textContent = 'Checking…'; await advFetch(); advRender(); b.disabled = false; advSchedule(); };
 $('advKind').onchange = () => advRender();
+$('advMarkAll').onclick = () => { advMarkRead(advAll.map(advKey)); advRender(); };
 $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(); };
 $('advNotifyWhat').onchange = () => advSave({ what: $('advNotifyWhat').value });
 $('advNotify').onchange = async () => {
@@ -3805,7 +3941,7 @@ $('advNotify').onchange = async () => {
   $('advOld').checked = !!st.old; $('advNotifyWhat').value = st.what || 'all';
   $('advNotify').checked = !!st.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   if(typeof Notification === 'undefined'){ $('advNotify').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
-  if($('advNotify').checked) setTimeout(async () => { await advFetch(); advSchedule(); }, 3000);
+  setTimeout(async () => { if($('advNotify').checked || relayUrl()){ await advFetch(); advSchedule(); } }, 3000);
 })();
 function popTab(which){
   const t = which === 'twr';
@@ -3825,11 +3961,12 @@ $('popTabAtis').onclick = () => popTab('atis');
 $('twrGo').onclick = () => twrRender($('twrApt').value);
 $('twrApt').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); twrRender($('twrApt').value); } };
 $('twrDisc').textContent = TWR_DISCLAIMER;
-$('twrSrc').innerHTML = `Source: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${esc(TWR_DATA.eff)}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out, update this file.</b>' : ''}`;
+const twrSrcShow = () => $('twrSrc').innerHTML = `Source: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${esc(TWR_DATA.eff)}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${esc(TWR_DATA.eff)} (${Object.keys(TWR).length} towers).${twrStale() ? ' <b class="no">Out of date: a newer FAA cycle is out (turn on the SWIM relay and it updates automatically).</b>' : ''}`;
+twrSrcShow();
 
 // ---- D-ATIS (atis.info, a third-party feed of the FAA's D-ATIS text; allows requests from other sites) ----
 const DATIS_API = 'https://atis.info/api/';
-const DATIS_ICAO = Object.fromEntries(Object.entries(TWR_DATA.alias).map(([icao, lid]) => [lid, icao]));   // ANC -> PANC, SJU -> TJSJ
+let DATIS_ICAO = Object.fromEntries(Object.entries(TWR_DATA.alias).map(([icao, lid]) => [lid, icao]));   // ANC -> PANC, SJU -> TJSJ
 // US airports with D-ATIS, as listed on atis.info (Dec 2026). Shown A-Z; airports you load often move to the top.
 const DATIS_APTS = ('ATL Atlanta|DFW Dallas-Fort Worth|DEN Denver|ORD Chicago O\'Hare|LAX Los Angeles|JFK New York JFK|LAS Las Vegas|MCO Orlando|MIA Miami|CLT Charlotte|SEA Seattle|PHX Phoenix|EWR Newark|SFO San Francisco|IAH Houston Bush|BOS Boston|FLL Fort Lauderdale|MSP Minneapolis|LGA New York LaGuardia|DTW Detroit|PHL Philadelphia|SLC Salt Lake City|DCA Washington National|SAN San Diego|BWI Baltimore|TPA Tampa|AUS Austin|IAD Washington Dulles|BNA Nashville|MDW Chicago Midway|HNL Honolulu|DAL Dallas Love|PDX Portland|STL St. Louis|HOU Houston Hobby|SMF Sacramento|MSY New Orleans|RDU Raleigh-Durham|SJC San Jose|SNA Santa Ana|MCI Kansas City|OAK Oakland|SAT San Antonio|RSW Fort Myers|CLE Cleveland|IND Indianapolis|PIT Pittsburgh|CVG Cincinnati|CMH Columbus|DJT West Palm Beach (PBI)|JAX Jacksonville|BUR Burbank|VNY Van Nuys|ONT Ontario|SJU San Juan|ANC Anchorage|ABQ Albuquerque|OMA Omaha|OKC Oklahoma City|MEM Memphis|RNO Reno|ELP El Paso|BDL Hartford|BOI Boise|BUF Buffalo|CHS Charleston|SDF Louisville|MKE Milwaukee|PVD Providence|TUL Tulsa|GSO Greensboro|ALB Albany|LIT Little Rock|HPN White Plains|TEB Teterboro|ADW Andrews')
   .split('|').map(x => { const lid = x.slice(0, 3); return { lid, icao: DATIS_ICAO[lid] || (lid === 'HNL' ? 'PHNL' : 'K' + lid), city: x.slice(4) }; }).sort((a, b) => a.lid.localeCompare(b.lid));
@@ -4143,6 +4280,12 @@ function atisMetar(t, icao){
   const id = /^[A-Z0-9]{4}$/.test(icao || '') ? icao : 'K' + String(icao || '').slice(-3);
   return `${speci ? 'SPECI ' : ''}${id} ${String(d.getUTCDate()).padStart(2, '0')}${tm[1]}${tm[2]}Z ${body}`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.xwCopy'); if(!b) return;
+  if(!b.style.minWidth) b.style.minWidth = b.offsetWidth + 'px';
+  copyTextTo(b.dataset.c).then(() => { b.textContent = '✓ Copied'; }, () => { b.textContent = 'Copy failed'; });
+  setTimeout(() => { b.textContent = b.dataset.l || '📋 Copy'; }, 1500);
+});
 function copyTextTo(txt){
   if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
   const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -4226,7 +4369,26 @@ async function datisLoad(code, box = $('atisOut'), auto = false){
   $('swimOn').addEventListener('change', () => { relayOffNow = ''; try{ localStorage.setItem('edct_swim_on', $('swimOn').checked ? '1' : '0'); }catch{} reset(); });
   swimStateShow();
   if(relayUrl()){ getRelayAll(); nasCache = { t: 0, p: null }; }
+  nasrSync();
+  setInterval(nasrSync, 6 * 3600000);
 })();
+// FAA NASR tables from the relay: switch to them live when they are a newer cycle than the ones in use.
+async function nasrSync(){
+  const base = relayUrl(); if(!base) return;
+  try{
+    const r = await fetch(base.replace(/\/$/, '') + '/nasr', { cache: 'no-store' }); if(!r.ok) return;
+    const d = await r.json();
+    if(!nasrOk(d) || !(d.eff > TWR_DATA.eff)) return;
+    try{ localStorage.setItem(NASR_KEY, JSON.stringify({ eff: d.eff, rwy: d.rwy, twr: d.twr })); }catch{}
+    RWY_DATA = d.rwy; RWY_IDX = null; RWY_EFF_STR = d.eff; RWY_EFF = Date.parse(d.eff + 'T09:01:00Z');
+    TWR_DATA = { ...d.twr, eff: d.eff }; TWR_EFF = RWY_EFF;
+    for(const k in TWR) delete TWR[k];
+    for(const [h, ids] of Object.entries(TWR_DATA.hrs)) for(const id of ids.split(' ')) TWR[id] = h;
+    DATIS_ICAO = Object.fromEntries(Object.entries(TWR_DATA.alias).map(([icao, lid]) => [lid, icao]));
+    twrSrcShow();
+    if($('xwDlg').open) xwInit();
+  }catch(e){}
+}
 const lastAtis = () => { try{ return localStorage.getItem('edct_atis_apt') || ''; }catch{ return ''; } };
 $('atisBtn').onclick = () => { $('atisDlg').showModal(); if(!$('atisApt').value) $('atisApt').value = lastAtis(); softFocus($('atisApt')); };
 $('atisClose').onclick = () => $('atisDlg').close();
