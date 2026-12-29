@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.47">
+<meta name="app-version" content="2.6.48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -478,10 +478,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.47';
+const APP_VERSION = '2.6.48';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.48', date: '2026-12-28', notes: [ 'The release timer stops soon after departure: flights with a p-time are checked with the relay at every refresh (every 10 min), including manual entries with an arrival airport. Main and beta are the same build again.' ] },
   { v: '2.6.47', date: '2026-12-28', notes: [ 'Add flight: the arrival airport is required again for now, because searching for it could read every FAA AADC airport. (Manual entries can still leave it blank.)' ] },
   { v: '2.6.45', date: '2026-12-28', notes: [ 'Quick select no longer scans the FAA AADC airports when the page opens. Press ↻ to scan. The scan stops if the FAA stops answering.' ] },
   { v: '2.6.43', date: '2026-12-28', notes: [ 'Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.' ] },
@@ -1213,7 +1214,7 @@ function statusPill(r){
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
-  if(!res.found && res.swim && res.swim.etdType === 'A') return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
+  if(!res.cancelled && res.swim && res.swim.etdType === 'A' && !(res.found && res.etdType === 'A')) return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
@@ -1248,16 +1249,29 @@ function relClaim(id){
     m[id] = now; localStorage.setItem('edct_relnote', JSON.stringify(m)); return true;
   }catch{ return true; }
 }
-// Last look before alerting: has the flight left since the list was refreshed? One quick request to the relay; if it
-// can't say, the alert goes out as usual.
+// Asks the relay whether this release's flight has left. Returns the departed leg, or null (not left, or relay can't say).
+// Only legs with an actual departure count, so a later flight with the same number can't hide one that already landed.
+async function relLeg(r, pi){
+  if(!r.arr) return null;
+  const legs = await swimLegs(r.callsign); if(!legs) return null;
+  return swimPick(legs.filter(l => l && l.etd && l.etd.type === 'ACTUAL' && Date.parse(l.etd.time) > pi - 6 * 3600000), r.callsign, depOf(r), r.arr);
+}
+const withSwim = (x, w) => ({...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w}});
+// Runs with every refresh: stops the timer of flights that have left, without waiting for the FAA AADC to show it.
+async function checkDeparted(){
+  const now = Date.now(), due = getRecent().filter(r => {
+    const p = pInst(r);
+    return p != null && r.arr && now > p - 3600000 && now < p + 12 * 3600000 && !(r.res && r.res.cancelled) && !hasLeft(r);
+  });
+  const left = new Map();
+  await Promise.all(due.map(async r => { const p = pInst(r), w = await relLeg(r, p); if(w) left.set(keyOf(r), {p, w}); }));
+  if(!left.size) return;
+  putRecent(getRecent().map(x => { const d = left.get(keyOf(x)); return d && pInst(x) === d.p ? withSwim(x, d.w) : x; }));
+}
+// Last look before alerting: has the flight left since the list was refreshed? If the relay can't say, the alert goes out as usual.
 async function relAlert(r, pi){
-  if(!r.manual || r.arr){
-    const w = swimPick(await swimLegs(r.callsign), r.callsign, depOf(r), r.arr);
-    if(w && w.etdType === 'A' && w.etd > pi - 6 * 3600000){
-      putRecent(getRecent().map(x => keyOf(x) === keyOf(r) ? {...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w, ...(x.res && x.res.found ? { etd: w.etd, etdType: 'A' } : {})}} : x));
-      return;
-    }
-  }
+  const w = await relLeg(r, pi);
+  if(w){ putRecent(getRecent().map(x => keyOf(x) === keyOf(r) ? withSwim(x, w) : x)); return; }
   if(relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
 }
 function checkRelease(){
@@ -1575,7 +1589,9 @@ drawNotifyUi();
 
 async function refreshAll(){
   const list = getRecent().filter(r => !r.manual);   // manual flights are never fetched
-  if(refreshing || !list.length) return;
+  if(refreshing) return;
+  checkDeparted().catch(e => console.error('checkDeparted failed', e));   // relay only; includes manual flights
+  if(!list.length){ lastRefresh = Date.now(); return; }
   refreshing = true; $('refresh').disabled = true; updateStatus();
   try{
     const fetched = new Set();   // force one fresh request per arrival airport this cycle
@@ -1588,7 +1604,7 @@ async function refreshAll(){
     putRecent(current.map(c => {
       let u = updated.find(x => sameQ(x, c)); if(!u) return c;
       if(u.err) u = {...c, err: u.err};             // failed: keep what the list holds now (it may have changed meanwhile)
-      else if(u.res && !u.res.found && c.res && c.res.swim) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
+      else if(u.res && c.res && c.res.swim && c.res.swim.etdType === 'A' && c.res.swim.etd > Date.now() - 20 * 3600000 && pInst(c) != null && hasLeft({...c, res: {swim: c.res.swim}})) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
       try{ return evaluateChange(c, u); }catch(e){ console.error('evaluateChange failed', e); return u; }
     }));
   }catch(e){ console.error('refreshAll failed', e); }
