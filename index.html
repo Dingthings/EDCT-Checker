@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.60">
+<meta name="app-version" content="2.6.62">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -518,9 +518,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.60';
+const APP_VERSION = '2.6.62';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.62', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
   { v: '2.6.60', date: '2026-12-29', notes: [ 'Advisories: Volcanic labels are green, so they stand out from GDP.', 'Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.', 'Source box: the relay status sits on the same line as its checkbox.', 'Fixed: the date next to the version number was stuck on 2026-12-10.' ] },
   { v: '2.6.58', date: '2026-12-29', notes: [ 'Advisories: the notification choices have the same colored labels as the list.' ] },
   { v: '2.6.56', date: '2026-12-29', notes: [ 'Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.', 'Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.', 'Notifications: the minute boxes show when a new value needs Enter, and confirm when it is saved.', 'Ground stop is shortened to GS in the advisory types and Quick select.' ] },
@@ -1654,10 +1655,27 @@ let nTestFlip = false;
     location.href = u.toString();
   };
 })();
+// Easter egg: each test uses an airline that no longer flies, on a US route it used to fly. Flight numbers are made up.
+const RETRO = [
+  ['Pan Am', 'PAA', 'JFK-MIA', 'SFO-HNL', 'LAX-HNL'], ['Northwest', 'NWA', 'DTW-MSP', 'MSP-SEA', 'MEM-DTW'],
+  ['TWA', 'TWA', 'STL-JFK', 'JFK-LAX', 'STL-LAX'], ['Continental', 'COA', 'EWR-IAH', 'IAH-DEN', 'CLE-EWR'],
+  ['Eastern', 'EAL', 'BOS-LGA', 'LGA-DCA', 'ATL-MIA'], ['Braniff', 'BNF', 'DFW-HNL', 'DAL-HOU'],
+  ['Pacific Southwest', 'PSA', 'SAN-SFO', 'LAX-SFO'], ['Western', 'WAL', 'SLC-LAX', 'LAX-SEA'],
+  ['National', 'NAL', 'MIA-JFK', 'MIA-LAX'], ['Piedmont', 'PAI', 'CLT-LGA', 'BWI-CLT'],
+  ['US Airways', 'USA', 'CLT-PHL', 'PIT-PHL'], ['America West', 'AWE', 'PHX-LAS', 'PHX-LAX'],
+  ['Aloha', 'AAH', 'HNL-OGG', 'HNL-ITO'], ['Ozark', 'OZA', 'STL-ORD'],
+  ['AirTran', 'TRS', 'ATL-MCO', 'ATL-BWI'], ['Virgin America', 'VRD', 'SFO-LAX', 'SFO-JFK']
+];
+let retroLeft = [];
+function retroFlight(){
+  if(!retroLeft.length) retroLeft = RETRO.map((x, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);   // every airline once before any repeats
+  const [name, code, ...routes] = RETRO[retroLeft.pop()], [dep, arr] = routes[Math.floor(Math.random() * routes.length)].split('-');
+  return { name, id: code + (610 + Math.floor(Math.random() * 80)), dep, arr };
+}
 $('nTest').onclick = () => {
-  const later = !(nTestFlip = !nTestFlip);
-  alertUser(later ? 'ETD LATER by 25 min - TEST123 DTW→EWR' : 'ETD EARLIER by 30 min - TEST123 DTW→EWR',
-    later ? 'New ETD 1425Z, was 1400Z' : 'New ETD 1330Z, was 1400Z', 'edct-test', later ? 'later' : 'earlier', true);
+  const later = !(nTestFlip = !nTestFlip), f = retroFlight();
+  alertUser(`TEST - ETD ${later ? 'LATER by 25' : 'EARLIER by 30'} min - ${f.id} ${f.dep}→${f.arr}`,
+    `${later ? 'New ETD 1425Z, was 1400Z' : 'New ETD 1330Z, was 1400Z'} · ${f.name}`, 'edct-test', later ? 'later' : 'earlier', true);
   $('nState').textContent = 'Test: system notification ' + alertUser.last + '.'; $('nSub').hidden = false;
 };
 drawNotifyUi();

@@ -4,12 +4,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.60** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.61** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.62** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.63** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.63 (2026-12-29)
+- Test notification: press it a few times.
 
 ### v2.6.61 (2026-12-29)
 - Advisories: Volcanic labels are green, so they stand out from GDP.
@@ -58,6 +61,9 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.62 (2026-12-29)
+- Test notification: press it a few times.
+
 ### v2.6.60 (2026-12-29)
 - Advisories: Volcanic labels are green, so they stand out from GDP.
 - Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.
@@ -72,10 +78,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 - Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.
 - Notifications: the minute boxes show when a new value needs Enter, and confirm when it is saved.
 - Ground stop is shortened to GS in the advisory types and Quick select.
-
-### v2.6.54 (2026-12-29)
-- Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).
-- Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>
