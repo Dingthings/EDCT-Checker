@@ -1,15 +1,18 @@
-# EDCT Flight Lookup
+# DX Toolbox
 
-FAA EDCT / ground delay program lookup with release (p-time) tracking and tower hours.
+FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hours, D-ATIS, wind calculator and ATCSCC advisories.
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.31** | 2026-12-10 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.34** | 2026-12-10 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.35** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.35** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
-## In beta, not yet in main
+## Recent changes in main
+
+### v2.6.35 (2026-12-28)
+- Add flight: Tab moves through the boxes normally again (airline, flight number, departure, arrival, ADD) instead of only switching between airline and flight number.
 
 ### v2.6.34 (2026-12-23)
 - Wind Calculator: when no METAR is available (or the latest is over 75 min old) for an airport with D-ATIS, the METAR is built from the D-ATIS weather, the same text as the D-ATIS window's Copy METAR, labelled "from D-ATIS".
@@ -30,9 +33,5 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 - Hidden darkness slider is now vertical (brighter at the top, darker at the bottom), and the middle of the range no longer looks muddy: the light side dims to a soft grey, the dark side runs from slate to black, and the accent blue and top bar change along with the page.
 - Fixed repeat release-expiry notifications: each p-time now alerts once, even with several tabs open (main, beta, test) or when FAA data for the flight changes; releases that already expired before the page was open no longer pop up.
 
-## Main: v2.6.31 (2026-12-11)
-- Renamed to DX Toolbox.
-- Plane icon for the browser tab and home-screen shortcut.
-
 ---
-<sub>Data: FAA ATCSCC AADC (live), FAA NASR tower hours (built in, 28-day cycle). For reference only, not for operational use. This README is updated with each version.</sub>
+<sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>
