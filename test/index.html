@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.41">
+<meta name="app-version" content="2.6.50">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -38,7 +38,7 @@ header .ic{font-size:16px;line-height:1;display:inline-block}
   /* One column: Add flight, then flight details and the Flights list, then Notifications, Source */
   .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .layout>.col{display:contents}
-  .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-notif{order:6}.c-src{order:7}.c-diag{order:8}.c-ver{order:9}
+  .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-notif{order:6}.c-src{order:7}.c-ver{order:9}
   /* Shorter flight details card */
   #out .card{padding:12px;font-size:13.5px}
   #out .kv td,#out td{padding:5px 6px}
@@ -177,6 +177,14 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 .xwT td.xno{background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .xwT td span{font-size:12px}
 @media (max-width:560px){.xwT .xwLW{font-size:11px;padding:3px 4px}}
+dialog#helpDlg{border:0;padding:0;background:transparent;width:min(760px,96vw);max-height:92vh;color:var(--fg)}
+dialog#helpDlg::backdrop{background:rgba(0,0,0,.45)}
+#helpDlg details{border-top:1px solid var(--line);padding:9px 0}
+#helpDlg summary{font-weight:700}
+#helpDlg ol,#helpDlg ul{margin:6px 0;padding-left:22px}#helpDlg li{margin:4px 0}#helpDlg p{margin:6px 0}
+#helpDlg h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 6px}
+#helpDlg code{background:var(--hover);border-radius:4px;padding:1px 5px;user-select:all}
+#hStat{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#hStat>span{flex:1 1 220px}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
 dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#atisDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg);overflow:visible}
@@ -298,6 +306,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <button id="atisBtn" type="button" title="Current D-ATIS"><span class="ic">📻</span><span class="hl">&nbsp;D-ATIS</span></button>
   <button id="xwBtn" type="button" title="Crosswind / tailwind check of every runway against METAR / TAF"><span class="ic">💨</span><span class="hl">&nbsp;Wind Calc</span></button>
   <button id="advBtn" type="button" title="ATCSCC advisories, last 24 h (FAA SWIM via relay)"><span class="ic">📋</span><span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
+  <button id="helpBtn" type="button" title="Help: notifications and how to use each feature"><span class="ic">❓</span><span class="hl">&nbsp;Help</span></button>
   </span>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
@@ -338,7 +347,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <button class="btn" id="nEnable" type="button">🔔 Enable</button>
       <button class="btn" id="nTest" type="button">Test</button>
     </div>
-    <div class="small" id="nState" style="margin:6px 0"></div>
+    <div class="small" id="nState" style="margin:6px 0 2px"></div>
+    <div class="small" style="margin:0 0 6px"><a href="#" id="nHelp" style="color:var(--pri)">How to turn on notifications</a></div>
     <label class="inl" style="margin-bottom:6px"><input id="nOn" type="checkbox" checked style="width:auto"> Alerts on</label><br>
     <label class="inl">EDCT moves ≥ <input id="nThresh" type="number" min="1" max="240" step="1" value="15" style="width:68px;padding:4px 6px;font-size:14px"> min</label><br>
     <label class="inl" style="margin-top:6px"><input id="nIssued" type="checkbox" checked style="width:auto"> EDCT issued / removed</label><br>
@@ -352,19 +362,20 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <p class="warnline" style="margin:6px 0">Always confirm departure time with the airline / ATC.</p>
     <details><summary>Data sources</summary>
     <dl>
-      <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a>, read live every 10 min. FAA SWIM (relay) finds the arrival airport and fills in times AADC does not have.</dd>
+      <dt>Flights &amp; EDCTs</dt><dd>FAA SWIM (relay) first. <a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a> is the backup when SWIM cannot say.</dd>
       <dt>Ground delay programs</dt><dd>FAA NAS Status (through the relay), else AADC.</dd>
       <dt>Tower hours / runways</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
       <dt>D-ATIS</dt><dd>FAA SWIM (relay), else <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not official).</dd>
       <dt>METAR / TAF</dt><dd>aviationweather.gov (relay), else Iowa Mesonet / NWS.</dd>
       <dt>Time zones</dt><dd>mwgg/Airports (IANA), built in.</dd>
     </dl>
-    <p>Times are runway times (wheels-off / wheels-on), not gate times. FAA CDM airlines (e.g. United and its regionals) get EDCTs privately; for them only the controlled arrival time (CTA) is public.</p>
+    <p>Times are runway times (wheels-off / wheels-on), not gate times. When the data comes from AADC, some airlines&#39; flights show only a controlled arrival time (CTA), not the EDCT.</p>
+    </details>
+    <details style="margin-top:8px"><summary>Connection test</summary>
+    <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
+    <pre id="diagOut" style="white-space:pre-wrap;margin:0;font-size:12px"></pre>
     </details>
   </div>
-  <div class="card small c-diag"><details><summary>Connection test (FAA data sources)</summary>
-    <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
-    <pre id="diagOut" style="white-space:pre-wrap;margin:0;font-size:12px"></pre></details></div>
 
   <div class="card small c-ver"><details><summary>Version <span id="ver2"></span> · changelog</summary><div id="changelog"></div></details></div>
 </div>
@@ -439,6 +450,81 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div id="advList"></div>
   <div class="small" style="margin-top:8px">Source: ATCSCC advisories from FAA SWIM (TFMS) through the relay, last 24 hours. Official list: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a>.</div>
 </div></dialog>
+<dialog id="helpDlg"><div class="card" style="margin:0">
+  <div class="dhead"><h2 style="margin:0">Help</h2><button class="x" id="helpClose" type="button" title="Close">×</button></div>
+  <p class="warnline">For reference only. Always confirm EDCTs and departure times with the airline / ATC.</p>
+
+  <h3 id="hNotif">Turn on notifications</h3>
+  <div id="hStat"><span id="hState"></span><button class="btn" id="hEnable" type="button">🔔 Enable</button><button class="btn" id="hTest" type="button">Send a test</button></div>
+  <details id="hEdge"><summary>Microsoft Edge</summary>
+    <ol><li>Click <b>🔔 Enable</b> above, then <b>Allow</b> when Edge asks.</li>
+    <li>No question appeared? Look for a <b>bell icon</b> in the address bar, click it and allow.</li>
+    <li>Blocked before? Click the <b>lock icon</b> left of the web address. Under <b>Permissions for this site</b>, set <b>Notifications</b> to <b>Allow</b>, then reload the page.</li>
+    <li>Click <b>Send a test</b>. A notification should pop up.</li></ol>
+    <p><b>Keep Edge from putting the page to sleep</b> (a sleeping tab cannot alert you): <b>… menu → Settings → System and performance → Performance → Always keep these sites active → Add site</b>, then enter <code class="hSite"></code></p>
+  </details>
+  <details id="hChrome"><summary>Google Chrome</summary>
+    <ol><li>Click <b>🔔 Enable</b> above, then <b>Allow</b> when Chrome asks.</li>
+    <li>No question appeared? Look for a <b>bell icon</b> in the address bar, click it and allow.</li>
+    <li>Blocked before? Click the <b>site information icon</b> left of the web address, turn on <b>Notifications</b>, then reload the page.</li>
+    <li>Click <b>Send a test</b>. A notification should pop up.</li></ol>
+    <p><b>Keep Chrome from putting the page to sleep</b> (a sleeping tab cannot alert you): <b>⋮ menu → Settings → Performance → Always keep these sites active → Add</b>, then enter <code class="hSite"></code></p>
+  </details>
+  <details><summary>Allowed, but nothing pops up</summary>
+    <ul><li><b>Windows:</b> Settings → System → Notifications. Turn notifications on, make sure your browser is on in the list, and turn off <b>Do not disturb</b>.</li>
+    <li><b>Mac:</b> System Settings → Notifications → your browser → allow. Check that a Focus is not on.</li>
+    <li><b>The page must stay open</b> in a tab. It can be in the background or minimized, but closing it stops all alerts.</li>
+    <li>Chrome does not show notifications in Incognito. Phones may not support them for this page.</li>
+    <li>On a work computer, your IT department may block them.</li>
+    <li>Alerts always show at the top of this page too, even without notifications.</li></ul>
+  </details>
+  <details><summary>What you can be alerted about</summary>
+    <ul><li><b>EDCT issued or removed</b>, and <b>EDCT moves</b> by at least the minutes you set.</li>
+    <li><b>Release expiring:</b> warns before a release runs out, 2 hours after its p-time.</li>
+    <li><b>FAA advisories:</b> turned on separately. Open <b>Advisories</b>, tick <b>🔔 Notify me</b> and choose which ones.</li></ul>
+    <p>Change the first two in the <b>Notifications</b> box on the main page.</p>
+  </details>
+
+  <h3>Using the site</h3>
+  <details><summary>Add and track flights</summary>
+    <ul><li><b>By flight number:</b> airline (UAL or UA), flight number, Enter. Departure and arrival are optional. If the flight is not found, add the arrival airport.</li>
+    <li><b>By aircraft:</b> a tail number or full callsign, like N123AB or EJA456.</li>
+    <li><b>Manual:</b> tracks a release only, with no EDCT lookup.</li>
+    <li>The list updates every 10 minutes while the page is open. <b>Force refresh</b> updates it now.</li>
+    <li>Click a flight for details, drag <b>⋮⋮</b> to reorder, use <b>Sort</b>, or press <b>×</b> to remove it.</li></ul>
+  </details>
+  <details><summary>Read EDCTs and statuses</summary>
+    <ul><li><b>EDCT:</b> the departure is controlled. All times are Zulu and are runway times, not gate times.</li>
+    <li><b>CTA:</b> controlled arrival time at the destination.</li>
+    <li><b>▲ / ▼:</b> the EDCT moved later or earlier. Click it to mark it as seen.</li>
+    <li><b>A · Actual:</b> the flight has departed.</li>
+    <li><b>SWIM · EDCT ?:</b> times are known, but not whether there is an EDCT. Check with the airline / ATC.</li>
+    <li>For the other letters, open <b>Key</b> under the flight list.</li></ul>
+  </details>
+  <details><summary>Track a release (p-time)</summary>
+    <ul><li>Type the p-time (UTC, HHMM) in the box by the flight number. It shows how long ago that was.</li>
+    <li>The flight number turns yellow when the release is about to expire. You choose how many minutes before in <b>Notifications</b>.</li>
+    <li>The timer stops once the flight is known to have departed. That takes up to 10 minutes. Manual entries need an arrival airport for this.</li></ul>
+  </details>
+  <details><summary>🗼 Tower hours</summary><ul><li>Enter an airport to see its tower hours.</li><li><b>⧉ Pop out</b> opens a small window with Tower hours and D-ATIS tabs.</li></ul></details>
+  <details><summary>📻 D-ATIS</summary><ul><li>Pick or type an airport and press <b>Get ATIS</b>.</li><li><b>Highlight runways</b> marks the runways in use.</li><li><b>⧉ Pop out</b> keeps the ATIS in its own small window.</li></ul></details>
+  <details><summary>💨 Wind Calc</summary>
+    <ul><li>Enter one or more airports, like <b>DEN COS APA</b>, to see the crosswind and tailwind on each runway.</li>
+    <li>Set your own crosswind, tailwind, runway length and width limits. <b>Use gusts</b> counts the gust.</li>
+    <li>Enter an <b>ETA</b> to check the TAF for that time, or a <b>Manual wind</b> like 27015G25.</li>
+    <li>You can copy the METAR and TAF. A warning shows if the METAR is missing something.</li></ul>
+  </details>
+  <details><summary>📋 Advisories</summary>
+    <ul><li>FAA Command Center advisories from the last 24 hours. The header shows a marker when there are unread ones.</li>
+    <li>Search by airport, word or number, or filter by type. <b>✓ Mark all read</b> clears the marker.</li></ul>
+  </details>
+  <details><summary>Where the data comes from, and what to do if it stops</summary>
+    <ul><li><b>Use SWIM relay</b> in the <b>Source</b> box should be on. It supplies the live FAA data: EDCTs, D-ATIS and advisories.</li>
+    <li>If the relay is off or down, flights fall back to FAA AADC and some features have less data.</li>
+    <li>To find a problem, open <b>Source → Connection test → Run test</b>.</li>
+    <li>Your flight list and settings are saved in this browser only.</li></ul>
+  </details>
+</div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
   <div class="row2"><input id="xwApts" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Airports (e.g. DEN COS APA)" style="flex:1;min-width:0"><button class="btn" id="xwGo" type="button">Check</button></div>
@@ -467,10 +553,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.41';
+const APP_VERSION = '2.6.50';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.50', date: '2026-12-29', notes: [ 'EDCTs now come from FAA SWIM first: the relay reads the flight list of each delay program, airlines included.', 'FAA AADC is only a backup. It is asked when the relay is off or does not know the flight, when the arrival airport has a GDP or ground stop but SWIM has no EDCT for the flight, or when an airspace flow program is active and the relay has no flight list for it.', 'When the EDCT and the current SWIM departure estimate are 5 min or more apart, both are shown.', 'New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.', 'The release timer stops soon after departure for manual entries too, if they have an arrival airport.', 'The connection test is now part of the Source box.' ] },
   { v: '2.6.41', date: '2026-12-28', notes: [ 'Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.' ] },
   { v: '2.6.39', date: '2026-12-28', notes: [ 'Removed Quick select, and with it the scan of every FAA AADC airport on page load.', 'Fixed: a blank arrival now really uses the FAA SWIM flight data from the relay. In 2.6.37 that step never matched, so every search went to the AADC scan.', 'The AADC search is only a fallback now: at most 30 likely airports, two at a time, and it stops as soon as the FAA refuses a request.', 'When AADC has no record of a flight or cannot be read, its times are shown from FAA SWIM, marked "SWIM". SWIM does not say whether a time is controlled, so those rows never count as an EDCT or as no EDCT.' ] },
   { v: '2.6.37', date: '2026-12-28', notes: [ 'The FAA SWIM relay is now on by default on main, beta and test (it was on by default only on beta). If you turned it off yourself before, it stays off until you tick it again.', 'Add flight: the arrival airport is optional. Leave it blank and the flight is searched for: first in the FAA SWIM flight data from the relay (when on), then in FAA arrival data already loaded, then across the FAA AADC airports, most likely first: airports with current programs, arrivals already in your list, the airline\'s hubs, the big hubs, then the rest, stopping as soon as it is found.' ] },
@@ -707,7 +794,7 @@ function setMode(m){
   $('gPtime').classList.toggle('hidden', m!=='manual');
   $('kbHint').classList.toggle('hidden', m!=='flight');
   $('manHint').classList.toggle('hidden', m!=='manual');
-  $('arrLbl').textContent = m === 'manual' ? 'Arrival (optional)' : 'Arrival airport';
+  $('arrLbl').textContent = 'Arrival (optional)';
   $('go').textContent = m === 'manual' ? 'ADD MANUALLY' : 'ADD';
 }
 $('tFlight').onclick = () => { setMode('flight'); $('airline').focus(); };
@@ -833,21 +920,60 @@ function findFlight(j, callsign, dep){
 }
 
 // Returns a plain, storable result object.
-// AADC (one request per arrival airport) decides whether there is an EDCT. When it has no record of the flight, or cannot
-// be read, the times come from FAA SWIM instead (res.swim). SWIM does not tag controlled times, so res.found stays false.
+// FAA SWIM first: the relay has each flight's times and the EDCTs from the delay programs' flight lists. FAA AADC (one
+// request per arrival airport) is only asked when SWIM cannot settle it. If neither knows, the SWIM times are shown
+// with "EDCT ?" (res.swim, res.found stays false).
+// SWIM sends a program's flight list when the program is issued or revised, so the relay can miss one (restart, outage).
+// True = a program may control this flight and SWIM alone cannot rule out an EDCT. Unknown counts as true.
+let ctlCache = { t: 0, p: null };
+function ctlPrograms(fresh){
+  if(ctlCache.p && Date.now() - ctlCache.t < (fresh ? 5000 : 120000)) return ctlCache.p;
+  const base = relayUrl(); if(!base) return Promise.resolve(null);
+  const get = async path => {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    try{ const r = await fetch(base.replace(/\/$/, '') + path, { cache: 'no-store', signal: ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally{ clearTimeout(to); }
+  };
+  const p = Promise.all([get('/advisories'), get('/health')]).then(([adv, h]) => {
+    const last = {};
+    for(const a of adv.slice().sort((x, y) => Date.parse(x.sent) - Date.parse(y.sent))){
+      if(!/^(GDP|GS|AFP|CTOP)$/.test(a.kind) || /PROPOSED/i.test(a.title)) continue;
+      const m = /ADVZY\s+\S+\s+([A-Z0-9]+)/i.exec(a.title || ''), el = (a.airport || (m && m[1]) || '?').toUpperCase();
+      last[a.kind + '|' + el] = { kind: a.kind, el, sent: Date.parse(a.sent), end: Date.parse(a.end), off: /CANCEL|\bCNX\b|\bCNL\b/i.test(a.title) };
+    }
+    const lists = h.edct_lists || {};
+    return Object.values(last).filter(x => !x.off && !(x.end < Date.now()))
+      .map(x => ({ ...x, listed: !!(lists[x.el] && Date.parse(lists[x.el].report) >= x.sent - 30 * 60000) }));
+  }).catch(() => { ctlCache = { t: 0, p: null }; return null; });
+  ctlCache = { t: Date.now(), p }; return p;
+}
+const mayBeCtl = (progs, arr) => !progs || progs.some(x => x.kind === 'GDP' || x.kind === 'GS' ? toLid(x.el) === arr : !x.listed);
 async function check(q, fresh){
+  const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
+  const w = swimPick(legs, q.callsign, q.dep, q.arr), old = getRecent().find(x => sameQ(x, q));
+  const had = !!(old && old.res && old.res.found && ctlOf(old));
+  const gdp = nasOk && isGdp(q.arr, '');
+  if(w && w.knows){
+    const e = w.edct && !w.edct.cancelled ? w.edct : null, gone = w.etdType === 'A';
+    // Settled by SWIM: departed, has an EDCT, or no program that could control it (and it had no EDCT before).
+    if(gone || e || (nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
+  }
   let res;
   try{ res = await checkAadc(q, fresh); if(res.found) return res; }
-  catch(e){
-    const old = getRecent().find(x => sameQ(x, q));
-    if(old && old.res && old.res.found) throw e;          // keep showing the last FAA answer, marked as an error
-    res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp: !!(nasOk && isGdp(q.arr, '')), gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: e.message };
-    res.swim = swimPick(await swimLegs(q.callsign), q.callsign, q.dep, q.arr);
-    if(!res.swim) throw e;
-    return res;
+  catch(err){
+    if(old && old.res && old.res.found) throw err;        // keep showing the last FAA answer, marked as an error
+    if(!w) throw err;
+    res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: err.message };
   }
-  res.swim = swimPick(await swimLegs(q.callsign), q.callsign, q.dep, q.arr);
+  res.swim = w;
   return res;
+}
+function swimRes(q, w, e, gdp){
+  const ctd = e ? Date.parse(e.ctd) : 0, cta = e ? Date.parse(e.cta) : 0;
+  return { checked: Date.now(), src: 'SWIM', stale: false, dataTime: w.updated || Date.now(), program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: 'nas', aptName: q.arr, found: true,
+    fuzzy: w.acid !== q.callsign && fltCore(w.acid) !== q.callsign, acid: w.acid, major: '', type: w.type, origin: w.dep, dest: w.arr, center: '',
+    etd: ctd || w.etd || null, etdType: ctd ? 'C' : w.etdType, eta: cta || w.eta || null, etaType: cta ? 'C' : w.etaType, cancelled: false,
+    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report), exempt: !!e.exempt, now: w.etd && Math.abs(w.etd - ctd) >= 5 * 60000 ? w.etd : null } : null };
 }
 const swimNote = res => res.aadcErr ? 'FAA AADC could not be read, so an EDCT cannot be ruled out' : res.stale && !res.gdp ? 'no ATC program at the arrival airport' : 'not in FAA AADC, so an EDCT would not show here';
 const swimLine = (q, res) => `${q.callsign} ${res.swim.dep}→${res.swim.arr} (SWIM times; ${swimNote(res)})`;
@@ -930,15 +1056,16 @@ function renderDetail(q, res){
   if(res.cancelled) banner = '<div class="banner b-bad">Flight shows cancelled</div>';
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
-  else banner = '<div class="banner b-ok">No ATC control shown in FAA arrival demand data</div>';
+  else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">From the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list sent ${fmtHM(new Date(res.ctl.report))}${res.ctl.exempt ? ' · exempt flight' : ''}.${res.ctl.now ? ` <b class="no">SWIM now estimates departure ${fmtHM(new Date(res.ctl.now))}: the EDCT may have been revised, confirm it.</b>` : ''}</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
       <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(res.acid)}</span>${res.major && res.major !== res.acid.slice(0,3) ? ` <span class="small">for ${esc(res.major)}</span>`:''}</td></tr>
-      <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
+      <tr><td>Aircraft · route</td><td>${res.type ? esc(res.type) + ' · ' : ''}${esc(res.origin)} → ${esc(res.dest)} ${res.center ? `<span class="small">(dep. center ${esc(res.center)})</span>` : ''}</td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
-      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
+      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
 $('out').addEventListener('click', e => {
@@ -1025,7 +1152,7 @@ function swimPick(legs, callsign, dep, arr){
   const all = (legs || []).filter(l => l && l.arr && l.dep).map(l => ({
     acid: l.acid, dep: swimApt(l.dep), arr: swimApt(l.arr), status: String(l.status || '').toUpperCase(), type: l.type || '',
     etd: ms(l.etd), etdType: SWIM_TYPE[l.etd && l.etd.type] || '', eta: ms(l.eta), etaType: SWIM_TYPE[l.eta && l.eta.type] || '',
-    t: ms(l.etd) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000
+    t: ms(l.etd) || (l.edct && Date.parse(l.edct.ctd)) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000, knows: 'edct' in l, edct: l.edct || null
   })).filter(l => (!dep || l.dep === dep) && (!arr || l.arr === arr));
   const over = l => /COMPLETED|CANCEL/.test(l.status) || l.etaType === 'A';
   const live = all.filter(l => !over(l) && l.t < now + 30 * 3600000 && l.t > now - (l.etdType === 'A' ? 20 : 6) * 3600000)
@@ -1221,7 +1348,7 @@ function statusPill(r){
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
-  if(!res.found && res.swim && res.swim.etdType === 'A') return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
+  if(!res.cancelled && res.swim && res.swim.etdType === 'A' && !(res.found && res.etdType === 'A')) return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
   if(!res.found && res.swim && !(res.stale && !res.gdp)) return `<span class="pill p-none" title="Times from FAA SWIM: ${esc(swimNote(res))}">SWIM · EDCT ?</span>`;
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
@@ -1257,16 +1384,29 @@ function relClaim(id){
     m[id] = now; localStorage.setItem('edct_relnote', JSON.stringify(m)); return true;
   }catch{ return true; }
 }
-// Last look before alerting: has the flight left since the list was refreshed? One quick request to the relay; if it
-// can't say, the alert goes out as usual.
+// Asks the relay whether this release's flight has left. Returns the departed leg, or null (not left, or relay can't say).
+// Only legs with an actual departure count, so a later flight with the same number can't hide one that already landed.
+async function relLeg(r, pi){
+  if(!r.arr) return null;
+  const legs = await swimLegs(r.callsign); if(!legs) return null;
+  return swimPick(legs.filter(l => l && l.etd && l.etd.type === 'ACTUAL' && Date.parse(l.etd.time) > pi - 6 * 3600000), r.callsign, depOf(r), r.arr);
+}
+const withSwim = (x, w) => ({...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w}});
+// Runs with every refresh: stops the timer of flights that have left, without waiting for the FAA AADC to show it.
+async function checkDeparted(){
+  const now = Date.now(), due = getRecent().filter(r => {
+    const p = pInst(r);
+    return p != null && r.arr && now > p - 3600000 && now < p + 12 * 3600000 && !(r.res && r.res.cancelled) && !hasLeft(r);
+  });
+  const left = new Map();
+  await Promise.all(due.map(async r => { const p = pInst(r), w = await relLeg(r, p); if(w) left.set(keyOf(r), {p, w}); }));
+  if(!left.size) return;
+  putRecent(getRecent().map(x => { const d = left.get(keyOf(x)); return d && pInst(x) === d.p ? withSwim(x, d.w) : x; }));
+}
+// Last look before alerting: has the flight left since the list was refreshed? If the relay can't say, the alert goes out as usual.
 async function relAlert(r, pi){
-  if(!r.manual || r.arr){
-    const w = swimPick(await swimLegs(r.callsign), r.callsign, depOf(r), r.arr);
-    if(w && w.etdType === 'A' && w.etd > pi - 6 * 3600000){
-      putRecent(getRecent().map(x => keyOf(x) === keyOf(r) ? {...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w, ...(x.res && x.res.found ? { etd: w.etd, etdType: 'A' } : {})}} : x));
-      return;
-    }
-  }
+  const w = await relLeg(r, pi);
+  if(w){ putRecent(getRecent().map(x => keyOf(x) === keyOf(r) ? withSwim(x, w) : x)); return; }
   if(relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
 }
 function checkRelease(){
@@ -1354,7 +1494,7 @@ function drawRecent(){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
+        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}${res.ctl && res.ctl.now ? `<br><span class="small" title="The EDCT may have been revised since the program's flight list was sent">SWIM now estimates ${hhmmZ(new Date(res.ctl.now))}</span>` : ''}`;
     }
     else if(res && res.swim && res.swim.etd){
       dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
@@ -1587,7 +1727,9 @@ drawNotifyUi();
 
 async function refreshAll(){
   const list = getRecent().filter(r => !r.manual);   // manual flights are never fetched
-  if(refreshing || !list.length) return;
+  if(refreshing) return;
+  checkDeparted().catch(e => console.error('checkDeparted failed', e));   // relay only; includes manual flights
+  if(!list.length){ lastRefresh = Date.now(); return; }
   refreshing = true; $('refresh').disabled = true; updateStatus();
   try{
     const fetched = new Set();   // force one fresh request per arrival airport this cycle
@@ -1600,6 +1742,7 @@ async function refreshAll(){
     putRecent(current.map(c => {
       let u = updated.find(x => sameQ(x, c)); if(!u) return c;
       if(u.err) u = {...c, err: u.err};             // failed: keep what the list holds now (it may have changed meanwhile)
+      else if(u.res && c.res && c.res.swim && c.res.swim.etdType === 'A' && c.res.swim.etd > Date.now() - 20 * 3600000 && pInst(c) != null && hasLeft({...c, res: {swim: c.res.swim}})) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
       try{ return evaluateChange(c, u); }catch(e){ console.error('evaluateChange failed', e); return u; }
     }));
   }catch(e){ console.error('refreshAll failed', e); }
@@ -3427,6 +3570,25 @@ function twrRender(code){
 }
 // Full site: Tower hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
+// ---- Help ----
+function helpDraw(){
+  const p = notifySupported ? Notification.permission : 'none';
+  $('hState').innerHTML = p === 'granted' ? '✅ <b>Notifications are allowed</b> in this browser.' : p === 'denied' ? '⛔ <b>Notifications are blocked.</b> Follow the steps for your browser.' : p === 'none' ? 'This browser has no notifications. Alerts show on the page.' : '<b>Notifications are not on yet.</b>';
+  $('hEnable').hidden = p !== 'default';
+}
+function helpOpen(notif){
+  const edge = /\bEdg/.test(navigator.userAgent), chrome = !edge && /\bChrome\//.test(navigator.userAgent);
+  $('hEdge').open = edge; $('hChrome').open = chrome;
+  document.querySelectorAll('.hSite').forEach(e => { e.textContent = location.hostname || 'this site'; });
+  helpDraw(); $('helpDlg').showModal(); $('helpDlg').scrollTop = 0;
+  if(notif) $('hNotif').scrollIntoView({ block: 'start' });
+}
+$('helpBtn').onclick = () => helpOpen(false);
+$('nHelp').onclick = e => { e.preventDefault(); helpOpen(true); };
+$('hEnable').onclick = async () => { await $('nEnable').onclick(); helpDraw(); };
+$('hTest').onclick = () => { $('nTest').click(); $('hState').innerHTML = alertUser.last === 'sent' ? '✅ <b>Test sent.</b> Nothing popped up? See “Allowed, but nothing pops up”.' : '⛔ <b>The test could not pop up</b> (' + esc(alertUser.last) + ').'; };
+$('helpClose').onclick = () => $('helpDlg').close();
+$('helpDlg').addEventListener('click', e => { if(e.target === $('helpDlg')) $('helpDlg').close(); });
 $('twrBtn').onclick = () => { $('twrDlg').showModal(); softFocus($('twrApt')); };
 $('twrClose').onclick = () => $('twrDlg').close();
 $('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twrDlg').close(); });
@@ -4473,7 +4635,7 @@ $('timeKey').innerHTML = `<p style="margin:6px 0">The letter before a time (or i
   <table>
     <tr><td><span class="pill p-edct">EDCT</span></td><td>Departure time controlled: an EDCT (C on the departure) or a CTA arrival slot.</td></tr>
     <tr><td><span class="pill p-none">E · Estimated</span></td><td>Not controlled; letter + source of the departure time.</td></tr>
-    <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>Times from FAA SWIM because FAA AADC has no record or could not be read. SWIM does not say whether a time is controlled.</td></tr>
+    <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>Times from FAA SWIM, but neither SWIM nor FAA AADC could say whether the flight has an EDCT.</td></tr>
     <tr><td><span class="pill p-none">Manual</span></td><td>Added by hand, no FAA data; release tracking only.</td></tr>
     <tr><td><span class="pill p-miss">Not found</span></td><td>No FAA arrival record for that callsign / airports (re-checked every 10 min).</td></tr>
     <tr><td><span class="cs rel-exp">UAL123</span></td><td>Yellow flight number: release (2 h after the p-time) is about to expire.</td></tr>
