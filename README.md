@@ -4,12 +4,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.62** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.64** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.65** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.66** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.66 (2026-12-29)
+- No changes. New number so that main (2.6.65) stays below beta and test.
 
 ### v2.6.64 (2026-12-29)
 - Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.
@@ -64,6 +67,10 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.65 (2026-12-29)
+- New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.
+- D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.
+
 ### v2.6.62 (2026-12-29)
 - Test notification: press it a few times.
 
@@ -75,12 +82,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ### v2.6.58 (2026-12-29)
 - Advisories: the notification choices have the same colored labels as the list.
-
-### v2.6.56 (2026-12-29)
-- Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.
-- Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.
-- Notifications: the minute boxes show when a new value needs Enter, and confirm when it is saved.
-- Ground stop is shortened to GS in the advisory types and Quick select.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>

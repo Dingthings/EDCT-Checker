@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.64">
+<meta name="app-version" content="2.6.66">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -589,9 +589,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.64';
+const APP_VERSION = '2.6.66';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.66', date: '2026-12-29', notes: [ 'No changes. New number so that main (2.6.65) stays below beta and test.' ] },
   { v: '2.6.64', date: '2026-12-29', notes: [ 'Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.' ] },
   { v: '2.6.63', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
   { v: '2.6.61', date: '2026-12-29', notes: [ 'Advisories: Volcanic labels are green, so they stand out from GDP.', 'Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.', 'Source box: the relay status sits on the same line as its checkbox.', 'Fixed: the date next to the version number was stuck on 2026-12-10.' ] },

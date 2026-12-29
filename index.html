@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.62">
+<meta name="app-version" content="2.6.65">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -186,6 +186,14 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 .xwT td.xno{background:color-mix(in srgb,var(--bad) 16%,transparent)}
 .xwT td span{font-size:12px}
 @media (max-width:560px){.xwT .xwLW{font-size:11px;padding:3px 4px}}
+dialog#helpDlg{border:0;padding:0;background:transparent;width:min(760px,96vw);max-height:92vh;color:var(--fg)}
+dialog#helpDlg::backdrop{background:rgba(0,0,0,.45)}
+#helpDlg ol{margin:8px 0;padding-left:22px}#helpDlg li{margin:8px 0}#helpDlg p{margin:6px 0}
+#helpDlg h3{font-size:15px;margin:16px 0 4px}#hTabs{margin:2px 0 12px}
+#helpDlg table{width:100%;margin:6px 0}#helpDlg td{vertical-align:top;padding:8px 10px 8px 0;font-size:14px;border-top:1px solid var(--line)}#helpDlg td:first-child{width:30%}#helpDlg tr:first-child td{border-top:0}
+#helpDlg td .btn{margin:6px 4px 0 0}.hPane>h3:first-child{margin-top:4px}.hSeg{display:flex;gap:6px;align-items:center;margin:10px 0}.hSeg .ptab{padding:4px 12px;font-size:13px}
+#helpDlg code{background:var(--hover);border-radius:4px;padding:1px 5px;user-select:all}
+#hStat{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#hStat>span{flex:1 1 220px}
 dialog#clrDlg{border:0;padding:0;background:transparent;width:min(400px,92vw);color:var(--fg)}
 dialog#clrDlg::backdrop{background:rgba(0,0,0,.45)}
 .srcTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;margin-bottom:6px}
@@ -260,6 +268,7 @@ header .tic{display:inline-flex}header .tic svg{display:block}
 #utcClock{font-size:14px;letter-spacing:.2px}
 
 @media (max-width:440px){#utcClock{font-size:13px;padding:0 8px}header h1{font-size:13px}}
+@media (max-width:480px){.tools button,#betaSwitch,#themeBtn{padding:0 5px}}
 @media (max-width:380px){header{gap:3px}.tools button,#betaSwitch,#themeBtn{padding:0 5px}#utcClock{padding:0 6px}header h1{font-size:13px}}
 header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
 #darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
@@ -319,6 +328,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <button id="atisBtn" type="button" title="D-ATIS"><span class="ic">📻</span><span class="hl">&nbsp;D-ATIS</span></button>
   <button id="xwBtn" type="button" title="Wind Calc"><span class="ic">💨</span><span class="hl">&nbsp;Wind Calc</span></button>
   <button id="advBtn" type="button" title="Advisories"><span class="ic">📋</span><span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
+  <button id="helpBtn" type="button" title="Help"><span class="ic">❓</span><span class="hl">&nbsp;Help</span></button>
   </span>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
@@ -371,7 +381,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <label for="nOn"><input id="nOn" type="checkbox" checked>Alerts on</label>
       <button class="btn" id="nEnable" type="button">🔔 Enable</button><button class="btn" id="nTest" type="button">Test</button>
     </div>
-    <div class="nSub" id="nSub"><span id="nState"></span></div>
+    <div class="nSub" id="nSub"><span id="nState"></span> <a href="#" id="nHelp" style="color:var(--pri)">How to turn on</a></div>
     <div id="nOpts">
       <div class="nRow"><label for="nIssued"><input id="nIssued" type="checkbox" checked>EDCT issued or removed</label></div>
       <div class="nRow nMin"><label for="nMoved"><input id="nMoved" type="checkbox" checked>EDCT moves at least</label><input id="nThresh" type="number" min="1" max="240" step="1" value="15" aria-label="Minutes an EDCT must move"> min<span class="nSaved" id="nThreshS" role="status"></span></div>
@@ -448,7 +458,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="twrDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Tower Hours <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
   <div id="twrHome"><div id="paneTwr">
-  <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button><button class="btn" id="twrPop" type="button" title="Open a small window (Tower Hours / D-ATIS tabs)">⧉ Pop out</button></div>
+  <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button><button class="btn" id="twrPop" type="button" title="Open a small window. Ctrl+click: open in a tab">⧉ Pop out</button></div>
   <div id="twrOut" style="margin-top:10px"></div>
   <div class="small" id="twrSrc" style="margin-top:8px"></div>
   <div class="small" id="twrDisc" style="margin-top:6px"></div>
@@ -457,7 +467,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="atisDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">D-ATIS <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="atisClose" type="button" title="Close">×</button></div>
   <div>
-  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small ATIS-only window">⧉ Pop out</button></div>
+  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small window. Ctrl+click: open in a tab">⧉ Pop out</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisOut"></div>
   <div class="small" style="margin-top:10px"><div>Source: <span class="atisSrc"><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></span></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
@@ -490,6 +500,66 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <p id="clrMsg" style="margin:0 0 14px"></p>
   <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
 </div></dialog>
+<dialog id="helpDlg"><div class="card" style="margin:0">
+  <div class="dhead"><h2 style="margin:0">Help</h2><button class="x" id="helpClose" type="button" title="Close">×</button></div>
+  <div class="ptabs" id="hTabs" role="tablist"><button class="ptab" data-h="notif" type="button" role="tab">🔔 Notifications</button><button class="ptab" data-h="flights" type="button" role="tab">✈️ Flights</button><button class="ptab" data-h="tools" type="button" role="tab">🧰 Tools</button><button class="ptab" data-h="fix" type="button" role="tab">🔧 Problems</button></div>
+
+  <div class="hPane" data-h="notif">
+    <div id="hStat"><span id="hState"></span><button class="btn" id="hEnable" type="button">🔔 Enable</button><button class="btn" id="hTest" type="button">Send a test</button></div>
+    <div class="hSeg">My browser: <button class="ptab" data-b="edge" type="button">Edge</button><button class="ptab" data-b="chrome" type="button">Chrome</button></div>
+    <ol>
+      <li>Click <b>🔔 Enable</b>, then <b>Allow</b>.</li>
+      <li class="hB" data-b="edge"><b>Blocked?</b> Click the <b>lock icon</b> left of the web address. Under <b>Permissions for this site</b>, set <b>Notifications</b> to <b>Allow</b>. Reload the page.</li>
+      <li class="hB" data-b="chrome"><b>Blocked?</b> Click the <b>site information icon</b> left of the web address and turn on <b>Notifications</b>. Reload the page.</li>
+      <li>Click <b>Send a test</b>. A notification should pop up.</li>
+      <li class="hB" data-b="edge"><b>Keep the page awake</b> so alerts are not missed: Edge <b>Settings → System and performance → Performance → Always keep these sites active → Add site</b>. Enter <code class="hSite"></code></li>
+      <li class="hB" data-b="chrome"><b>Keep the page awake</b> so alerts are not missed: Chrome <b>Settings → Performance → Always keep these sites active → Add</b>. Enter <code class="hSite"></code></li>
+    </ol>
+    <p><b>Leave the page open.</b> It can be in the background, but closing it stops alerts.</p>
+    <p>Choose your alerts in the <b>Notifications</b> box. For FAA advisories, <b>Choose types</b> picks which ones.</p>
+  </div>
+
+  <div class="hPane" data-h="flights">
+    <h3>Add a flight</h3>
+    <p>Type the airline, flight number and arrival airport, then press Enter. Use <b>By aircraft</b> for tail numbers.</p>
+    <p>Or open <b>Quick select</b>: pick an airport with a GDP or ground stop, type an airline if you want, and choose a flight.</p>
+    <h3>Read the list</h3>
+    <table>
+      <tr><td><span class="pill p-edct">EDCT</span></td><td>Controlled departure. All times are Zulu, at the runway.</td></tr>
+      <tr><td><b>▲ ▼</b></td><td>The EDCT moved later or earlier. Click to mark it as seen.</td></tr>
+      <tr><td><span class="pill p-none">A · Actual</span></td><td>Departed.</td></tr>
+    </table>
+    <p>It updates every 10 minutes. Click a flight for details. <b>Key</b>, under the list, explains the other letters.</p>
+    <h3>Track a release</h3>
+    <p>Type the <b>p-time</b> by the flight number. The number turns yellow when the release (2 hours) is about to run out. The timer stops after departure.</p>
+  </div>
+
+  <div class="hPane" data-h="tools">
+    <h3>📻 D-ATIS and 🗼 Tower Hours</h3>
+    <p>Enter an airport to look it up. To keep it on screen:</p>
+    <table>
+      <tr><td><b>Small window</b></td><td>Click <b>⧉ Pop out</b>.</td></tr>
+      <tr><td><b>Browser tab</b></td><td>Hold <b>Ctrl</b> (Mac: <b>⌘</b>) and click <b>⧉ Pop out</b>, or use these:<br><button class="btn" id="hAtisTab" type="button">D-ATIS in a tab ↗</button> <button class="btn" id="hTwrTab" type="button">Tower Hours in a tab ↗</button></td></tr>
+      <tr><td><b>Window already open</b></td><td>Right-click its title bar and choose <b>Show as tab</b>, if your browser offers it.</td></tr>
+    </table>
+    <p>Both have D-ATIS and Tower Hours buttons at the top to switch between them.</p>
+    <h3>💨 Wind Calc</h3>
+    <p>Enter airports, like <b>DEN COS APA</b>, to see crosswind and tailwind for each runway. Set your limits, or add an <b>ETA</b> to use the TAF.</p>
+    <h3>📋 Advisories</h3>
+    <p>FAA advisories from the last 24 hours. Search or filter them, and click one to read it.</p>
+  </div>
+
+  <div class="hPane" data-h="fix">
+    <table>
+      <tr><td><b>Test sent, nothing popped up</b></td><td><b>Windows:</b> Settings → System → Notifications. Turn on your browser and turn off <b>Do not disturb</b>.<br><b>Mac:</b> System Settings → Notifications → your browser. Turn off any Focus.</td></tr>
+      <tr><td><b>Browser never asked</b></td><td>Look for a <b>bell icon</b> in the address bar and click it. Private windows and some work computers block notifications.</td></tr>
+      <tr><td><b>Flight not found</b></td><td>Check the flight number and the arrival airport.</td></tr>
+      <tr><td><b>No D-ATIS or advisories</b></td><td>In <b>Source</b>, check that <b>Use SWIM relay</b> is on, then use <b>Connection test</b>.</td></tr>
+      <tr><td><b>My flights are missing</b></td><td>The list is saved only in the browser you used. Private windows do not keep it.</td></tr>
+    </table>
+  </div>
+  <p class="warnline" style="margin:14px 0 0">For reference only. Always confirm EDCTs with the airline / ATC.</p>
+</div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
   <div class="row2"><input id="xwApts" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Airports (e.g. DEN COS APA)" style="flex:1;min-width:0"><button class="btn" id="xwGo" type="button">Check</button></div>
@@ -518,9 +588,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.62';
+const APP_VERSION = '2.6.65';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.65', date: '2026-12-29', notes: [ 'New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.', 'D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.' ] },
   { v: '2.6.62', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
   { v: '2.6.60', date: '2026-12-29', notes: [ 'Advisories: Volcanic labels are green, so they stand out from GDP.', 'Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.', 'Source box: the relay status sits on the same line as its checkbox.', 'Fixed: the date next to the version number was stuck on 2026-12-10.' ] },
   { v: '2.6.58', date: '2026-12-29', notes: [ 'Advisories: the notification choices have the same colored labels as the list.' ] },
@@ -1480,6 +1551,7 @@ function nStateText(){
 function drawNotifyUi(){
   $('nState').textContent = nStateText();
   $('nEnable').classList.toggle('hidden', !notifySupported || Notification.permission === 'granted');
+  $('nHelp').hidden = notifySupported && Notification.permission === 'granted';
   $('nThresh').value = nSet.thresh; $('nIssued').checked = nSet.issued; $('nMoved').checked = nSet.moved;
   $('nOn').checked = nSet.enabled; $('pOn').checked = nSet.pOn; $('pLead').value = nSet.pLead;
   $('nOpts').classList.toggle('off', !nSet.enabled);
@@ -3645,6 +3717,36 @@ function twrRender(code){
 }
 // Full site: Tower Hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
+// ---- Help ----
+function helpDraw(){
+  const p = notifySupported ? Notification.permission : 'none';
+  $('hState').innerHTML = p === 'granted' ? '✅ <b>Notifications are allowed</b> in this browser.' : p === 'denied' ? '⛔ <b>Notifications are blocked.</b> See step 2.' : p === 'none' ? 'This browser has no notifications. Alerts show on the page.' : '<b>Notifications are not on yet.</b>';
+  $('hEnable').hidden = p !== 'default';
+}
+function helpTab(t){
+  document.querySelectorAll('#hTabs .ptab').forEach(b => { b.classList.toggle('on', b.dataset.h === t); b.setAttribute('aria-selected', b.dataset.h === t); });
+  document.querySelectorAll('.hPane').forEach(p => { p.hidden = p.dataset.h !== t; });
+  $('helpDlg').scrollTop = 0;
+}
+function helpBrowser(b){
+  document.querySelectorAll('.hSeg .ptab').forEach(x => x.classList.toggle('on', x.dataset.b === b));
+  document.querySelectorAll('.hB').forEach(x => { x.hidden = x.dataset.b !== b; });
+}
+function helpOpen(){
+  helpBrowser(/\bEdg/.test(navigator.userAgent) ? 'edge' : 'chrome'); helpTab('notif');
+  document.querySelectorAll('.hSite').forEach(e => { e.textContent = location.hostname || 'this site'; });
+  helpDraw(); $('helpDlg').showModal();
+}
+$('hTabs').onclick = e => { const b = e.target.closest('.ptab'); if(b) helpTab(b.dataset.h); };
+document.querySelector('.hSeg').onclick = e => { const b = e.target.closest('.ptab'); if(b) helpBrowser(b.dataset.b); };
+$('helpBtn').onclick = helpOpen;
+$('nHelp').onclick = e => { e.preventDefault(); helpOpen(); };
+$('hAtisTab').onclick = () => $('atisPop').onclick({ ctrlKey: true });
+$('hTwrTab').onclick = () => $('twrPop').onclick({ ctrlKey: true });
+$('hEnable').onclick = async () => { await $('nEnable').onclick(); helpDraw(); };
+$('hTest').onclick = () => { $('nTest').click(); $('hState').innerHTML = alertUser.last === 'sent' ? '✅ <b>Test sent.</b> Nothing popped up? See <b>Problems</b>.' : '⛔ <b>The test could not pop up</b> (' + esc(alertUser.last) + ').'; };
+$('helpClose').onclick = () => $('helpDlg').close();
+$('helpDlg').addEventListener('click', e => { if(e.target === $('helpDlg')) $('helpDlg').close(); });
 $('twrBtn').onclick = () => { $('twrDlg').showModal(); softFocus($('twrApt')); };
 $('twrClose').onclick = () => $('twrDlg').close();
 $('twrDlg').addEventListener('click', e => { if(e.target === $('twrDlg')) $('twrDlg').close(); });
@@ -4655,14 +4757,16 @@ function applyRwHl(){ document.body.classList.toggle('no-rwhl', !rwHl); document
 document.querySelectorAll('.hlTog input').forEach(c => c.onchange = () => { rwHl = c.checked; try{ localStorage.setItem('edct_rwhl', rwHl ? '1' : '0'); }catch{} applyRwHl(); });
 applyRwHl();
 // Tower Hours pop-out: same small window, opened on the Tower Hours tab.
-$('twrPop').onclick = () => {
+// Ctrl / Cmd + click opens a normal browser tab instead of the small window.
+const popOpen = (u, e) => e && (e.ctrlKey || e.metaKey) ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+$('twrPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('atis', 'pop'); u.searchParams.set('tab', 'twr');
   const a = $('twrApt').value.trim().toUpperCase(); if(a) u.searchParams.set('twr', a);
-  window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+  popOpen(u, e);
 };
-$('atisPop').onclick = () => {
+$('atisPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('atis', datisKey($('atisApt').value) || lastAtis() || 'pop');
-  window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+  popOpen(u, e);
 };
 // --- ATIS-only view: small window (e.g. snapped in a corner) or opened with ?atis=KDEN ---
 const ATIS_QS = new URLSearchParams(location.search);
