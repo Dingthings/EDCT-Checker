@@ -5,9 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.37** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.37** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.43** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
+
+## In beta, not yet in main
+
+### v2.6.43 (2026-12-28)
+- Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.
 
 ## Recent changes in main
 
