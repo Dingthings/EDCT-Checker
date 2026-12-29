@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.49">
+<meta name="app-version" content="2.6.54">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -152,6 +152,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv.new{border-color:var(--pri)}
 .advdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:5px}.advdot[hidden]{display:none}
 .advIn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px;font-size:13px}
+.advIn[hidden]{display:none}.advAllBox{border-right:1px solid var(--line);padding-right:12px}
 .advIn label{display:inline-flex;align-items:center;gap:5px}
 .advIn input[type=checkbox]{width:auto}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
@@ -248,7 +249,7 @@ header .tic{display:inline-flex}header .tic svg{display:block}
 
 @media (max-width:440px){#utcClock{font-size:13px;padding:0 8px}header h1{font-size:13px}}
 @media (max-width:380px){header{gap:3px}.tools button,#betaSwitch,#themeBtn{padding:0 5px}#utcClock{padding:0 6px}header h1{font-size:13px}}
-header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header:not(.h-title) h1 .sh,header.h-short h1 .sh,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
+header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
 #darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
 #darkPanel[hidden]{display:none}
 #darkPanel input{writing-mode:vertical-lr;direction:ltr;width:24px;height:min(200px,45vh);margin:2px 0;padding:0;accent-color:var(--pri);cursor:pointer}
@@ -298,7 +299,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </head>
 <body>
 <header>
-  <h1>DX<span class="hl"> Toolbox</span><span class="sh"> Tools</span></h1><span id="ver"></span>
+  <h1>DX<span class="hl"> Toolbox</span></h1><span id="ver"></span>
   <span id="utcClock" title="Current UTC (Zulu) day and time"></span>
   <span class="sp"></span>
   <span class="tools">
@@ -455,8 +456,16 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
-    <select id="advNotifyWhat" style="width:auto;font-size:13px"><option value="all">all advisories</option><option value="prog">GDP and ground stops only</option><option value="freq">my Frequent airports only</option></select>
     <span class="small muted" id="advMeta"></span>
+  </div>
+  <div class="advIn" id="advWhat" role="group" aria-label="Notify me about" hidden>
+    <span class="muted">Notify me about:</span>
+    <label class="advAllBox"><input type="checkbox" id="advAllKinds"> All</label>
+    <label><input type="checkbox" data-nk="GDP"> GDP</label>
+    <label><input type="checkbox" data-nk="GS"> Ground stop</label>
+    <label><input type="checkbox" data-nk="RR"> Reroute</label>
+    <label><input type="checkbox" data-nk="other"> Other</label>
+    <b class="no" id="advNone" hidden>Pick at least one type</b>
   </div>
   <div id="advList"></div>
   <div class="small" style="margin-top:8px">Source: ATCSCC advisories from FAA SWIM (TFMS) through the relay, last 24 hours. Official list: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a>.</div>
@@ -494,10 +503,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.49';
+const APP_VERSION = '2.6.54';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.54', date: '2026-12-29', notes: [ 'Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).', 'Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.' ] },
   { v: '2.6.49', date: '2026-12-28', notes: [ 'Quick select is now a drop-down section, closed until you open it. Its open or closed state is remembered.', 'Quick select lists airports with a GDP or ground stop from FAA advisories (through the relay). It no longer scans FAA AADC; only the airport you pick is read.', 'Quick select: type an airline to list only its flights.', 'The connection test is now part of the Source box.', 'New Clear all button above the flight list. It asks you to confirm first.', 'Advisories: a divider marks where each Zulu day starts.', 'The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.', 'Shorter tooltips on the top bar buttons.' ] },
   { v: '2.6.48', date: '2026-12-28', notes: [ 'The release timer stops soon after departure: flights with a p-time are checked with the relay at every refresh (every 10 min), including manual entries with an arrival airport. Main and beta are the same build again.' ] },
   { v: '2.6.47', date: '2026-12-28', notes: [ 'Add flight: the arrival airport is required again for now, because searching for it could read every FAA AADC airport. (Manual entries can still leave it blank.)' ] },
@@ -1577,14 +1587,14 @@ function acknowledge(k){
   tick(); setInterval(tick, 1000);
 })();
 // Top bar: keep every label while the bar fits on one line; when it would wrap, drop text in this order.
-const HDR_STEPS = ['h-ver', 'h-sw', 'h-title', 'h-short', 'h-date', 'h-tools', 'h-h1'];   // title: DX Toolbox → DX Tools → DX
+const HDR_STEPS = ['h-ver', 'h-sw', 'h-title', 'h-date', 'h-tools', 'h-h1'];   // title: DX Toolbox → DX
 function fitHeader(){
   const h = document.querySelector('header'); if(!h || !h.offsetParent && getComputedStyle(h).display === 'none') return;
   const oneLine = () => { let lo = Infinity, hi = -Infinity; for(const c of h.children){ if(!c.offsetWidth) continue; const m = c.offsetTop + c.offsetHeight / 2; lo = Math.min(lo, m); hi = Math.max(hi, m); } return hi - lo < 8; };
   h.classList.remove(...HDR_STEPS);
   for(const c of HDR_STEPS){ if(oneLine()) break; h.classList.add(c); }
-  // Dropping later labels can free enough room to show more of the title again.
-  for(const c of ['h-short', 'h-title']){ if(!h.classList.contains(c) || h.classList.contains('h-h1')) continue; h.classList.remove(c); if(!oneLine()){ h.classList.add(c); break; } }
+  // Dropping later labels can free enough room for the full title again.
+  if(h.classList.contains('h-title') && !h.classList.contains('h-h1')){ h.classList.remove('h-title'); if(!oneLine()) h.classList.add('h-title'); }
 }
 (function(){
   let raf = 0; const go = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitHeader); };
@@ -4040,10 +4050,20 @@ async function advFetch(){
     return true;
   }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
 }
+// What to notify about. Settings from the older drop-down (st.what) carry over until something is ticked.
+const ADV_KINDS = ['GDP', 'GS', 'RR', 'other'];
+function advWant(){
+  const st = advSet();
+  return { kinds: Array.isArray(st.kinds) ? st.kinds : st.what === 'prog' ? ['GDP', 'GS'] : ADV_KINDS };
+}
+function advWhatDraw(){
+  const w = advWant();
+  document.querySelectorAll('#advWhat [data-nk]').forEach(b => { b.checked = w.kinds.includes(b.dataset.nk); });
+  $('advAllKinds').checked = ADV_KINDS.every(k => w.kinds.includes(k)); $('advNone').hidden = w.kinds.length > 0; $('advWhat').hidden = !$('advNotify').checked;
+}
 function advMatchNotify(a){
-  const w = $('advNotifyWhat').value;
-  if(w === 'prog') return a.kind === 'GDP' || a.kind === 'GS';
-  if(w === 'freq'){ let f = []; try{ f = Object.keys(datisUse).filter(k => datisUse[k] >= DATIS_FREQ_MIN).map(x => toLid(x)); }catch{} return !!a.airport && f.includes(toLid(a.airport)); }
+  const w = advWant(), k = advKindOf(a);
+  if(!w.kinds.includes(['GDP', 'GS', 'RR'].includes(k) ? k : 'other')) return false;
   return true;
 }
 function advNotifyNew(fresh, list){
@@ -4102,19 +4122,24 @@ $('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $(
 $('advKind').onchange = () => advRender();
 $('advMarkAll').onclick = () => { advMarkRead(advAll.map(advKey)); advRender(); };
 $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(); };
-$('advNotifyWhat').onchange = () => advSave({ what: $('advNotifyWhat').value });
+$('advWhat').onchange = e => {
+  const kinds = e.target.id === 'advAllKinds' ? (e.target.checked ? ADV_KINDS : [])       // All ticks or clears every type
+    : [...document.querySelectorAll('#advWhat [data-nk]')].filter(b => b.checked).map(b => b.dataset.nk);
+  advSave({ kinds }); advWhatDraw();
+};
 $('advNotify').onchange = async () => {
   if($('advNotify').checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted'){
     const p = await Notification.requestPermission().catch(() => 'denied');
     if(p !== 'granted'){ $('advNotify').checked = false; $('advMeta').innerHTML = '<b class="no">Notifications are blocked for this site in the browser settings.</b>'; }
   }
-  advSave({ notify: $('advNotify').checked }); advSchedule();
+  advSave({ notify: $('advNotify').checked }); advWhatDraw(); advSchedule();
   if($('advNotify').checked){ await advFetch(); }
 };
 (() => {
   const st = advSet();
-  $('advOld').checked = !!st.old; $('advNotifyWhat').value = st.what || 'all';
+  $('advOld').checked = !!st.old;
   $('advNotify').checked = !!st.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  advWhatDraw();
   if(typeof Notification === 'undefined'){ $('advNotify').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
   setTimeout(async () => { if($('advNotify').checked || relayUrl()){ await advFetch(); advSchedule(); } }, 3000);
 })();

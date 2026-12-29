@@ -4,12 +4,16 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.49** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.51** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.54** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.55** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.55 (2026-12-29)
+- Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).
+- Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.
 
 ### v2.6.51 (2026-12-29)
 - Quick select is back: airports with a GDP or ground stop now come from FAA advisories, with no FAA AADC scan. Only the airport you pick is read from AADC. Type an airline to list only its flights.
@@ -39,6 +43,10 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.54 (2026-12-29)
+- Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).
+- Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.
+
 ### v2.6.49 (2026-12-28)
 - Quick select is now a drop-down section, closed until you open it. Its open or closed state is remembered.
 - Quick select lists airports with a GDP or ground stop from FAA advisories (through the relay). It no longer scans FAA AADC; only the airport you pick is read.
@@ -54,9 +62,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ### v2.6.47 (2026-12-28)
 - Add flight: the arrival airport is required again for now, because searching for it could read every FAA AADC airport. (Manual entries can still leave it blank.)
-
-### v2.6.45 (2026-12-28)
-- Quick select no longer scans the FAA AADC airports when the page opens. Press ↻ to scan. The scan stops if the FAA stops answering.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>
