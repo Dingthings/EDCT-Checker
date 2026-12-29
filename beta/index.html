@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.69">
+<meta name="app-version" content="2.6.70">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -589,9 +589,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.69';
+const APP_VERSION = '2.6.70';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.70', date: '2026-12-29', notes: [ 'Controlled flights now show the current SWIM departure time as the main time. The program flight list only tells whether a flight is controlled: its own EDCTs go out of date and are no longer shown. In a check of SFO flights on Dec 29 the SWIM times matched FAA AADC.' ] },
   { v: '2.6.69', date: '2026-12-29', notes: [ 'Fixed: an EDCT from SWIM could be hours old, because the program lists it came from are only sent when a program is issued or revised. A SWIM EDCT is now used on its own only if the relay marks it as current and it is within 5 min of the SWIM departure estimate. Otherwise FAA AADC decides, as on the main page.' ] },
   { v: '2.6.68', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
   { v: '2.6.66', date: '2026-12-29', notes: [ 'No changes. New number so that main (2.6.65) stays below beta and test.' ] },
@@ -1000,17 +1001,19 @@ async function check(q, fresh){
   const gdp = nasOk && isGdp(q.arr, '');
   let liveE = null;
   if(w && w.knows){
-    const e = w.edct && !w.edct.cancelled ? w.edct : null, gone = w.etdType === 'A';
-    // An EDCT list is only sent when a program is issued or revised, so a listed EDCT may have changed since. Trust it alone only
-    // if the relay has followed every change since (live) and it agrees with the current departure estimate.
-    const off = e && w.etd ? Math.abs(w.etd - Date.parse(e.ctd)) : 0;
-    if(gone || (e && e.live && off < 5 * 60000) || (!e && nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
-    if(e && e.live) liveE = e;
+    // The program's flight list says WHETHER the flight is controlled, not when it goes: its EDCTs date from when the list was sent,
+    // while the flight's own SWIM departure time follows every change (same as AADC). Only lists of programs still active count.
+    const e = w.edct && !w.edct.cancelled && w.etd ? w.edct : null, gone = w.etdType === 'A';
+    const act = !!e && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element));
+    const atArr = act && !e.exempt && toLid(e.element) === q.arr;
+    // Settled by SWIM: departed, controlled by the arrival airport's program, or no program that could control it (and it had no EDCT before).
+    if(gone || atArr || (!e && nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
+    if(act && !e.exempt) liveE = e;      // flow program: AADC decides, SWIM if AADC has nothing
   }
   let res;
   try{ res = await checkAadc(q, fresh); if(res.found) return res; if(liveE) return swimRes(q, w, liveE, gdp); }
   catch(err){
-    if(liveE) return swimRes(q, w, liveE, gdp);           // both the EDCT and the estimate are shown
+    if(liveE) return swimRes(q, w, liveE, gdp);
     if(old && old.res && old.res.found) throw err;        // keep showing the last FAA answer, marked as an error
     if(!w) throw err;
     res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: err.message };
@@ -1019,11 +1022,11 @@ async function check(q, fresh){
   return res;
 }
 function swimRes(q, w, e, gdp){
-  const ctd = e ? Date.parse(e.ctd) : 0, cta = e ? Date.parse(e.cta) : 0;
+  const slot = !!e && toLid(e.element) === q.arr && !!w.eta;      // arrival slot at the airport (CTA); a flow program controls the departure
   return { checked: Date.now(), src: 'SWIM', stale: false, dataTime: w.updated || Date.now(), program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: 'nas', aptName: q.arr, found: true,
     fuzzy: w.acid !== q.callsign && fltCore(w.acid) !== q.callsign, acid: w.acid, major: '', type: w.type, origin: w.dep, dest: w.arr, center: '',
-    etd: ctd || w.etd || null, etdType: ctd ? 'C' : w.etdType, eta: cta || w.eta || null, etaType: cta ? 'C' : w.etaType, cancelled: false,
-    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report), exempt: !!e.exempt, now: w.etd && Math.abs(w.etd - ctd) >= 5 * 60000 ? w.etd : null } : null };
+    etd: w.etd || null, etdType: e && !slot ? 'C' : w.etdType, eta: w.eta || null, etaType: slot ? 'C' : w.etaType, cancelled: false,
+    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report) } : null };
 }
 const swimNote = res => res.aadcErr ? 'FAA AADC could not be read, so an EDCT cannot be ruled out' : res.stale && !res.gdp ? 'no ATC program at the arrival airport' : 'not in FAA AADC, so an EDCT would not show here';
 const swimLine = (q, res) => `${q.callsign} ${res.swim.dep}→${res.swim.arr} (SWIM times; ${swimNote(res)})`;
@@ -1107,7 +1110,7 @@ function renderDetail(q, res){
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
   else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
-  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">From the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list sent ${fmtHM(new Date(res.ctl.report))}${res.ctl.exempt ? ' · exempt flight' : ''}.${res.ctl.now ? ` <b class="no">SWIM now estimates departure ${fmtHM(new Date(res.ctl.now))}: the EDCT may have been revised, confirm it.</b>` : ''}</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">Current FAA SWIM departure time. The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
@@ -1588,7 +1591,7 @@ function drawRecent(){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}${res.ctl && res.ctl.now ? `<br><span class="small" title="The EDCT may have been revised since the program's flight list was sent">SWIM now estimates ${hhmmZ(new Date(res.ctl.now))}</span>` : ''}`;
+        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
     }
     else if(res && res.swim && res.swim.etd){
       dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
