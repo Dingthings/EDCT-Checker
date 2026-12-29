@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.66">
+<meta name="app-version" content="2.6.68">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -589,9 +589,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.66';
+const APP_VERSION = '2.6.68';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.68', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
   { v: '2.6.66', date: '2026-12-29', notes: [ 'No changes. New number so that main (2.6.65) stays below beta and test.' ] },
   { v: '2.6.64', date: '2026-12-29', notes: [ 'Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.' ] },
   { v: '2.6.63', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
@@ -4559,12 +4560,16 @@ function acSetup(inp, go){
 const DATIS_TYPE = { arr: 'Arrival', dep: 'Departure', combined: 'Arrival / departure' };
 // --- ATIS text -> parts: header, METAR, the rest; plus runway use and decoded weather ---
 const rwList = s => (s.match(/\b\d{1,2}[LRC]?\b/g) || []).map(x => x.replace(/^0(?=\d)/, '')).filter(x => +x.replace(/\D/g, '') >= 1 && +x.replace(/\D/g, '') <= 36);
+// Intersection / distance note after a runway: "9C FROM F F 9200 FT AVL, 10L FROM DD" (ORD). Skipped when a list goes on or ends.
+const RW_DIST = '\\d{4,5} ?(?:FT|FEET)(?: (?:AVL|AVBL|AVAIL|AVAILABLE|REMAINING|RMNG))?';
+const RW_INT = '(?: (?:FROM|FM|AT) (?:TWY |TAXIWAY |INT |INTXN |INTERSECTION )?[A-Z]{1,2}\\d{0,2}(?: [A-Z]\\d{0,2})?(?:,? ' + RW_DIST + ')?| ' + RW_DIST + ')(?=\\s*(?:,|\\.|$|(?:AND|OR|&|&amp;)\\s))';
+const RW_INT_RE = new RegExp('\\b(\\d{1,2}[LRC]?)' + RW_INT, 'g');
 // Runway wording variants -> "RWY 34L": RUNWAY, RWY25 (no space), spelled digits "3 4", LEFT/RIGHT/CENTER.
 const rwNorm = s => s.replace(/\bRUNWAY(S?)\b/g, 'RWY$1').replace(/\bR ?W ?Y(S?)\b/g, 'RWY$1').replace(/\bR ?Y(S?)(?=\b|\d)/g, 'RWY$1')
   .replace(/\b(APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|VISA|VIS|VA)(?: PRM)?(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)((?: EXPECT| EXP| XPECT)?) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|NM|SM)\b))/g, '$1$2 RWY ')
   .replace(/\b(EXPECT|EXP|XPECT) (?=\d{1,2}[LRC]?\b(?!\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\b))/g, '$1 RWY ')
   .replace(/^((?:\d{1,2}[LRC]?\s*(?:,|AND|&)?\s*)+)(?=(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\b)/, 'RWY $1')
-  .replace(/\b(\d{1,2}[LRC]?) (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\d*)\b/g, '$1').replace(/\b(RWYS?)(\d)/g, '$1 $2')
+  .replace(/\b(\d{1,2}[LRC]?) (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\d*)\b/g, '$1').replace(RW_INT_RE, '$1').replace(/\b(RWYS?)(\d)/g, '$1 $2')
   .replace(/\b(\d) (\d) ?(LEFT|RIGHT|CENTER)\b/g, '$1$2 $3')   // "1 6 LEFT 3 4 RIGHT" -> 16 LEFT 34 RIGHT
   .replace(/\b(RWYS?[ ,]+)(\d) (\d)\b/g, '$1$2$3').replace(/\b(\d{1,2}) ?(LEFT|RIGHT|CENTER)\b/g, (m, n, d) => n + d[0])
   .replace(/((?:,|AND|&|\/)\s*(?:RWYS?\s*)?)(\d) (\d)\b/g, '$1$2$3')
@@ -4663,9 +4668,9 @@ function atisParse(t){
   return { header, metar, body, land: [...land], dep: [...dep], clsd: [...clsd], appr: [...new Set(appr)], W };
 }
 // Highlight runway numbers in raw ATIS text (escaped HTML in, HTML out), keeping the original wording.
-const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?: (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
+const RW_TOK = '(?:\\d \\d|\\d{1,2})(?!\\d)(?: ?[LRC]\\/[LRC]\\b| ?(?:LEFT|RIGHT|CENTER)\\b|[LRC]\\b)?(?:' + RW_INT + '| (?:FULL LENGTH|AT (?:TWY |TAXIWAY |INT |INTXN )?[A-Z]+\\d*)\\b)?';
 const RW_RE = new RegExp('\\b(R ?W ?YS?|RUNWAYS?|R ?YS?|(?:APCHS?|APPS?|APRS?|APPROACH(?:ES)?|IN PROG(?:RESS)?|LDG|LNDG|LANDING|DEPG|DEPARTING|DEPARTS?|ARRS?|DEPS?|EXPECT|EXP|XPECT|(?:ILS|RNAV|RNP|LOC|LDA|GPS|VISUAL|VISA|VIS|VA)(?: PRM)?(?: (?:[WXYZ]|ZULU|YANKEE|XRAY))?)(?: EXPECT| EXP| XPECT)?(?= \\d{1,2}[LRC]?\\b(?!\\s*(?:FT|FEET|KT|MIN|MINS|NM|SM|THSD)\\b))|(?<=(?:^|\\.)\\s*)(?=\\d{1,2}[LRC]?(?:\\s*(?:,|AND|&amp;)\\s*\\d{1,2}[LRC]?)*\\s+(?:APPROACHES|APPROACH|APCHS?|APPCHS?)\\b))([ ,]*)(' + RW_TOK + '(?:(?:\\s*(?:,|AND|OR|&amp;|\\/)\\s*|\\s+(?=(?:\\d{1,2}[LRC]|\\d \\d ?(?:LEFT|RIGHT|CENTER)|\\d{1,2} ?(?:LEFT|RIGHT|CENTER))\\b))(?:(?:R ?W ?YS?|RUNWAYS?|R ?YS?)\\s*)?(?:' + RW_TOK + '|(?:LEFT|RIGHT|CENTER)\\b))*)', 'g');
-const RW_ONE = /(?:(?<!\d)(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
+const RW_ONE = /(?:(?<![\dA-Z])(?:\d \d|\d{1,2})(?!\d)(?: ?[LRC]\/[LRC]\b| ?(?:LEFT|RIGHT|CENTER)\b|[LRC]\b)?|\b(?:LEFT|RIGHT|CENTER)\b)/g;
 // A runway list followed (same sentence, within a few words, no taxiway in between) by CLSD/CLOSED is shown red.
 // Only runways in use (inUse set, e.g. {'34L','25'}) are highlighted blue; other mentions stay plain.
 const rwKey = n => n.replace(/ ?(LEFT|RIGHT|CENTER)$/, (m, d) => d[0]).replace(/ /g, '').replace(/^0/, '');
