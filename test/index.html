@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.39">
+<meta name="app-version" content="2.6.41">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -467,10 +467,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.39';
+const APP_VERSION = '2.6.41';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.41', date: '2026-12-28', notes: [ 'Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.' ] },
   { v: '2.6.39', date: '2026-12-28', notes: [ 'Removed Quick select, and with it the scan of every FAA AADC airport on page load.', 'Fixed: a blank arrival now really uses the FAA SWIM flight data from the relay. In 2.6.37 that step never matched, so every search went to the AADC scan.', 'The AADC search is only a fallback now: at most 30 likely airports, two at a time, and it stops as soon as the FAA refuses a request.', 'When AADC has no record of a flight or cannot be read, its times are shown from FAA SWIM, marked "SWIM". SWIM does not say whether a time is controlled, so those rows never count as an EDCT or as no EDCT.' ] },
   { v: '2.6.37', date: '2026-12-28', notes: [ 'The FAA SWIM relay is now on by default on main, beta and test (it was on by default only on beta). If you turned it off yourself before, it stays off until you tick it again.', 'Add flight: the arrival airport is optional. Leave it blank and the flight is searched for: first in the FAA SWIM flight data from the relay (when on), then in FAA arrival data already loaded, then across the FAA AADC airports, most likely first: airports with current programs, arrivals already in your list, the airline\'s hubs, the big hubs, then the rest, stopping as soon as it is found.' ] },
   { v: '2.6.35', date: '2026-12-28', notes: [ 'Add flight: Tab moves through the boxes normally again (airline, flight number, departure, arrival, ADD) instead of only switching between airline and flight number.' ] },
@@ -904,7 +905,7 @@ function renderDetail(q, res){
   if(!res.found && res.swim){
     const w = res.swim, dz = tzOf(w.dep), az = tzOf(w.arr), sure = res.stale && !res.gdp;
     out.innerHTML = `<div class="card">${close}${res.aadcErr && !res.gdp ? '' : programBanner(res)}
-      <div class="banner ${sure ? 'b-ok' : 'b-warn'}">${sure ? `No EDCT: ${esc(q.arr)} has no ATC program right now.` : `EDCT unknown: ${esc(swimNote(res))}.${res.aadcErr ? ` <span style="font-weight:400">(${esc(res.aadcErr)})</span>` : ''}`}</div>
+      <div class="banner ${sure || w.etdType === 'A' ? 'b-ok' : 'b-warn'}">${w.etdType === 'A' ? 'Departed (actual time from FAA SWIM).' : sure ? `No EDCT: ${esc(q.arr)} has no ATC program right now.` : `EDCT unknown: ${esc(swimNote(res))}.${res.aadcErr ? ` <span style="font-weight:400">(${esc(res.aadcErr)})</span>` : ''}`}</div>
       <table class="kv">
         <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(w.acid)}</span></td></tr>
         <tr><td>Aircraft · route</td><td>${w.type ? esc(w.type) + ' · ' : ''}${esc(w.dep)} → ${esc(w.arr)}</td></tr>
@@ -1220,6 +1221,7 @@ function statusPill(r){
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
+  if(!res.found && res.swim && res.swim.etdType === 'A') return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
   if(!res.found && res.swim && !(res.stale && !res.gdp)) return `<span class="pill p-none" title="Times from FAA SWIM: ${esc(swimNote(res))}">SWIM · EDCT ?</span>`;
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
@@ -1231,9 +1233,16 @@ function statusPill(r){
 
 // Instant (ms UTC) of the p-time, fixed when it was entered (closest HHMM to that moment).
 const pInst = r => r.ptime ? (r.pAt != null ? r.pAt : ptimeMs(r.ptime, Date.now())) : null;   // closest HHMM to when it was typed
+// Departed (actual departure time from AADC or SWIM). An actual time from well before the p-time is an earlier flight
+// with the same number, so it does not end this release.
+function hasLeft(r){
+  const x = r.res; if(!x) return false;
+  const d = x.etdType === 'A' ? x : x.swim && x.swim.etdType === 'A' ? x.swim : null; if(!d) return false;
+  const p = pInst(r); return p == null || !d.etd || d.etd > p - 6 * 3600000;
+}
 function relExpired(r){
   const p = pInst(r); if(p == null) return false;
-  const x = r.res; if(x && (x.cancelled || x.etdType === 'A')) return false;   // departed / cancelled: nothing to release
+  if((r.res && r.res.cancelled) || hasLeft(r)) return false;   // departed / cancelled: nothing to release
   return Date.now() >= p + (RELEASE_MIN - nSet.pLead) * 60000;
 }
 const RELEASE_MIN = 120;   // a release is good for 2 hours after the p-time
@@ -1248,6 +1257,18 @@ function relClaim(id){
     m[id] = now; localStorage.setItem('edct_relnote', JSON.stringify(m)); return true;
   }catch{ return true; }
 }
+// Last look before alerting: has the flight left since the list was refreshed? One quick request to the relay; if it
+// can't say, the alert goes out as usual.
+async function relAlert(r, pi){
+  if(!r.manual || r.arr){
+    const w = swimPick(await swimLegs(r.callsign), r.callsign, depOf(r), r.arr);
+    if(w && w.etdType === 'A' && w.etd > pi - 6 * 3600000){
+      putRecent(getRecent().map(x => keyOf(x) === keyOf(r) ? {...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w, ...(x.res && x.res.found ? { etd: w.etd, etdType: 'A' } : {})}} : x));
+      return;
+    }
+  }
+  if(relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
+}
 function checkRelease(){
   const list = getRecent(); let changed = false;
   const next = list.map(r0 => {
@@ -1260,7 +1281,7 @@ function checkRelease(){
       // Alert once per p-time: also across tabs (main / beta / test share this list), and not for
       // releases that had already run out before this page was open.
       const stale = Date.now() > pi + (RELEASE_MIN + 10) * 60000;
-      if(nSet.pOn && !stale && relClaim(keyOf(r) + '|' + pi)) alertUser(`RELEASE EXPIRING - ${r.callsign} ${depOf(r) || '?'}→${r.arr || '?'}`, `Expires ${fmtHM(new Date(pInst(r) + RELEASE_MIN * 60000))} (p-time ${fmtHM(new Date(pInst(r)))})`, 'rel-' + keyOf(r), 'info', false, true);
+      if(nSet.pOn && !stale) relAlert(r, pi);
       return {...r, pNotified: pi};
     }
     return r;
@@ -1274,13 +1295,13 @@ function relTitle(r){
   const p = pInst(r); if(p == null) return 'Enter the p-time (UTC, HHMM) this flight was sent with';
   const x = r.res;
   if(x && x.cancelled) return 'Cancelled: release not tracked';
-  if(x && x.etdType === 'A') return 'Departed: release no longer tracked';
+  if(hasLeft(r)) return 'Departed: release no longer tracked';
   return `Release expires ${fmtHM(new Date(p + RELEASE_MIN * 60000))} (2 h after p-time ${fmtHM(new Date(p))})`;
 }
 // p-time vs the current Zulu time (not the EDCT)
 function ptAgo(r){
   const p = pInst(r); if(p == null) return null;
-  const x = r.res; if(x && (x.cancelled || x.etdType === 'A')) return null;
+  if((r.res && r.res.cancelled) || hasLeft(r)) return null;
   const d = Date.now() - p;
   return { text: Math.abs(d) < 60000 ? 'p-time now' : d > 0 ? `${fmtMin(d)} ago` : `in ${fmtMin(d)}`, over: relExpired(r) };
 }
@@ -1577,7 +1598,8 @@ async function refreshAll(){
     }));
     const current = getRecent();
     putRecent(current.map(c => {
-      const u = updated.find(x => sameQ(x, c)); if(!u) return c;
+      let u = updated.find(x => sameQ(x, c)); if(!u) return c;
+      if(u.err) u = {...c, err: u.err};             // failed: keep what the list holds now (it may have changed meanwhile)
       try{ return evaluateChange(c, u); }catch(e){ console.error('evaluateChange failed', e); return u; }
     }));
   }catch(e){ console.error('refreshAll failed', e); }
