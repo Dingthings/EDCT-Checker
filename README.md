@@ -4,12 +4,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.56** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.57** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.58** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.59** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.59 (2026-12-29)
+- Advisories: the notification choices have the same colored labels as the list.
 
 ### v2.6.57 (2026-12-29)
 - Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.
@@ -49,6 +52,9 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.58 (2026-12-29)
+- Advisories: the notification choices have the same colored labels as the list.
+
 ### v2.6.56 (2026-12-29)
 - Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.
 - Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.
@@ -68,9 +74,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 - Advisories: a divider marks where each Zulu day starts.
 - The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.
 - Shorter tooltips on the top bar buttons.
-
-### v2.6.48 (2026-12-28)
-- The release timer stops soon after departure: flights with a p-time are checked with the relay at every refresh (every 10 min), including manual entries with an arrival airport. Main and beta are the same build again.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>

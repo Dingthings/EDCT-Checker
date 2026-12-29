@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.57">
+<meta name="app-version" content="2.6.59">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -143,8 +143,10 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
 .adv .at{flex:1;font-size:13px}
-.adv .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.adv .ak,#advWhat .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .ak-GDP{background:color-mix(in srgb,#d97706 25%,transparent)}.ak-GS{background:color-mix(in srgb,var(--bad) 28%,transparent)}
+.ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
+#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
 .ak-VOL{background:color-mix(in srgb,#b45309 38%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
@@ -475,12 +477,12 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="advIn" id="advWhat" role="group" aria-label="Notify me about" hidden>
     <span class="muted">Notify me about:</span>
     <label class="advAllBox"><input type="checkbox" id="advAllKinds"> All</label>
-    <label><input type="checkbox" data-nk="GDP"> GDP</label>
-    <label><input type="checkbox" data-nk="GS"> GS</label>
-    <label title="Airspace flow programs (and CTOP)"><input type="checkbox" data-nk="AFP"> AFP</label>
-    <label><input type="checkbox" data-nk="RR"> Reroute</label>
-    <label><input type="checkbox" data-nk="VOL"> Volcanic</label>
-    <label><input type="checkbox" data-nk="other"> Other</label>
+    <label><input type="checkbox" data-nk="GDP"> <span class="ak ak-GDP">GDP</span></label>
+    <label><input type="checkbox" data-nk="GS"> <span class="ak ak-GS">GS</span></label>
+    <label title="Airspace flow programs (and CTOP)"><input type="checkbox" data-nk="AFP"> <span class="ak ak-AFP">AFP</span></label>
+    <label><input type="checkbox" data-nk="RR"> <span class="ak ak-RR">REROUTE</span></label>
+    <label><input type="checkbox" data-nk="VOL"> <span class="ak ak-VOL">VOLCANIC</span></label>
+    <label><input type="checkbox" data-nk="other"> <span class="ak ak-other">OTHER</span></label>
     <b class="no" id="advNone" hidden>Pick at least one type</b>
   </div>
   <div id="advList"></div>
@@ -580,10 +582,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.57';
+const APP_VERSION = '2.6.59';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.59', date: '2026-12-29', notes: [ 'Advisories: the notification choices have the same colored labels as the list.' ] },
   { v: '2.6.57', date: '2026-12-29', notes: [ 'Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.', 'Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.', 'Notifications: the minute boxes show when a new value needs Enter, and confirm when it is saved.', 'Ground stop is shortened to GS in the advisory types and Quick select.' ] },
   { v: '2.6.55', date: '2026-12-29', notes: [ 'Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).', 'Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.' ] },
   { v: '2.6.51', date: '2026-12-29', notes: [ 'Quick select is back: airports with a GDP or ground stop now come from FAA advisories, with no FAA AADC scan. Only the airport you pick is read from AADC. Type an airline to list only its flights.', 'New Clear all button above the flight list. It asks you to confirm first.', 'Advisories: a divider marks where each Zulu day starts.', 'The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.', 'Shorter tooltips on the top bar buttons.', 'Help is shorter and split into tabs.', 'D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.' ] },
