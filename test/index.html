@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.50">
+<meta name="app-version" content="2.6.51">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -38,7 +38,7 @@ header .ic{font-size:16px;line-height:1;display:inline-block}
   /* One column: Add flight, then flight details and the Flights list, then Notifications, Source */
   .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .layout>.col{display:contents}
-  .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-notif{order:6}.c-src{order:7}.c-ver{order:9}
+  .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-qs{order:5}.c-notif{order:6}.c-src{order:7}.c-ver{order:9}
   /* Shorter flight details card */
   #out .card{padding:12px;font-size:13.5px}
   #out .kv td,#out td{padding:5px 6px}
@@ -136,6 +136,9 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 #advDlg a{color:var(--pri)}
 #advList{max-height:calc(100vh - 260px);overflow-y:auto;margin-top:10px}
 .adv{border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.advday{display:flex;align-items:center;gap:10px;margin:12px 0 8px;font-size:12px;font-weight:700;color:var(--pri);white-space:nowrap}
+.advday::before,.advday::after{content:"";flex:1;border-top:2px solid var(--pri);opacity:.45}
+.advday:first-child{margin-top:2px}
 .adv summary{cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:baseline;list-style:none}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
@@ -179,12 +182,17 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:560px){.xwT .xwLW{font-size:11px;padding:3px 4px}}
 dialog#helpDlg{border:0;padding:0;background:transparent;width:min(760px,96vw);max-height:92vh;color:var(--fg)}
 dialog#helpDlg::backdrop{background:rgba(0,0,0,.45)}
-#helpDlg details{border-top:1px solid var(--line);padding:9px 0}
-#helpDlg summary{font-weight:700}
-#helpDlg ol,#helpDlg ul{margin:6px 0;padding-left:22px}#helpDlg li{margin:4px 0}#helpDlg p{margin:6px 0}
-#helpDlg h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 6px}
+#helpDlg ol{margin:8px 0;padding-left:22px}#helpDlg li{margin:8px 0}#helpDlg p{margin:6px 0}
+#helpDlg h3{font-size:15px;margin:16px 0 4px}#hTabs{margin:2px 0 12px}
+#helpDlg table{width:100%;margin:6px 0}#helpDlg td{vertical-align:top;padding:8px 10px 8px 0;font-size:14px;border-top:1px solid var(--line)}#helpDlg td:first-child{width:30%}#helpDlg tr:first-child td{border-top:0}
+#helpDlg td .btn{margin:6px 4px 0 0}.hPane>h3:first-child{margin-top:4px}.hSeg{display:flex;gap:6px;align-items:center;margin:10px 0}.hSeg .ptab{padding:4px 12px;font-size:13px}
 #helpDlg code{background:var(--hover);border-radius:4px;padding:1px 5px;user-select:all}
 #hStat{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#hStat>span{flex:1 1 220px}
+#qsBox>summary>h2{display:inline;margin:0}
+#qsBox[open]>summary{margin-bottom:12px}
+dialog#clrDlg{border:0;padding:0;background:transparent;width:min(400px,92vw);color:var(--fg)}
+dialog#clrDlg::backdrop{background:rgba(0,0,0,.45)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}#clrYes{background:var(--bad);color:#fff}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
 dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#atisDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg);overflow:visible}
@@ -247,8 +255,9 @@ header .tic{display:inline-flex}header .tic svg{display:block}
 #utcClock{font-size:14px;letter-spacing:.2px}
 
 @media (max-width:440px){#utcClock{font-size:13px;padding:0 8px}header h1{font-size:13px}}
+@media (max-width:480px){.tools button,#betaSwitch,#themeBtn{padding:0 5px}}
 @media (max-width:380px){header{gap:3px}.tools button,#betaSwitch,#themeBtn{padding:0 5px}#utcClock{padding:0 6px}header h1{font-size:13px}}
-header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
+header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h-title h1 .hl,header:not(.h-title) h1 .sh,header.h-short h1 .sh,header.h-date #utcClock .hl,header.h-tools .tools .hl,header.h-h1 h1{display:none}
 #darkPanel{position:fixed;top:58px;right:12px;z-index:950;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;animation:dpIn .18s ease-out}
 #darkPanel[hidden]{display:none}
 #darkPanel input{writing-mode:vertical-lr;direction:ltr;width:24px;height:min(200px,45vh);margin:2px 0;padding:0;accent-color:var(--pri);cursor:pointer}
@@ -298,15 +307,15 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </head>
 <body>
 <header>
-  <h1>DX<span class="hl"> Toolbox</span></h1><span id="ver"></span>
+  <h1>DX<span class="hl"> Toolbox</span><span class="sh"> Tools</span></h1><span id="ver"></span>
   <span id="utcClock" title="Current UTC (Zulu) day and time"></span>
   <span class="sp"></span>
   <span class="tools">
-  <button id="twrBtn" type="button" title="Tower hours (FAA data)"><span class="ic">🗼</span><span class="hl">&nbsp;Tower hours</span></button>
-  <button id="atisBtn" type="button" title="Current D-ATIS"><span class="ic">📻</span><span class="hl">&nbsp;D-ATIS</span></button>
-  <button id="xwBtn" type="button" title="Crosswind / tailwind check of every runway against METAR / TAF"><span class="ic">💨</span><span class="hl">&nbsp;Wind Calc</span></button>
-  <button id="advBtn" type="button" title="ATCSCC advisories, last 24 h (FAA SWIM via relay)"><span class="ic">📋</span><span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
-  <button id="helpBtn" type="button" title="Help: notifications and how to use each feature"><span class="ic">❓</span><span class="hl">&nbsp;Help</span></button>
+  <button id="twrBtn" type="button" title="Tower Hours"><span class="ic">🗼</span><span class="hl">&nbsp;Tower Hours</span></button>
+  <button id="atisBtn" type="button" title="D-ATIS"><span class="ic">📻</span><span class="hl">&nbsp;D-ATIS</span></button>
+  <button id="xwBtn" type="button" title="Wind Calc"><span class="ic">💨</span><span class="hl">&nbsp;Wind Calc</span></button>
+  <button id="advBtn" type="button" title="Advisories"><span class="ic">📋</span><span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
+  <button id="helpBtn" type="button" title="Help"><span class="ic">❓</span><span class="hl">&nbsp;Help</span></button>
   </span>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
@@ -341,6 +350,18 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <div id="addLog"></div>
   </div>
 
+  <div class="card c-qs"><details id="qsBox">
+    <summary><h2>Quick select · airports with ATC programs</h2></summary>
+    <div class="row2">
+      <select id="qsApt" style="flex:1;min-width:0"><option value="">Loading…</option></select>
+      <button class="btn" id="qsScan" type="button" title="Check again">↻</button>
+    </div>
+    <input id="qsAl" style="margin-top:8px" maxlength="3" placeholder="Airline (e.g. UAL or UA), blank = all" autocomplete="off" spellcheck="false" autocapitalize="characters" title="Show only one airline's flights">
+    <select id="qsFlt" style="margin-top:8px" disabled><option value="">Pick an airport first</option></select>
+    <label class="inl" style="margin-top:8px"><input id="qsIntl" type="checkbox" style="width:auto"> Show departures from other countries (outside USA, Canada, Mexico)</label>
+    <div class="small" id="qsState" style="margin-top:6px"></div>
+  </details></div>
+
   <div class="card c-notif">
     <h2>Notifications</h2>
     <div class="row2">
@@ -364,7 +385,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <dl>
       <dt>Flights &amp; EDCTs</dt><dd>FAA SWIM (relay) first. <a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a> is the backup when SWIM cannot say.</dd>
       <dt>Ground delay programs</dt><dd>FAA NAS Status (through the relay), else AADC.</dd>
-      <dt>Tower hours / runways</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
+      <dt>Tower Hours / runways</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
       <dt>D-ATIS</dt><dd>FAA SWIM (relay), else <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not official).</dd>
       <dt>METAR / TAF</dt><dd>aviationweather.gov (relay), else Iowa Mesonet / NWS.</dd>
       <dt>Time zones</dt><dd>mwgg/Airports (IANA), built in.</dd>
@@ -397,9 +418,10 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
           <option value="ptime-late">P-time — latest first</option>
         </select>
         <button class="btn" id="refresh" type="button">↻ Force refresh</button>
+        <button class="btn danger" id="clearAll" type="button" title="Remove every flight from the list" hidden>Clear all</button>
       </div>
     </div>
-    <div class="small" id="emptyMsg">No flights yet. Add one on the left.</div>
+    <div class="small" id="emptyMsg">No flights yet. Add one on the left, or pick from Quick select.</div>
     <table>
       <thead><tr><th></th><th>Flight</th><th>Route</th><th>Departs (Zulu)</th><th class="hide-sm">Status</th><th></th></tr></thead>
       <tbody id="recent"></tbody>
@@ -411,7 +433,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div>
 </div>
 <div id="atisPage">
-  <div class="dhead" style="margin:0 0 8px"><div class="ptabs" role="tablist"><button class="ptab on" id="popTabAtis" type="button" role="tab">📻 D-ATIS</button><button class="ptab" id="popTabTwr" type="button" role="tab">🗼 Tower hours</button><span class="refonly">⚠️ For reference only</span></div><button class="btn" id="atisTheme" type="button" title="Theme: Auto → Light → Dark" style="width:auto">◐</button></div>
+  <div class="dhead" style="margin:0 0 8px"><div class="ptabs" role="tablist"><button class="ptab on" id="popTabAtis" type="button" role="tab">📻 D-ATIS</button><button class="ptab" id="popTabTwr" type="button" role="tab">🗼 Tower Hours</button><span class="refonly">⚠️ For reference only</span></div><button class="btn" id="atisTheme" type="button" title="Theme: Auto → Light → Dark" style="width:auto">◐</button></div>
   <div id="popAtis">
   <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisPApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisPGo" type="button">Get ATIS</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
@@ -421,9 +443,9 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div id="popTwr" hidden></div>
 </div>
 <dialog id="twrDlg"><div class="card" style="margin:0">
-  <div class="dhead"><h2 style="margin:0">Tower hours <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
+  <div class="dhead"><h2 style="margin:0">Tower Hours <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="twrClose" type="button" title="Close">×</button></div>
   <div id="twrHome"><div id="paneTwr">
-  <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button><button class="btn" id="twrPop" type="button" title="Open a small window (Tower hours / D-ATIS tabs)">⧉ Pop out</button></div>
+  <div class="row2"><input id="twrApt" maxlength="4" placeholder="Airport (e.g. CFO, KAPA)" style="flex:1;min-width:0"><button class="btn" id="twrGo" type="button">Look up</button><button class="btn" id="twrPop" type="button" title="Open a small window. Ctrl+click: open in a tab">⧉ Pop out</button></div>
   <div id="twrOut" style="margin-top:10px"></div>
   <div class="small" id="twrSrc" style="margin-top:8px"></div>
   <div class="small" id="twrDisc" style="margin-top:6px"></div>
@@ -432,7 +454,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="atisDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">D-ATIS <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="atisClose" type="button" title="Close">×</button></div>
   <div>
-  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small ATIS-only window">⧉ Pop out</button></div>
+  <div class="row2"><div class="acw"><input class="ghost" tabindex="-1" readonly aria-hidden="true"><input id="atisApt" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Airport (e.g. DEN, KLAS)"><div class="acl" hidden></div><button class="acb" type="button" tabindex="-1" title="Show airport list" aria-label="Show airport list">▾</button></div><button class="btn" id="atisGo" type="button">Get ATIS</button><button class="btn" id="atisPop" type="button" title="Open a small window. Ctrl+click: open in a tab">⧉ Pop out</button></div>
   <div class="hlRow"><label class="inl small hlTog"><input type="checkbox" checked style="width:auto"> Highlight runways</label><span class="small atisMeta"></span></div>
   <div id="atisOut"></div>
   <div class="small" style="margin-top:10px"><div>Source: <span class="atisSrc"><a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a></span></div><div>Canada: <a href="https://spaces.navcanada.ca/workspace/aeroview" target="_blank" rel="noopener">NAV CANADA ATIS ↗</a></div></div>
@@ -452,78 +474,69 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="helpDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Help</h2><button class="x" id="helpClose" type="button" title="Close">×</button></div>
-  <p class="warnline">For reference only. Always confirm EDCTs and departure times with the airline / ATC.</p>
+  <div class="ptabs" id="hTabs" role="tablist"><button class="ptab" data-h="notif" type="button" role="tab">🔔 Notifications</button><button class="ptab" data-h="flights" type="button" role="tab">✈️ Flights</button><button class="ptab" data-h="tools" type="button" role="tab">🧰 Tools</button><button class="ptab" data-h="fix" type="button" role="tab">🔧 Problems</button></div>
 
-  <h3 id="hNotif">Turn on notifications</h3>
-  <div id="hStat"><span id="hState"></span><button class="btn" id="hEnable" type="button">🔔 Enable</button><button class="btn" id="hTest" type="button">Send a test</button></div>
-  <details id="hEdge"><summary>Microsoft Edge</summary>
-    <ol><li>Click <b>🔔 Enable</b> above, then <b>Allow</b> when Edge asks.</li>
-    <li>No question appeared? Look for a <b>bell icon</b> in the address bar, click it and allow.</li>
-    <li>Blocked before? Click the <b>lock icon</b> left of the web address. Under <b>Permissions for this site</b>, set <b>Notifications</b> to <b>Allow</b>, then reload the page.</li>
-    <li>Click <b>Send a test</b>. A notification should pop up.</li></ol>
-    <p><b>Keep Edge from putting the page to sleep</b> (a sleeping tab cannot alert you): <b>… menu → Settings → System and performance → Performance → Always keep these sites active → Add site</b>, then enter <code class="hSite"></code></p>
-  </details>
-  <details id="hChrome"><summary>Google Chrome</summary>
-    <ol><li>Click <b>🔔 Enable</b> above, then <b>Allow</b> when Chrome asks.</li>
-    <li>No question appeared? Look for a <b>bell icon</b> in the address bar, click it and allow.</li>
-    <li>Blocked before? Click the <b>site information icon</b> left of the web address, turn on <b>Notifications</b>, then reload the page.</li>
-    <li>Click <b>Send a test</b>. A notification should pop up.</li></ol>
-    <p><b>Keep Chrome from putting the page to sleep</b> (a sleeping tab cannot alert you): <b>⋮ menu → Settings → Performance → Always keep these sites active → Add</b>, then enter <code class="hSite"></code></p>
-  </details>
-  <details><summary>Allowed, but nothing pops up</summary>
-    <ul><li><b>Windows:</b> Settings → System → Notifications. Turn notifications on, make sure your browser is on in the list, and turn off <b>Do not disturb</b>.</li>
-    <li><b>Mac:</b> System Settings → Notifications → your browser → allow. Check that a Focus is not on.</li>
-    <li><b>The page must stay open</b> in a tab. It can be in the background or minimized, but closing it stops all alerts.</li>
-    <li>Chrome does not show notifications in Incognito. Phones may not support them for this page.</li>
-    <li>On a work computer, your IT department may block them.</li>
-    <li>Alerts always show at the top of this page too, even without notifications.</li></ul>
-  </details>
-  <details><summary>What you can be alerted about</summary>
-    <ul><li><b>EDCT issued or removed</b>, and <b>EDCT moves</b> by at least the minutes you set.</li>
-    <li><b>Release expiring:</b> warns before a release runs out, 2 hours after its p-time.</li>
-    <li><b>FAA advisories:</b> turned on separately. Open <b>Advisories</b>, tick <b>🔔 Notify me</b> and choose which ones.</li></ul>
-    <p>Change the first two in the <b>Notifications</b> box on the main page.</p>
-  </details>
+  <div class="hPane" data-h="notif">
+    <div id="hStat"><span id="hState"></span><button class="btn" id="hEnable" type="button">🔔 Enable</button><button class="btn" id="hTest" type="button">Send a test</button></div>
+    <div class="hSeg">My browser: <button class="ptab" data-b="edge" type="button">Edge</button><button class="ptab" data-b="chrome" type="button">Chrome</button></div>
+    <ol>
+      <li>Click <b>🔔 Enable</b>, then <b>Allow</b>.</li>
+      <li class="hB" data-b="edge"><b>Blocked?</b> Click the <b>lock icon</b> left of the web address. Under <b>Permissions for this site</b>, set <b>Notifications</b> to <b>Allow</b>. Reload the page.</li>
+      <li class="hB" data-b="chrome"><b>Blocked?</b> Click the <b>site information icon</b> left of the web address and turn on <b>Notifications</b>. Reload the page.</li>
+      <li>Click <b>Send a test</b>. A notification should pop up.</li>
+      <li class="hB" data-b="edge"><b>Keep the page awake</b> so alerts are not missed: Edge <b>Settings → System and performance → Performance → Always keep these sites active → Add site</b>. Enter <code class="hSite"></code></li>
+      <li class="hB" data-b="chrome"><b>Keep the page awake</b> so alerts are not missed: Chrome <b>Settings → Performance → Always keep these sites active → Add</b>. Enter <code class="hSite"></code></li>
+    </ol>
+    <p><b>Leave the page open.</b> It can be in the background, but closing it stops alerts.</p>
+    <p>Choose your alerts in the <b>Notifications</b> box. For FAA advisories, open <b>Advisories</b> and tick <b>Notify me</b>.</p>
+  </div>
 
-  <h3>Using the site</h3>
-  <details><summary>Add and track flights</summary>
-    <ul><li><b>By flight number:</b> airline (UAL or UA), flight number, Enter. Departure and arrival are optional. If the flight is not found, add the arrival airport.</li>
-    <li><b>By aircraft:</b> a tail number or full callsign, like N123AB or EJA456.</li>
-    <li><b>Manual:</b> tracks a release only, with no EDCT lookup.</li>
-    <li>The list updates every 10 minutes while the page is open. <b>Force refresh</b> updates it now.</li>
-    <li>Click a flight for details, drag <b>⋮⋮</b> to reorder, use <b>Sort</b>, or press <b>×</b> to remove it.</li></ul>
-  </details>
-  <details><summary>Read EDCTs and statuses</summary>
-    <ul><li><b>EDCT:</b> the departure is controlled. All times are Zulu and are runway times, not gate times.</li>
-    <li><b>CTA:</b> controlled arrival time at the destination.</li>
-    <li><b>▲ / ▼:</b> the EDCT moved later or earlier. Click it to mark it as seen.</li>
-    <li><b>A · Actual:</b> the flight has departed.</li>
-    <li><b>SWIM · EDCT ?:</b> times are known, but not whether there is an EDCT. Check with the airline / ATC.</li>
-    <li>For the other letters, open <b>Key</b> under the flight list.</li></ul>
-  </details>
-  <details><summary>Track a release (p-time)</summary>
-    <ul><li>Type the p-time (UTC, HHMM) in the box by the flight number. It shows how long ago that was.</li>
-    <li>The flight number turns yellow when the release is about to expire. You choose how many minutes before in <b>Notifications</b>.</li>
-    <li>The timer stops once the flight is known to have departed. That takes up to 10 minutes. Manual entries need an arrival airport for this.</li></ul>
-  </details>
-  <details><summary>🗼 Tower hours</summary><ul><li>Enter an airport to see its tower hours.</li><li><b>⧉ Pop out</b> opens a small window with Tower hours and D-ATIS tabs.</li></ul></details>
-  <details><summary>📻 D-ATIS</summary><ul><li>Pick or type an airport and press <b>Get ATIS</b>.</li><li><b>Highlight runways</b> marks the runways in use.</li><li><b>⧉ Pop out</b> keeps the ATIS in its own small window.</li></ul></details>
-  <details><summary>💨 Wind Calc</summary>
-    <ul><li>Enter one or more airports, like <b>DEN COS APA</b>, to see the crosswind and tailwind on each runway.</li>
-    <li>Set your own crosswind, tailwind, runway length and width limits. <b>Use gusts</b> counts the gust.</li>
-    <li>Enter an <b>ETA</b> to check the TAF for that time, or a <b>Manual wind</b> like 27015G25.</li>
-    <li>You can copy the METAR and TAF. A warning shows if the METAR is missing something.</li></ul>
-  </details>
-  <details><summary>📋 Advisories</summary>
-    <ul><li>FAA Command Center advisories from the last 24 hours. The header shows a marker when there are unread ones.</li>
-    <li>Search by airport, word or number, or filter by type. <b>✓ Mark all read</b> clears the marker.</li></ul>
-  </details>
-  <details><summary>Where the data comes from, and what to do if it stops</summary>
-    <ul><li><b>Use SWIM relay</b> in the <b>Source</b> box should be on. It supplies the live FAA data: EDCTs, D-ATIS and advisories.</li>
-    <li>If the relay is off or down, flights fall back to FAA AADC and some features have less data.</li>
-    <li>To find a problem, open <b>Source → Connection test → Run test</b>.</li>
-    <li>Your flight list and settings are saved in this browser only.</li></ul>
-  </details>
+  <div class="hPane" data-h="flights">
+    <h3>Add a flight</h3>
+    <p>Type the airline and flight number, then press Enter. If it is not found, add the arrival airport. Use <b>By aircraft</b> for tail numbers.</p>
+    <p>Or open <b>Quick select</b>: pick an airport with a GDP or ground stop, type an airline if you want, and choose a flight.</p>
+    <h3>Read the list</h3>
+    <table>
+      <tr><td><span class="pill p-edct">EDCT</span></td><td>Controlled departure. All times are Zulu, at the runway.</td></tr>
+      <tr><td><b>▲ ▼</b></td><td>The EDCT moved later or earlier. Click to mark it as seen.</td></tr>
+      <tr><td><span class="pill p-none">A · Actual</span></td><td>Departed.</td></tr>
+      <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>It is not known whether there is an EDCT. Check with the airline / ATC.</td></tr>
+    </table>
+    <p>It updates every 10 minutes. Click a flight for details. <b>Key</b>, under the list, explains the other letters.</p>
+    <h3>Track a release</h3>
+    <p>Type the <b>p-time</b> by the flight number. The number turns yellow when the release (2 hours) is about to run out. The timer stops after departure.</p>
+  </div>
+
+  <div class="hPane" data-h="tools">
+    <h3>📻 D-ATIS and 🗼 Tower Hours</h3>
+    <p>Enter an airport to look it up. To keep it on screen:</p>
+    <table>
+      <tr><td><b>Small window</b></td><td>Click <b>⧉ Pop out</b>.</td></tr>
+      <tr><td><b>Browser tab</b></td><td>Hold <b>Ctrl</b> (Mac: <b>⌘</b>) and click <b>⧉ Pop out</b>, or use these:<br><button class="btn" id="hAtisTab" type="button">D-ATIS in a tab ↗</button> <button class="btn" id="hTwrTab" type="button">Tower Hours in a tab ↗</button></td></tr>
+      <tr><td><b>Window already open</b></td><td>Right-click its title bar and choose <b>Show as tab</b>, if your browser offers it.</td></tr>
+    </table>
+    <p>Both have D-ATIS and Tower Hours buttons at the top to switch between them.</p>
+    <h3>💨 Wind Calc</h3>
+    <p>Enter airports, like <b>DEN COS APA</b>, to see crosswind and tailwind for each runway. Set your limits, or add an <b>ETA</b> to use the TAF.</p>
+    <h3>📋 Advisories</h3>
+    <p>FAA advisories from the last 24 hours. Search or filter them, and click one to read it.</p>
+  </div>
+
+  <div class="hPane" data-h="fix">
+    <table>
+      <tr><td><b>Test sent, nothing popped up</b></td><td><b>Windows:</b> Settings → System → Notifications. Turn on your browser and turn off <b>Do not disturb</b>.<br><b>Mac:</b> System Settings → Notifications → your browser. Turn off any Focus.</td></tr>
+      <tr><td><b>Browser never asked</b></td><td>Look for a <b>bell icon</b> in the address bar and click it. Private windows and some work computers block notifications.</td></tr>
+      <tr><td><b>Flight not found</b></td><td>Add the arrival airport and check the flight number.</td></tr>
+      <tr><td><b>No D-ATIS, advisories or EDCTs</b></td><td>In <b>Source</b>, check that <b>Use SWIM relay</b> is on, then use <b>Connection test</b>.</td></tr>
+      <tr><td><b>My flights are missing</b></td><td>The list is saved only in the browser you used. Private windows do not keep it.</td></tr>
+    </table>
+  </div>
+  <p class="warnline" style="margin:14px 0 0">For reference only. Always confirm EDCTs with the airline / ATC.</p>
+</div></dialog>
+<dialog id="clrDlg" aria-labelledby="clrTtl"><div class="card" style="margin:0">
+  <h2 id="clrTtl" style="margin:0 0 8px">Clear all flights?</h2>
+  <p id="clrMsg" style="margin:0 0 14px"></p>
+  <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
@@ -553,10 +566,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.50';
+const APP_VERSION = '2.6.51';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.51', date: '2026-12-29', notes: [ 'Quick select is back: airports with a GDP or ground stop now come from FAA advisories, with no FAA AADC scan. Only the airport you pick is read from AADC. Type an airline to list only its flights.', 'New Clear all button above the flight list. It asks you to confirm first.', 'Advisories: a divider marks where each Zulu day starts.', 'The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.', 'Shorter tooltips on the top bar buttons.', 'Help is shorter and split into tabs.', 'D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.' ] },
   { v: '2.6.50', date: '2026-12-29', notes: [ 'EDCTs now come from FAA SWIM first: the relay reads the flight list of each delay program, airlines included.', 'FAA AADC is only a backup. It is asked when the relay is off or does not know the flight, when the arrival airport has a GDP or ground stop but SWIM has no EDCT for the flight, or when an airspace flow program is active and the relay has no flight list for it.', 'When the EDCT and the current SWIM departure estimate are 5 min or more apart, both are shown.', 'New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.', 'The release timer stops soon after departure for manual entries too, if they have an arrival airport.', 'The connection test is now part of the Source box.' ] },
   { v: '2.6.41', date: '2026-12-28', notes: [ 'Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.' ] },
   { v: '2.6.39', date: '2026-12-28', notes: [ 'Removed Quick select, and with it the scan of every FAA AADC airport on page load.', 'Fixed: a blank arrival now really uses the FAA SWIM flight data from the relay. In 2.6.37 that step never matched, so every search went to the AADC scan.', 'The AADC search is only a fallback now: at most 30 likely airports, two at a time, and it stops as soon as the FAA refuses a request.', 'When AADC has no record of a flight or cannot be read, its times are shown from FAA SWIM, marked "SWIM". SWIM does not say whether a time is controlled, so those rows never count as an EDCT or as no EDCT.' ] },
@@ -937,9 +951,9 @@ function ctlPrograms(fresh){
   const p = Promise.all([get('/advisories'), get('/health')]).then(([adv, h]) => {
     const last = {};
     for(const a of adv.slice().sort((x, y) => Date.parse(x.sent) - Date.parse(y.sent))){
-      if(!/^(GDP|GS|AFP|CTOP)$/.test(a.kind) || /PROPOSED/i.test(a.title)) continue;
+      if(!/^(GDP|GS|AFP|CTOP)$/.test(a.kind) || /PROPOSED/i.test(a.title) || !/GROUND DELAY|GROUND STOP|AIRSPACE FLOW|\b(GDP|GS|AFP|CTOP)\b/i.test(a.title)) continue;
       const m = /ADVZY\s+\S+\s+([A-Z0-9]+)/i.exec(a.title || ''), el = (a.airport || (m && m[1]) || '?').toUpperCase();
-      last[a.kind + '|' + el] = { kind: a.kind, el, sent: Date.parse(a.sent), end: Date.parse(a.end), off: /CANCEL|\bCNX\b|\bCNL\b/i.test(a.title) };
+      last[a.kind + '|' + el] = { kind: a.kind, el, sent: Date.parse(a.sent), start: Date.parse(a.start), end: Date.parse(a.end), off: /CANCEL|\bCNX\b|\bCNL\b/i.test(a.title) };
     }
     const lists = h.edct_lists || {};
     return Object.values(last).filter(x => !x.off && !(x.end < Date.now()))
@@ -1193,6 +1207,7 @@ async function findArr(callsign, dep, tell){
   return { err: refused ? `${why}, and FAA AADC stopped answering (${refused}). Enter the arrival airport` : `${why}, and not found at ${total} likely airports in FAA AADC. Enter the arrival airport` };
 }
 async function lookup(q, opts = {}){
+  const gen = clrGen;       // Clear all pressed while this runs: drop the result
   let also = '';
   if(!q.arr){
     const d0 = logAdd(`${q.callsign} → searching…`), tell = t => { d0.el.textContent = '… ' + t; };
@@ -1205,6 +1220,7 @@ async function lookup(q, opts = {}){
   const done = logAdd(`${q.callsign} → ${q.arr}`);
   try{
     const res = await check(q);
+    if(gen !== clrGen){ done(false, `${q.callsign}: list cleared`); return; }
     if(!q.dep && res.found) q = {...q, dep: res.origin};       // fill in departure when found
     const prev = getRecent().find(x => sameQ(x, q));
     saveRecent(evaluateChange(prev, {callsign:q.callsign, dep:q.dep, arr:q.arr, res}));
@@ -1212,6 +1228,7 @@ async function lookup(q, opts = {}){
     const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
     done(res.found || res.stale || !!res.swim, (res.swim ? swimLine(q, res) : res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`) + also);
   }catch(e){
+    if(gen !== clrGen){ done(false, `${q.callsign}: list cleared`); return; }
     const prev = getRecent().find(x => sameQ(x, q));
     if(!prev || !prev.manual) saveRecent(prev ? {...prev, err: e.message} : {callsign: q.callsign, dep: q.dep, arr: q.arr, err: e.message});
     done(false, `${q.callsign} → ${q.arr}: ${e.message} (kept in the list; add a p-time to track the release)`);
@@ -1251,6 +1268,7 @@ function putRecent(list){
   recentMem = list;
   try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch{}
   drawRecent();
+  drawQsFlights();
 }
 // New flights go to the top; a re-check of an existing flight keeps its place.
 function saveRecent(entry){
@@ -1260,6 +1278,17 @@ function saveRecent(entry){
   putRecent(list.slice(0, MAX_FLIGHTS));
 }
 const keyOf = r => `${r.callsign}|${r.dep || ''}|${r.arr}`;
+// Clear all, after a confirmation. The list is shared by main / beta / test, so other open tabs empty theirs too.
+let clrGen = 0;
+$('clearAll').onclick = () => {
+  const n = getRecent().length; if(!n) return;
+  $('clrMsg').textContent = `This removes ${n === 1 ? 'the 1 flight' : `all ${n} flights`} in your list, including p-times. The main, beta and test pages share this list. This cannot be undone.`;
+  $('clrDlg').showModal();
+};
+$('clrNo').onclick = () => $('clrDlg').close();
+$('clrYes').onclick = () => { $('clrDlg').close(); clrGen++; putRecent([]); $('out').innerHTML = ''; delete $('out').dataset.k; };
+$('clrDlg').addEventListener('click', e => { if(e.target === $('clrDlg')) $('clrDlg').close(); });
+addEventListener('storage', e => { if(e.key === KEY && e.newValue === '[]' && getRecent().length){ recentMem = []; $('out').innerHTML = ''; drawRecent(); } });
 function removeRecent(k){ putRecent(getRecent().filter(r => keyOf(r) !== k)); }
 
 // ---- Sorting ----
@@ -1483,6 +1512,7 @@ function drawRecent(){
   $('sortNote').classList.toggle('hidden', !showNote);
   $('sortNote').textContent = showNote ? 'No flight in the list has a published EDCT right now; sorted by departure time instead.' : '';
   $('emptyMsg').classList.toggle('hidden', !!list.length);
+  $('clearAll').hidden = !list.length;
   $('rCount').textContent = list.length ? `(${list.length})` : '';
   const compact = list.length > 5;
   $('recent').classList.toggle('compact', compact);
@@ -1683,12 +1713,14 @@ function acknowledge(k){
   tick(); setInterval(tick, 1000);
 })();
 // Top bar: keep every label while the bar fits on one line; when it would wrap, drop text in this order.
-const HDR_STEPS = ['h-ver', 'h-sw', 'h-title', 'h-date', 'h-tools', 'h-h1'];
+const HDR_STEPS = ['h-ver', 'h-sw', 'h-title', 'h-short', 'h-date', 'h-tools', 'h-h1'];   // title: DX Toolbox → DX Tools → DX
 function fitHeader(){
   const h = document.querySelector('header'); if(!h || !h.offsetParent && getComputedStyle(h).display === 'none') return;
   const oneLine = () => { let lo = Infinity, hi = -Infinity; for(const c of h.children){ if(!c.offsetWidth) continue; const m = c.offsetTop + c.offsetHeight / 2; lo = Math.min(lo, m); hi = Math.max(hi, m); } return hi - lo < 8; };
   h.classList.remove(...HDR_STEPS);
   for(const c of HDR_STEPS){ if(oneLine()) break; h.classList.add(c); }
+  // Dropping later labels can free enough room to show more of the title again.
+  for(const c of ['h-short', 'h-title']){ if(!h.classList.contains(c) || h.classList.contains('h-h1')) continue; h.classList.remove(c); if(!oneLine()){ h.classList.add(c); break; } }
 }
 (function(){
   let raf = 0; const go = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitHeader); };
@@ -1782,6 +1814,103 @@ $('f').onsubmit = e => {
   else { $('callsign').value = ''; $('dep').value = ''; $('callsign').focus(); }
 };
 
+// ---- Quick select: airports with ATC programs, airline arrivals only ----
+// Source: the AADC "control" field per airport (e.g. "Actual" = GDP in effect), which comes from the
+// same TFMS programs that ATCSCC advisories announce. (The advisories database itself can't be read
+// from a browser page: the FAA site does not allow cross-origin requests.)
+const NON_AIRLINE_MAJOR = new Set(['XAA', 'DCM', 'UVA', 'OTHER', 'GDC']);   // masked / GA / corporate buckets
+const BIZ_OPS = new Set(['EJA', 'LXJ', 'VJA', 'VJT', 'JTL']);               // fractional / charter jet operators
+const BIZ_TYPES = /^(GLF|GL[5-8]T|GLEX|GA[5-8]C|G150|G280|ASTR|GALX|WW24|C25|C5\d|C6\d|C7[05]0|CL30|CL35|CL60|E50P|E55P|E545|E550|FA\d|F2TH|F900|LJ|H25|BE\d|PC12|PC24|PRM1|HDJT|SR2|C1\d\d|C2\d\d|P46T|PA\d|DA\d|TBM|EA50|SF50|M600|P180)/;
+const isAirline = f => /^[A-Z]{3}\d{1,4}[A-Z]{0,2}$/.test(f.acid)
+  && !NON_AIRLINE_MAJOR.has((f.majorAirline || '').toUpperCase())
+  && !BIZ_OPS.has(f.acid.slice(0,3)) && !BIZ_TYPES.test(f.type || '');
+
+// Origin region. AADC gives US airports as 3-character FAA LIDs and foreign ones as 4-letter ICAO codes.
+// ICAO prefixes kept: K (contiguous US), PA/PF/PO/PP (Alaska), PH (Hawaii), PG (Guam/N. Marianas),
+// PW/PJ/PM (US Pacific islands), TJ (Puerto Rico), TI (US Virgin Islands), C (Canada), MM (Mexico).
+const NA_ICAO = /^(K|C|MM|PA|PF|PO|PP|PH|PG|PW|PJ|PM|TJ|TI)/;
+const isUsCaMx = code => !code || code.length <= 3 || NA_ICAO.test(code);
+let showIntl = false;
+try{ showIntl = localStorage.getItem('edct_qs_intl') === '1'; }catch{}
+$('qsIntl').checked = showIntl;
+$('qsIntl').onchange = e => { showIntl = e.target.checked; try{ localStorage.setItem('edct_qs_intl', showIntl ? '1' : '0'); }catch{} drawQsFlights(); };
+
+try{ $('qsBox').open = localStorage.getItem('edct_qs_open') === '1'; }catch{}
+$('qsBox').ontoggle = e => { try{ localStorage.setItem('edct_qs_open', e.target.open ? '1' : '0'); }catch{} if(e.target.open) loadPrograms(); };
+// Active FAA programs from the ATCSCC advisories the relay keeps (last 24 h). No FAA AADC requests.
+let qs = { airports: [], busy: false };
+async function loadPrograms(force){
+  if(qs.busy) return;
+  qs.busy = true; $('qsScan').disabled = true;
+  try{
+    const [progs] = await Promise.all([ctlPrograms(force === true), loadNas(force === true)]);
+    if(!progs && !nasOk){
+      qs.airports = []; drawQsAirports('Not available');
+      $('qsState').textContent = relayUrl() ? 'The SWIM relay is not answering. Type the flight and arrival airport above instead.' : 'Turn on Use SWIM relay (Source box) to list airports with programs.';
+      return;
+    }
+    const by = {}, us = x => !/^C[A-Z]{3}$/.test(x);          // Canadian airports have no FAA AADC flight list
+    for(const x of progs || []) if((x.kind === 'GDP' || x.kind === 'GS') && us(x.el)){ const a = toLid(x.el); (by[a] = by[a] || { apt: a })[x.kind === 'GS' ? 'gs' : 'gdp'] = x; }
+    for(const a of nasGdp || []) if(!(by[a] && by[a].gdp)) (by[a] = by[a] || { apt: a }).gdp = { nas: true };
+    qs.airports = Object.values(by).sort((x, y) => !!y.gdp - !!x.gdp || x.apt.localeCompare(y.apt));
+    drawQsAirports();
+    const n = qs.airports.length, fca = (progs || []).filter(x => x.kind === 'AFP' || x.kind === 'CTOP').map(x => x.el);
+    $('qsState').textContent = `${n || 'No'} airport${n === 1 ? '' : 's'} with a GDP or ground stop, per ${progs ? 'FAA advisories' : 'FAA NAS Status'} · checked ${hhmmZ(new Date())}`
+      + (fca.length ? ` · Also active: flow program ${fca.join(', ')}` : '');
+  }finally{ qs.busy = false; $('qsScan').disabled = false; }
+}
+function drawQsAirports(none){
+  const until = p => p && p.end ? ` until ${hhmmZ(new Date(p.end))}` : '';
+  const opt = x => `<option value="${esc(x.apt)}">${esc(x.apt)} — ${[x.gdp && 'GDP' + until(x.gdp), x.gs && 'Ground stop' + until(x.gs)].filter(Boolean).join(' · ')}</option>`;
+  const prev = $('qsApt').value;
+  $('qsApt').innerHTML = `<option value="">${none || (qs.airports.length ? 'Choose an airport…' : 'No active programs')}</option>` + qs.airports.map(opt).join('');
+  if(prev && qs.airports.some(x => x.apt === prev)) $('qsApt').value = prev;
+  drawQsFlights();
+}
+// Airline filter: typed code (ICAO, or IATA converted), matched against the start of the callsign.
+let qsAl = ''; try{ qsAl = localStorage.getItem('edct_qs_al') || ''; }catch{}
+$('qsAl').value = qsAl;
+$('qsAl').addEventListener('input', e => {
+  qsAl = e.target.value.trim().toUpperCase(); try{ localStorage.setItem('edct_qs_al', qsAl); }catch{}
+  if(!qsAl || qsAl.length >= 2) drawQsFlights();
+});
+async function drawQsFlights(){
+  const apt = $('qsApt').value, sel = $('qsFlt');
+  if(!apt){ sel.disabled = true; sel.innerHTML = '<option value="">Pick an airport first</option>'; return; }
+  let j;
+  try{ j = await fetchAadc(apt); }catch(e){ sel.disabled = true; sel.innerHTML = `<option value="">${/covered/.test(e.message) ? `${esc(apt)} has no FAA AADC flight list: type the flight above` : `Could not load ${esc(apt)} from FAA AADC`}</option>`; return; }
+  if($('qsApt').value !== apt) return;
+  if(aadcStale(j)){ sel.disabled = true; sel.innerHTML = `<option value="">No current program at ${esc(apt)} (FAA data from ${esc(fmtAadcTime(aadcTime(j)))})</option>`; return; }
+  const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
+  const saved = new Set(getRecent().map(r => r.callsign + '|' + r.arr));
+  const pending = allFlights(j).filter(f => isAirline(f) && f.etd && f.etd[0] !== 'A');   // airline, not yet departed
+  const want = qsAl ? (toIcaoAirline(qsAl) || qsAl) : '', alOk = f => !want || f.acid.slice(0, 3) === want;
+  const hiddenIntl = showIntl ? 0 : pending.filter(f => alOk(f) && !isUsCaMx(f.origin)).length;
+  const fl = pending.filter(f => alOk(f) && (showIntl || isUsCaMx(f.origin)))
+    .map(f => ({ f, etd: parseTfms(f.etd, ref), eta: parseTfms(f.eta, ref) }))
+    .sort((a, b) => a.etd.date - b.etd.date);
+  const lab = x => {
+    const f = x.f, mk = f.majorAirline && f.majorAirline !== f.acid.slice(0,3) ? ` (${f.majorAirline})` : '';
+    return `${saved.has(f.acid + '|' + apt) ? '✓ ' : ''}${f.acid}${mk} · ${f.origin}→${apt} · dep ${hhmmZ(x.etd.date)}${x.eta && x.eta.type === 'C' ? ' · CTA ' + hhmmZ(x.eta.date) : ''}`;
+  };
+  const ctl = fl.filter(x => x.eta && x.eta.type === 'C'), other = fl.filter(x => !(x.eta && x.eta.type === 'C'));
+  const opt = x => `<option value="${esc(x.f.acid + '|' + x.f.origin)}">${esc(lab(x))}</option>`;
+  const keep = sel.value;
+  sel.innerHTML = `<option value="">Add a flight… (${fl.length} not yet departed${want ? ` · ${esc(want)} only` : ''}${hiddenIntl ? `, ${hiddenIntl} from other countries hidden` : ''})</option>`
+    + (ctl.length ? `<optgroup label="Controlled by ATC program (${ctl.length})">${ctl.map(opt).join('')}</optgroup>` : '')
+    + (other.length ? `<optgroup label="Not controlled (${other.length})">${other.map(opt).join('')}</optgroup>` : '');
+  sel.value = keep && [...sel.options].some(o => o.value === keep) ? keep : '';
+  sel.disabled = false;
+}
+$('qsApt').onchange = () => { $('qsFlt').value = ''; if($('qsApt').value) $('arr').value = $('qsApt').value; drawQsFlights(); };
+$('qsFlt').onchange = () => {
+  const v = $('qsFlt').value; if(!v) return;
+  const [acid, origin] = v.split('|');
+  lookup({ callsign: acid, dep: origin, arr: $('qsApt').value });
+  $('qsFlt').value = '';
+};
+$('qsScan').onclick = () => loadPrograms(true);
+setInterval(() => { if($('qsBox').open && !document.hidden) loadPrograms(); }, 2 * 60 * 1000);
 async function diagnose(){
   const out = $('diagOut'), btn = $('diagBtn'); btn.disabled = true; out.textContent = 'Testing…';
   const tests = [
@@ -1808,7 +1937,7 @@ async function diagnose(){
 }
 $('diagBtn').onclick = diagnose;
 
-// ---- Tower hours (FAA NASR 28-day data, built in) ----
+// ---- Tower Hours (FAA NASR 28-day data, built in) ----
 // Source: FAA NASR "ATC_BASE" TWR_HRS field (same data AirNav shows). Times are LOCAL unless marked Z;
 // "Z++" = UTC, one hour earlier during Daylight Saving Time. The FAA does not let other sites download NASR,
 // so the table is embedded and refreshed with each 28-day cycle (rebuild the file).
@@ -3568,25 +3697,36 @@ function twrRender(code){
     ${t.sub && i.kind !== 'text' ? `<div class="small" style="margin-top:6px">${esc(t.sub)}</div>` : ''}
     ${/^[A-Z0-9]{3,4}$/.test(lid) ? `<div class="small" style="margin-top:6px"><a href="${csLink(lid)}" target="_blank" rel="noopener">📖 Chart Supplement: ${esc(lid)} ↗</a> <span class="muted">(FAA, edition eff ${new Date(csCycle().eff).toISOString().slice(0, 10)})</span></div>` : ''}`;
 }
-// Full site: Tower hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
+// Full site: Tower Hours and D-ATIS are separate pop-ups. Pop-out window: tabs switch between them
 // (the tower panel is moved into the pop-out page while it is ATIS-only, and back afterwards).
 // ---- Help ----
 function helpDraw(){
   const p = notifySupported ? Notification.permission : 'none';
-  $('hState').innerHTML = p === 'granted' ? '✅ <b>Notifications are allowed</b> in this browser.' : p === 'denied' ? '⛔ <b>Notifications are blocked.</b> Follow the steps for your browser.' : p === 'none' ? 'This browser has no notifications. Alerts show on the page.' : '<b>Notifications are not on yet.</b>';
+  $('hState').innerHTML = p === 'granted' ? '✅ <b>Notifications are allowed</b> in this browser.' : p === 'denied' ? '⛔ <b>Notifications are blocked.</b> See step 2.' : p === 'none' ? 'This browser has no notifications. Alerts show on the page.' : '<b>Notifications are not on yet.</b>';
   $('hEnable').hidden = p !== 'default';
 }
-function helpOpen(notif){
-  const edge = /\bEdg/.test(navigator.userAgent), chrome = !edge && /\bChrome\//.test(navigator.userAgent);
-  $('hEdge').open = edge; $('hChrome').open = chrome;
-  document.querySelectorAll('.hSite').forEach(e => { e.textContent = location.hostname || 'this site'; });
-  helpDraw(); $('helpDlg').showModal(); $('helpDlg').scrollTop = 0;
-  if(notif) $('hNotif').scrollIntoView({ block: 'start' });
+function helpTab(t){
+  document.querySelectorAll('#hTabs .ptab').forEach(b => { b.classList.toggle('on', b.dataset.h === t); b.setAttribute('aria-selected', b.dataset.h === t); });
+  document.querySelectorAll('.hPane').forEach(p => { p.hidden = p.dataset.h !== t; });
+  $('helpDlg').scrollTop = 0;
 }
-$('helpBtn').onclick = () => helpOpen(false);
-$('nHelp').onclick = e => { e.preventDefault(); helpOpen(true); };
+function helpBrowser(b){
+  document.querySelectorAll('.hSeg .ptab').forEach(x => x.classList.toggle('on', x.dataset.b === b));
+  document.querySelectorAll('.hB').forEach(x => { x.hidden = x.dataset.b !== b; });
+}
+function helpOpen(){
+  helpBrowser(/\bEdg/.test(navigator.userAgent) ? 'edge' : 'chrome'); helpTab('notif');
+  document.querySelectorAll('.hSite').forEach(e => { e.textContent = location.hostname || 'this site'; });
+  helpDraw(); $('helpDlg').showModal();
+}
+$('hTabs').onclick = e => { const b = e.target.closest('.ptab'); if(b) helpTab(b.dataset.h); };
+document.querySelector('.hSeg').onclick = e => { const b = e.target.closest('.ptab'); if(b) helpBrowser(b.dataset.b); };
+$('helpBtn').onclick = helpOpen;
+$('nHelp').onclick = e => { e.preventDefault(); helpOpen(); };
+$('hAtisTab').onclick = () => $('atisPop').onclick({ ctrlKey: true });
+$('hTwrTab').onclick = () => $('twrPop').onclick({ ctrlKey: true });
 $('hEnable').onclick = async () => { await $('nEnable').onclick(); helpDraw(); };
-$('hTest').onclick = () => { $('nTest').click(); $('hState').innerHTML = alertUser.last === 'sent' ? '✅ <b>Test sent.</b> Nothing popped up? See “Allowed, but nothing pops up”.' : '⛔ <b>The test could not pop up</b> (' + esc(alertUser.last) + ').'; };
+$('hTest').onclick = () => { $('nTest').click(); $('hState').innerHTML = alertUser.last === 'sent' ? '✅ <b>Test sent.</b> Nothing popped up? See <b>Problems</b>.' : '⛔ <b>The test could not pop up</b> (' + esc(alertUser.last) + ').'; };
 $('helpClose').onclick = () => $('helpDlg').close();
 $('helpDlg').addEventListener('click', e => { if(e.target === $('helpDlg')) $('helpDlg').close(); });
 $('twrBtn').onclick = () => { $('twrDlg').showModal(); softFocus($('twrApt')); };
@@ -4016,7 +4156,7 @@ const advUnread = a => advRead && !advRead.has(advKey(a));
 function advBadge(){
   const n = advAll.filter(advUnread).length, d = $('advDot');
   d.textContent = n > 99 ? '99+' : String(n); d.hidden = !n;
-  $('advBtn').title = 'ATCSCC advisories, last 24 h (FAA SWIM via relay)' + (n ? ` · ${n} unread` : '');
+  $('advBtn').title = 'Advisories';
   const mr = $('advMarkAll'); if(mr) mr.disabled = !n;
 }
 function advMarkRead(keys){
@@ -4070,7 +4210,12 @@ function advRender(openKey){
   if(!$('advOld').checked) l = [...l].reverse();
   const tm = t => t ? t.slice(5, 16).replace('T', ' ') + 'Z' : '';
   $('advMeta').innerHTML = advErr ? `<b class="no">${esc(advErr)}</b>` : `${advAll.length} in 24 h · checked ${esc(advLast)}`;
-  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
+  // A divider starts each Zulu day.
+  const dayName = d => { const t = new Date(d + 'T00:00:00Z'), n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - t) / 864e5);
+    return (n === 0 ? 'Today · ' : n === 1 ? 'Yesterday · ' : '') + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getUTCDay()] + ' ' + d.slice(5) + ' (Zulu)'; };
+  let day = '';
+  const dayLine = a => { const d = String(a.sent || '').slice(0, 10); if(!/^\d{4}-\d\d-\d\d$/.test(d) || d === day) return ''; day = d; return `<div class="advday" role="separator"><span>${esc(dayName(d))}</span></div>`; };
+  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return dayLine(a) + `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
   if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
   $('advList').querySelectorAll('details.adv').forEach(d => {
@@ -4573,15 +4718,17 @@ let rwHl = true; try{ rwHl = localStorage.getItem('edct_rwhl') !== '0'; }catch{}
 function applyRwHl(){ document.body.classList.toggle('no-rwhl', !rwHl); document.querySelectorAll('.hlTog input').forEach(c => c.checked = rwHl); }
 document.querySelectorAll('.hlTog input').forEach(c => c.onchange = () => { rwHl = c.checked; try{ localStorage.setItem('edct_rwhl', rwHl ? '1' : '0'); }catch{} applyRwHl(); });
 applyRwHl();
-// Tower hours pop-out: same small window, opened on the Tower hours tab.
-$('twrPop').onclick = () => {
+// Tower Hours pop-out: same small window, opened on the Tower Hours tab.
+// Ctrl / Cmd + click opens a normal browser tab instead of the small window.
+const popOpen = (u, e) => e && (e.ctrlKey || e.metaKey) ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+$('twrPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('atis', 'pop'); u.searchParams.set('tab', 'twr');
   const a = $('twrApt').value.trim().toUpperCase(); if(a) u.searchParams.set('twr', a);
-  window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+  popOpen(u, e);
 };
-$('atisPop').onclick = () => {
+$('atisPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('atis', datisKey($('atisApt').value) || lastAtis() || 'pop');
-  window.open(u.toString(), 'edct_atis', 'width=460,height=560');
+  popOpen(u, e);
 };
 // --- ATIS-only view: small window (e.g. snapped in a corner) or opened with ?atis=KDEN ---
 const ATIS_QS = new URLSearchParams(location.search);
@@ -4646,7 +4793,8 @@ setMode('flight');
 applyAtisView();
 drawRecent();
 checkRelease();
-try{ ['edct_scan', 'edct_qs_intl', 'edct_qs_al'].forEach(k => localStorage.removeItem(k)); }catch{}   // left over from Quick select
+try{ ['edct_scan', 'edct_scan_at'].forEach(k => localStorage.removeItem(k)); }catch{}   // left over from the AADC scan
+if($('qsBox').open) loadPrograms();
 refreshAll();
 $('airline').focus();
 </script>

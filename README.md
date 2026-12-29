@@ -4,12 +4,50 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.48** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.48** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.49** | 2026-12-28 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.51** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
+## In beta, not yet in main
+
+### v2.6.51 (2026-12-29)
+- Quick select is back: airports with a GDP or ground stop now come from FAA advisories, with no FAA AADC scan. Only the airport you pick is read from AADC. Type an airline to list only its flights.
+- New Clear all button above the flight list. It asks you to confirm first.
+- Advisories: a divider marks where each Zulu day starts.
+- The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.
+- Shorter tooltips on the top bar buttons.
+- Help is shorter and split into tabs.
+- D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.
+
+### v2.6.50 (2026-12-29)
+- EDCTs now come from FAA SWIM first: the relay reads the flight list of each delay program, airlines included.
+- FAA AADC is only a backup. It is asked when the relay is off or does not know the flight, when the arrival airport has a GDP or ground stop but SWIM has no EDCT for the flight, or when an airspace flow program is active and the relay has no flight list for it.
+- When the EDCT and the current SWIM departure estimate are 5 min or more apart, both are shown.
+- New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.
+- The release timer stops soon after departure for manual entries too, if they have an arrival airport.
+- The connection test is now part of the Source box.
+
+### v2.6.41 (2026-12-28)
+- Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.
+
+### v2.6.39 (2026-12-28)
+- Removed Quick select, and with it the scan of every FAA AADC airport on page load.
+- Fixed: a blank arrival now really uses the FAA SWIM flight data from the relay. In 2.6.37 that step never matched, so every search went to the AADC scan.
+- The AADC search is only a fallback now: at most 30 likely airports, two at a time, and it stops as soon as the FAA refuses a request.
+- When AADC has no record of a flight or cannot be read, its times are shown from FAA SWIM, marked "SWIM". SWIM does not say whether a time is controlled, so those rows never count as an EDCT or as no EDCT.
+
 ## Recent changes in main
+
+### v2.6.49 (2026-12-28)
+- Quick select is now a drop-down section, closed until you open it. Its open or closed state is remembered.
+- Quick select lists airports with a GDP or ground stop from FAA advisories (through the relay). It no longer scans FAA AADC; only the airport you pick is read.
+- Quick select: type an airline to list only its flights.
+- The connection test is now part of the Source box.
+- New Clear all button above the flight list. It asks you to confirm first.
+- Advisories: a divider marks where each Zulu day starts.
+- The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.
+- Shorter tooltips on the top bar buttons.
 
 ### v2.6.48 (2026-12-28)
 - The release timer stops soon after departure: flights with a p-time are checked with the relay at every refresh (every 10 min), including manual entries with an arrival airport. Main and beta are the same build again.
@@ -19,9 +57,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ### v2.6.45 (2026-12-28)
 - Quick select no longer scans the FAA AADC airports when the page opens. Press ↻ to scan. The scan stops if the FAA stops answering.
-
-### v2.6.43 (2026-12-28)
-- Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>
