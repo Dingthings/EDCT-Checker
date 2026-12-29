@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.63">
+<meta name="app-version" content="2.6.64">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -589,9 +589,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.63';
+const APP_VERSION = '2.6.64';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.64', date: '2026-12-29', notes: [ 'Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.' ] },
   { v: '2.6.63', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
   { v: '2.6.61', date: '2026-12-29', notes: [ 'Advisories: Volcanic labels are green, so they stand out from GDP.', 'Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.', 'Source box: the relay status sits on the same line as its checkbox.', 'Fixed: the date next to the version number was stuck on 2026-12-10.' ] },
   { v: '2.6.59', date: '2026-12-29', notes: [ 'Advisories: the notification choices have the same colored labels as the list.' ] },
@@ -1204,34 +1205,62 @@ function swimPick(legs, callsign, dep, arr){
   return { ...leg, also: next ? `${next.dep}→${next.arr}` : '' };
 }
 // Arrival left blank: find the flight's destination. FAA SWIM first (one quick request to the relay); FAA AADC only as a
-// fallback, kept small because the FAA limits how fast its airports can be read.
-const AADC_SEARCH_MAX = 30;
+// fallback, kept small because the FAA limits how fast its airports can be read. All AADC searches share one queue, the
+// airports already read, and one limit (also across tabs): AADC_SEARCH_MAX airports per 10 min, and a pause if refused.
+const AADC_SEARCH_MAX = 30, SRCH_MS = 10 * 60000;
+const srchNone = {};     // airports AADC has no page for
+let srchQueue = Promise.resolve(), srchMem = { t: 0, n: 0, stop: 0 };
+function srchState(){
+  let st = srchMem; try{ st = JSON.parse(localStorage.getItem('edct_srch') || 'null') || srchMem; }catch{}
+  const now = Date.now();
+  if(!(now - st.t >= 0 && now - st.t < SRCH_MS)) st = { t: now, n: 0, stop: st.stop || 0 };
+  if(!(st.stop > now && st.stop <= now + SRCH_MS)) st.stop = 0;
+  return st;
+}
+function srchSave(st){ srchMem = st; try{ localStorage.setItem('edct_srch', JSON.stringify(st)); }catch{} }
 async function findArr(callsign, dep, tell){
   const legs = await swimLegs(callsign), sw = swimPick(legs, callsign, dep);
   if(sw) return { arr: sw.arr, src: 'FAA SWIM', also: sw.also };
-  const hit = j => j && !aadcStale(j) && findFlight(j, callsign, dep);
-  for(const a of Object.keys(aadcCache)){
-    try{ if(hit(await aadcCache[a].p)) return { arr: a, src: 'FAA AADC' }; }catch{}
-  }
   const why = legs ? 'not in FAA SWIM' : 'relay off or not reachable';
+  tell(`${callsign} → ${why}, waiting to check FAA AADC…`);
+  const run = srchQueue.then(() => aadcSearch(callsign, dep, tell, why));
+  srchQueue = run.catch(() => {});
+  return run;
+}
+async function aadcSearch(callsign, dep, tell, why){
+  const hit = j => j && !aadcStale(j) && findFlight(j, callsign, dep), isNew = a => !(aadcCache[a] && Date.now() - aadcCache[a].t <= SRCH_MS) && !(Date.now() - srchNone[a] <= SRCH_MS);
+  // Airports read in the last 10 min (by this or an earlier search): no new request.
+  let known = 0;
+  for(const a of Object.keys(aadcCache)){
+    if(isNew(a)) continue;
+    try{ const j = await aadcCache[a].p; known++; if(hit(j)) return { arr: a, src: 'FAA AADC' }; }catch{}
+  }
   // Most likely airports only: arrivals already in the list, this airline's hubs, airports with a program, the big hubs.
-  const al = (callsign.match(/^[A-Z]{3}/) || [''])[0];
-  const q = [...new Set([...getRecent().map(r => r.arr), ...(AL_HUBS[al] || []), ...(nasGdp || []), ...BIG_HUBS])]
-    .filter(a => a && !aadcCache[a]).slice(0, AADC_SEARCH_MAX);
+  const al = (callsign.match(/^[A-Z]{3}/) || [''])[0], st0 = srchState();
+  const want = [...new Set([...getRecent().map(r => r.arr), ...(AL_HUBS[al] || []), ...(nasGdp || []), ...BIG_HUBS])]
+    .filter(a => a && isNew(a)).slice(0, AADC_SEARCH_MAX), wanted = want.length;
+  const q = st0.stop ? [] : want.slice(0, Math.max(0, AADC_SEARCH_MAX - st0.n));
   const total = q.length; let n = 0, found = null, refused = 0;
   const worker = async () => { while(q.length && !found && !refused){
-    const a = q.shift();
+    const a = q.shift(), st = srchState();
+    if(st.stop || st.n >= AADC_SEARCH_MAX){ q.length = 0; break; }       // another tab used up the limit
+    srchSave({ ...st, n: st.n + 1 });
     try{
       const r = await fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(a)}`);
       if(r.status === 403 || r.status === 429 || r.status === 503){ refused = r.status; break; }
       const j = r.ok ? await r.json() : null;
-      if(!found && hit(j)){ found = a; aadcCache[a] = { t: Date.now(), p: Promise.resolve(j) }; }
+      if(j) aadcCache[a] = { t: Date.now(), p: Promise.resolve(j) }; else srchNone[a] = Date.now();     // kept for the next search
+      if(!found && hit(j)) found = a;
     }catch{ refused = 'no answer'; break; }     // a rate-limited reply often reaches the browser as a plain network error
     n++; if(!found && !refused){ tell(`${callsign} → ${why}, checking FAA AADC… ${n}/${total}`); await new Promise(r => setTimeout(r, 200)); }
   }};
   await Promise.all([worker(), worker()]);
   if(found) return { arr: found, src: 'FAA AADC' };
-  return { err: refused ? `${why}, and FAA AADC stopped answering (${refused}). Enter the arrival airport` : `${why}, and not found at ${total} likely airports in FAA AADC. Enter the arrival airport` };
+  if(refused) srchSave({ ...srchState(), stop: Date.now() + SRCH_MS });
+  const st = srchState(), min = Math.max(1, Math.ceil(((st.stop || st.t + SRCH_MS) - Date.now()) / 60000));
+  return { err: st.stop ? `${why}, and FAA AADC stopped answering (search paused for ${min} min). Enter the arrival airport`
+    : n < wanted ? `${why}, and the FAA AADC search limit is used up for ${min} min. Enter the arrival airport`
+    : `${why}, and not found at ${known + n} likely airports in FAA AADC. Enter the arrival airport` };
 }
 async function lookup(q, opts = {}){
   const gen = clrGen;       // Clear all pressed while this runs: drop the result
