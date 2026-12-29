@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.68">
+<meta name="app-version" content="2.6.69">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -589,9 +589,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.68';
+const APP_VERSION = '2.6.69';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.69', date: '2026-12-29', notes: [ 'Fixed: an EDCT from SWIM could be hours old, because the program lists it came from are only sent when a program is issued or revised. A SWIM EDCT is now used on its own only if the relay marks it as current and it is within 5 min of the SWIM departure estimate. Otherwise FAA AADC decides, as on the main page.' ] },
   { v: '2.6.68', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
   { v: '2.6.66', date: '2026-12-29', notes: [ 'No changes. New number so that main (2.6.65) stays below beta and test.' ] },
   { v: '2.6.64', date: '2026-12-29', notes: [ 'Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.' ] },
@@ -997,14 +998,19 @@ async function check(q, fresh){
   const w = swimPick(legs, q.callsign, q.dep, q.arr), old = getRecent().find(x => sameQ(x, q));
   const had = !!(old && old.res && old.res.found && ctlOf(old));
   const gdp = nasOk && isGdp(q.arr, '');
+  let liveE = null;
   if(w && w.knows){
     const e = w.edct && !w.edct.cancelled ? w.edct : null, gone = w.etdType === 'A';
-    // Settled by SWIM: departed, has an EDCT, or no program that could control it (and it had no EDCT before).
-    if(gone || e || (nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
+    // An EDCT list is only sent when a program is issued or revised, so a listed EDCT may have changed since. Trust it alone only
+    // if the relay has followed every change since (live) and it agrees with the current departure estimate.
+    const off = e && w.etd ? Math.abs(w.etd - Date.parse(e.ctd)) : 0;
+    if(gone || (e && e.live && off < 5 * 60000) || (!e && nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
+    if(e && e.live) liveE = e;
   }
   let res;
-  try{ res = await checkAadc(q, fresh); if(res.found) return res; }
+  try{ res = await checkAadc(q, fresh); if(res.found) return res; if(liveE) return swimRes(q, w, liveE, gdp); }
   catch(err){
+    if(liveE) return swimRes(q, w, liveE, gdp);           // both the EDCT and the estimate are shown
     if(old && old.res && old.res.found) throw err;        // keep showing the last FAA answer, marked as an error
     if(!w) throw err;
     res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: err.message };

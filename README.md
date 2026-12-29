@@ -5,11 +5,14 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.67** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.68** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.69** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.69 (2026-12-29)
+- Fixed: an EDCT from SWIM could be hours old, because the program lists it came from are only sent when a program is issued or revised. A SWIM EDCT is now used on its own only if the relay marks it as current and it is within 5 min of the SWIM departure estimate. Otherwise FAA AADC decides, as on the main page.
 
 ### v2.6.68 (2026-12-29)
 - Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.
