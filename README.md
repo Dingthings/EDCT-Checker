@@ -4,12 +4,18 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.58** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.59** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.60** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.61** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.61 (2026-12-29)
+- Advisories: Volcanic labels are green, so they stand out from GDP.
+- Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.
+- Source box: the relay status sits on the same line as its checkbox.
+- Fixed: the date next to the version number was stuck on 2026-12-10.
 
 ### v2.6.59 (2026-12-29)
 - Advisories: the notification choices have the same colored labels as the list.
@@ -52,6 +58,12 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.60 (2026-12-29)
+- Advisories: Volcanic labels are green, so they stand out from GDP.
+- Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.
+- Source box: the relay status sits on the same line as its checkbox.
+- Fixed: the date next to the version number was stuck on 2026-12-10.
+
 ### v2.6.58 (2026-12-29)
 - Advisories: the notification choices have the same colored labels as the list.
 
@@ -64,16 +76,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 ### v2.6.54 (2026-12-29)
 - Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).
 - Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.
-
-### v2.6.49 (2026-12-28)
-- Quick select is now a drop-down section, closed until you open it. Its open or closed state is remembered.
-- Quick select lists airports with a GDP or ground stop from FAA advisories (through the relay). It no longer scans FAA AADC; only the airport you pick is read.
-- Quick select: type an airline to list only its flights.
-- The connection test is now part of the Source box.
-- New Clear all button above the flight list. It asks you to confirm first.
-- Advisories: a divider marks where each Zulu day starts.
-- The top bar keeps the DX Toolbox name (or DX Tools) in narrow windows whenever it fits.
-- Shorter tooltips on the top bar buttons.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>

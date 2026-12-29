@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.58">
+<meta name="app-version" content="2.6.60">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -149,7 +149,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .ak-GDP{background:color-mix(in srgb,#d97706 25%,transparent)}.ak-GS{background:color-mix(in srgb,var(--bad) 28%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
 #advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
-.ak-VOL{background:color-mix(in srgb,#b45309 38%,transparent)}
+.ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
 .adv.new{border-color:var(--pri)}
@@ -188,7 +188,14 @@ dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:560px){.xwT .xwLW{font-size:11px;padding:3px 4px}}
 dialog#clrDlg{border:0;padding:0;background:transparent;width:min(400px,92vw);color:var(--fg)}
 dialog#clrDlg::backdrop{background:rgba(0,0,0,.45)}
-.nSaved{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}.nSaved.ok{color:#15803d}.nSaved.bad{color:var(--bad)}
+.srcTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;margin-bottom:6px}
+.nRow{display:flex;align-items:center;gap:6px;min-height:32px;font-size:13px;color:var(--fg);white-space:nowrap}
+.nRow label{flex:1;min-width:0;white-space:normal;line-height:1.25;display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--fg);cursor:pointer}
+.nRow input[type=checkbox]{width:auto;margin:3px 3px 3px 4px;flex:none}.nRow input[type=number]{width:62px;padding:4px 6px;font-size:14px}
+.nMin label{flex:0 1 170px}.nMin .nSaved{margin-left:4px}
+.nLink{width:auto;padding:0;border:0;background:none;color:var(--pri);font:inherit;text-decoration:underline;cursor:pointer}
+.nSub{font-size:12px;color:var(--mut);padding:0 0 3px 26px}#nOpts.off{opacity:.5}
+.nSaved{font-size:12px;font-weight:600;color:var(--mut)}.nSaved.ok{color:#15803d}.nSaved.bad{color:var(--bad)}
 :root[data-theme=dark] .nSaved.ok{color:#4ade80}
 .btn.danger{border-color:var(--bad);color:var(--bad)}#clrYes{background:var(--bad);color:#fff}
 dialog#twrDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
@@ -360,21 +367,22 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 
   <div class="card c-notif">
     <h2>Notifications</h2>
-    <div class="row2">
-      <button class="btn" id="nEnable" type="button">🔔 Enable</button>
-      <button class="btn" id="nTest" type="button">Test</button>
+    <div class="nRow">
+      <label for="nOn"><input id="nOn" type="checkbox" checked>Alerts on</label>
+      <button class="btn" id="nEnable" type="button">🔔 Enable</button><button class="btn" id="nTest" type="button">Test</button>
     </div>
-    <div class="small" id="nState" style="margin:6px 0"></div>
-    <label class="inl" style="margin-bottom:6px"><input id="nOn" type="checkbox" checked style="width:auto"> Alerts on</label><br>
-    <label class="inl">EDCT moves ≥ <input id="nThresh" type="number" min="1" max="240" step="1" value="15" style="width:68px;padding:4px 6px;font-size:14px"> min</label> <span class="nSaved" id="nThreshS" role="status"></span><br>
-    <label class="inl" style="margin-top:6px"><input id="nIssued" type="checkbox" checked style="width:auto"> EDCT issued / removed</label><br>
-    <label class="inl" style="margin-top:6px"><input id="pOn" type="checkbox" checked style="width:auto"> Release expiring</label> <label class="inl" style="margin-top:6px" title="A release expires 2 h after the p-time; the flight number turns yellow this long before">· warn <input id="pLead" type="number" min="0" max="60" step="1" value="15" style="width:62px;padding:4px 6px;font-size:14px"> min before</label> <span class="nSaved" id="pLeadS" role="status"></span>
+    <div class="nSub" id="nSub"><span id="nState"></span></div>
+    <div id="nOpts">
+      <div class="nRow"><label for="nIssued"><input id="nIssued" type="checkbox" checked>EDCT issued or removed</label></div>
+      <div class="nRow nMin"><label for="nMoved"><input id="nMoved" type="checkbox" checked>EDCT moves at least</label><input id="nThresh" type="number" min="1" max="240" step="1" value="15" aria-label="Minutes an EDCT must move"> min<span class="nSaved" id="nThreshS" role="status"></span></div>
+      <div class="nRow nMin" title="A release expires 2 h after the p-time"><label for="pOn"><input id="pOn" type="checkbox" checked>Release expires within</label><input id="pLead" type="number" min="0" max="60" step="1" value="15" aria-label="Minutes before a release expires"> min<span class="nSaved" id="pLeadS" role="status"></span></div>
+      <div class="nRow"><label for="nAdv"><input id="nAdv" type="checkbox">FAA advisories</label><button class="nLink" id="nAdvPick" type="button">Choose types</button></div>
+    </div>
   </div>
 
   <div class="card small src c-src">
     <h2>Source</h2>
-    <label class="inl" style="margin-bottom:2px" title="FAA D-ATIS (SWIM), aviationweather.gov METAR / TAF, FAA NAS Status, advisories"><input id="swimOn" type="checkbox" style="width:auto"> Use SWIM relay</label>
-    <div id="swimState" style="margin:2px 0 6px"></div>
+    <div class="srcTop"><label class="inl" title="FAA D-ATIS (SWIM), aviationweather.gov METAR / TAF, FAA NAS Status, advisories"><input id="swimOn" type="checkbox" style="width:auto"> Use SWIM relay</label><div id="swimState"></div></div>
     <p class="warnline" style="margin:6px 0">Always confirm departure time with the airline / ATC.</p>
     <details><summary>Data sources</summary>
     <dl>
@@ -510,10 +518,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.58';
-const BUILD_DATE = '2026-12-10';
+const APP_VERSION = '2.6.60';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.60', date: '2026-12-29', notes: [ 'Advisories: Volcanic labels are green, so they stand out from GDP.', 'Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.', 'Source box: the relay status sits on the same line as its checkbox.', 'Fixed: the date next to the version number was stuck on 2026-12-10.' ] },
   { v: '2.6.58', date: '2026-12-29', notes: [ 'Advisories: the notification choices have the same colored labels as the list.' ] },
   { v: '2.6.56', date: '2026-12-29', notes: [ 'Advisories: AFP (airspace flow programs) and Volcanic are their own types in the filter and the notification choices. They stay on if you had Other ticked.', 'Fixed: an advisory whose title is not about a delay program or ground stop (e.g. FCA RQD) could be labelled GDP.', 'Notifications: the minute boxes show when a new value needs Enter, and confirm when it is saved.', 'Ground stop is shortened to GS in the advisory types and Quick select.' ] },
   { v: '2.6.54', date: '2026-12-29', notes: [ 'Top bar: the name shows as DX Toolbox, or DX when there is no room (no more DX Tools).', 'Advisories: choose what to be notified about with checkboxes: All, or any mix of GDP, Ground stop, Reroute and Other.' ] },
@@ -1456,7 +1464,7 @@ function updateStatus(){
 
 // ---- EDCT change notifications ----
 // Each saved flight keeps `base`: the EDCT (ms UTC) last alerted on, or null when none.
-let nSet = { enabled: true, thresh: 15, issued: true, pOn: true, pLead: 15 };
+let nSet = { enabled: true, thresh: 15, issued: true, moved: true, pOn: true, pLead: 15 };
 try{ nSet = {...nSet, ...JSON.parse(localStorage.getItem('edct_notify') || '{}')}; }catch{}
 const saveNSet = () => { try{ localStorage.setItem('edct_notify', JSON.stringify(nSet)); }catch{} };
 const notifySupported = 'Notification' in window;
@@ -1465,32 +1473,34 @@ const edctOf = r => { const c = ctlOf(r); return c ? c.t : null; };
 function nStateText(){
   if(!notifySupported) return 'No browser notifications here; alerts show on the page.';
   if(location.protocol === 'file:' && Notification.permission !== 'granted')
-    return 'Local file: browser may block notifications; alerts show on the page.';
-  return { granted: 'Notifications on.', denied: 'Blocked in browser settings; alerts show on the page.', default: 'Click Enable to allow.' }[Notification.permission];
+    return 'Opened from a file: alerts may only show on this page.';
+  return { granted: '', denied: 'Blocked by the browser: alerts only show on this page.', default: 'Click Enable to get pop-ups.' }[Notification.permission];
 }
 function drawNotifyUi(){
   $('nState').textContent = nStateText();
   $('nEnable').classList.toggle('hidden', !notifySupported || Notification.permission === 'granted');
-  $('nThresh').value = nSet.thresh; $('nIssued').checked = nSet.issued;
+  $('nThresh').value = nSet.thresh; $('nIssued').checked = nSet.issued; $('nMoved').checked = nSet.moved;
   $('nOn').checked = nSet.enabled; $('pOn').checked = nSet.pOn; $('pLead').value = nSet.pLead;
-  if(!nSet.enabled) $('nState').textContent = 'Alerts off.';
+  $('nOpts').classList.toggle('off', !nSet.enabled);
+  $('nSub').hidden = !$('nState').textContent;
 }
 $('nEnable').onclick = async () => { try{ await Notification.requestPermission(); }catch{} drawNotifyUi(); };
 // Minute boxes: say when a typed value still needs Enter, when it is saved, and when it is not allowed.
 function minBox(id, key, lo, hi, after){
   const b = $(id), m = $(id + 'S'); let t = 0;
   const say = (txt, cls, ms) => { clearTimeout(t); m.textContent = txt; m.className = 'nSaved' + (cls ? ' ' + cls : ''); if(ms) t = setTimeout(() => { m.textContent = ''; }, ms); };
-  b.oninput = () => { if(String(nSet[key]) === b.value) say(''); else say('Press Enter to save'); };
+  b.oninput = () => { if(String(nSet[key]) === b.value) say(''); else say('Press Enter'); };
   b.onchange = () => {
     const v = Math.round(+b.value), ok = b.value !== '' && v >= lo && v <= hi;
     if(ok){ nSet[key] = v; saveNSet(); }
     drawNotifyUi(); if(ok && after) after();
-    say(ok ? `✓ Saved: ${v} min` : `Use ${lo}–${hi}. Still ${nSet[key]} min`, ok ? 'ok' : 'bad', ok ? 3000 : 5000);
+    say(ok ? '✓ Applied' : `${lo}–${hi} only`, ok ? 'ok' : 'bad', ok ? 3000 : 5000);
   };
-  b.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); if(String(nSet[key]) === b.value) say(`✓ Saved: ${nSet[key]} min`, 'ok', 3000); b.blur(); } };
+  b.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); if(String(nSet[key]) === b.value) say('✓ Applied', 'ok', 3000); b.blur(); } };
 }
 minBox('nThresh', 'thresh', 1, 240); minBox('pLead', 'pLead', 0, 60, () => checkRelease());
 $('nIssued').onchange = e => { nSet.issued = e.target.checked; saveNSet(); };
+$('nMoved').onchange = e => { nSet.moved = e.target.checked; saveNSet(); };
 $('nOn').onchange = e => { nSet.enabled = e.target.checked; saveNSet(); drawNotifyUi(); };
 $('pOn').onchange = e => { nSet.pOn = e.target.checked; saveNSet(); };
 
@@ -1551,7 +1561,7 @@ function evaluateAlert(prev, next){
     if(baseK !== 'ETD'){ return {...next, base: cur.t, baseK: 'ETD'}; }   // legacy CTA baseline: re-baseline quietly
     const delta = cur.t - base;
     if(Math.abs(delta) >= nSet.thresh * 60000){
-      alertUser(`ETD ${delta > 0 ? 'LATER' : 'EARLIER'} by ${fmtMin(delta)} - ${label}`,
+      if(nSet.moved) alertUser(`ETD ${delta > 0 ? 'LATER' : 'EARLIER'} by ${fmtMin(delta)} - ${label}`,
         `New ETD ${hm(cur.t)}, was ${hm(base)}`, tag, delta > 0 ? 'later' : 'earlier');
       return {...next, base: cur.t, baseK: 'ETD'};
     }
@@ -1648,7 +1658,7 @@ $('nTest').onclick = () => {
   const later = !(nTestFlip = !nTestFlip);
   alertUser(later ? 'ETD LATER by 25 min - TEST123 DTW→EWR' : 'ETD EARLIER by 30 min - TEST123 DTW→EWR',
     later ? 'New ETD 1425Z, was 1400Z' : 'New ETD 1330Z, was 1400Z', 'edct-test', later ? 'later' : 'earlier', true);
-  $('nState').textContent = nStateText() + ' Test: system notification ' + alertUser.last + '.';
+  $('nState').textContent = 'Test: system notification ' + alertUser.last + '.'; $('nSub').hidden = false;
 };
 drawNotifyUi();
 
@@ -4085,7 +4095,7 @@ function advWant(){
 function advWhatDraw(){
   const w = advWant();
   document.querySelectorAll('#advWhat [data-nk]').forEach(b => { b.checked = w.kinds.includes(b.dataset.nk); });
-  $('advAllKinds').checked = ADV_KINDS.every(k => w.kinds.includes(k)); $('advNone').hidden = w.kinds.length > 0; $('advWhat').hidden = !$('advNotify').checked;
+  $('advAllKinds').checked = ADV_KINDS.every(k => w.kinds.includes(k)); $('advNone').hidden = w.kinds.length > 0; $('advWhat').hidden = !$('advNotify').checked; $('nAdv').checked = $('advNotify').checked; $('nAdvPick').hidden = !$('advNotify').checked;
 }
 function advMatchNotify(a){
   return advWant().kinds.includes(advGroup(a));
@@ -4096,7 +4106,7 @@ function advNotifyNew(fresh, list){
   const newer = list.filter(a => a.sent > seen);
   if(list.length) advSave({ seen: list[list.length - 1].sent });
   if(!seen) return;
-  if(!$('advNotify').checked || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  if(!nSet.enabled || !$('advNotify').checked || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   for(const a of newer.filter(advMatchNotify).slice(-5)){
     try{
       const n = new Notification(`ATCSCC ${a.number}${a.airport ? ' · ' + a.airport : ''}${a.kind ? ' · ' + a.kind : ''}`, { body: a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''), tag: advKey(a) });
@@ -4151,12 +4161,14 @@ $('advWhat').onchange = e => {
     : [...document.querySelectorAll('#advWhat [data-nk]')].filter(b => b.checked).map(b => b.dataset.nk);
   advSave({ kinds, kv: 3 }); advWhatDraw();
 };
+$('nAdv').onchange = async () => { $('advNotify').checked = $('nAdv').checked; await $('advNotify').onchange(); };
+$('nAdvPick').onclick = () => $('advBtn').click();
 $('advNotify').onchange = async () => {
   if($('advNotify').checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted'){
     const p = await Notification.requestPermission().catch(() => 'denied');
     if(p !== 'granted'){ $('advNotify').checked = false; $('advMeta').innerHTML = '<b class="no">Notifications are blocked for this site in the browser settings.</b>'; }
   }
-  advSave({ notify: $('advNotify').checked }); advWhatDraw(); advSchedule();
+  advSave({ notify: $('advNotify').checked }); advWhatDraw(); advSchedule(); drawNotifyUi();
   if($('advNotify').checked){ await advFetch(); }
 };
 (() => {
@@ -4164,7 +4176,7 @@ $('advNotify').onchange = async () => {
   $('advOld').checked = !!st.old;
   $('advNotify').checked = !!st.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   advWhatDraw();
-  if(typeof Notification === 'undefined'){ $('advNotify').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
+  if(typeof Notification === 'undefined'){ $('advNotify').disabled = $('nAdv').disabled = true; $('advNotify').parentElement.title = 'This browser has no desktop notifications'; }
   setTimeout(async () => { if($('advNotify').checked || relayUrl()){ await advFetch(); advSchedule(); } }, 3000);
 })();
 function popTab(which){
@@ -4667,7 +4679,7 @@ addEventListener('resize', () => { clearTimeout(applyAtisView.t); applyAtisView.
 
 // ---- Start ----
 $('ver').textContent = 'v' + APP_VERSION;
-$('ver2').textContent = `v${APP_VERSION} (${BUILD_DATE})`;
+$('ver2').textContent = `v${APP_VERSION} (${CHANGELOG[0].date})`;
 $('changelog').innerHTML = CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
 const KEY_NOTES = {
   A: 'The event happened: wheels-off (departure) or wheels-on (arrival) recorded.',
