@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.43">
+<meta name="app-version" content="2.6.45">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -335,7 +335,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="card c-qs">
     <h2>Quick select · airports with ATC programs</h2>
     <div class="row2">
-      <select id="qsApt" style="flex:1;min-width:0"><option value="">Scanning FAA programs…</option></select>
+      <select id="qsApt" style="flex:1;min-width:0"><option value="">Press ↻ to scan for programs</option></select>
       <button class="btn" id="qsScan" type="button" title="Re-scan all AADC airports">↻</button>
     </div>
     <select id="qsFlt" style="margin-top:8px" disabled><option value="">Pick an airport first</option></select>
@@ -478,10 +478,11 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.43';
+const APP_VERSION = '2.6.45';
 const BUILD_DATE = '2026-12-10';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.45', date: '2026-12-28', notes: [ 'Quick select no longer scans the FAA AADC airports when the page opens. Press ↻ to scan. The scan stops if the FAA stops answering.' ] },
   { v: '2.6.43', date: '2026-12-28', notes: [ 'Release expiry is ignored once a flight has an actual departure time (A · Actual), including when that time comes from FAA SWIM. Before an expiry alert goes out, the page asks the relay whether the flight has just left, so it no longer alerts from data up to 10 min old.' ] },
   { v: '2.6.37', date: '2026-12-28', notes: [ 'The FAA SWIM relay is now on by default on main, beta and test (it was on by default only on beta). If you turned it off yourself before, it stays off until you tick it again.', 'Add flight: the arrival airport is optional. Leave it blank and the flight is searched for: first in the FAA SWIM flight data from the relay (when on), then in FAA arrival data already loaded, then across the FAA AADC airports, most likely first: airports with current programs, arrivals already in your list, the airline\'s hubs, the big hubs, then the rest, stopping as soon as it is found.' ] },
   { v: '2.6.35', date: '2026-12-28', notes: [ 'Add flight: Tab moves through the boxes normally again (airline, flight number, departure, arrival, ADD) instead of only switching between airline and flight number.' ] },
@@ -1660,13 +1661,15 @@ async function scanPrograms(force){
         return;
       }
     }catch{}
+    $('qsState').textContent = 'Not scanned. Press ↻ to look for airports with programs.';
+    return;       // never scan by itself: reading every AADC airport gets rate limited by the FAA
   }
   qs.scanning = true; $('qsScan').disabled = true;
   $('qsState').textContent = 'Scanning FAA AADC airports…';
   try{
     await loadNas(true);
     const list = await fetch('https://www.fly.faa.gov/aadc/api/airports').then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    const found = [], q = [...list]; let n = 0;
+    const found = [], q = [...list]; let n = 0, fails = 0;
     const worker = async () => { while(q.length){
       const a = q.shift();
       try{
@@ -1679,9 +1682,10 @@ async function scanPrograms(force){
         const maybe = !nasOk && !gdp && !!j.control && !/^\s*(no gdp|none|no program|n\/a)?\s*$/i.test(j.control);
         if(gdp || maybe || ctl >= 5) found.push({ apt: a, control: j.control, gdp, maybe, ctl });
         else delete aadcCache[a];   // do not keep data we will not use
-      }catch{ n++; }
+      }catch{ n++; if(++fails >= 5) q.length = 0; }     // the FAA stopped answering: don't keep asking
     }};
     await Promise.all(Array.from({length: 4}, worker));
+    if(fails >= 5) throw new Error('the FAA stopped answering (possibly rate limited). Try again later');
     found.sort((x, y) => (y.gdp - x.gdp) || (y.maybe - x.maybe) || (y.ctl - x.ctl));
     qs.airports = found; qs.scanned = Date.now();
     try{ localStorage.setItem(SCAN_KEY, JSON.stringify({ t: qs.scanned, airports: found, nasOk, nasErr })); }catch{}
