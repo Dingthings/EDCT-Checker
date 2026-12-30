@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.67">
+<meta name="app-version" content="2.6.76">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -149,6 +149,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .ak-GDP{background:color-mix(in srgb,#d97706 25%,transparent)}.ak-GS{background:color-mix(in srgb,var(--bad) 28%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
 #advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
+.adv .ak-OPS,#advWhat .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
 .ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
@@ -475,7 +476,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="OPS">Ops plan</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
@@ -488,6 +489,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <label><input type="checkbox" data-nk="GS"> <span class="ak ak-GS">GS</span></label>
     <label title="Airspace flow programs (and CTOP)"><input type="checkbox" data-nk="AFP"> <span class="ak ak-AFP">AFP</span></label>
     <label><input type="checkbox" data-nk="RR"> <span class="ak ak-RR">REROUTE</span></label>
+    <label title="ATCSCC operations plans"><input type="checkbox" data-nk="OPS"> <span class="ak ak-OPS">OPS PLAN</span></label>
     <label><input type="checkbox" data-nk="VOL"> <span class="ak ak-VOL">VOLCANIC</span></label>
     <label><input type="checkbox" data-nk="other"> <span class="ak ak-other">OTHER</span></label>
     <b class="no" id="advNone" hidden>Pick at least one type</b>
@@ -588,9 +590,10 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.67';
+const APP_VERSION = '2.6.76';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.76', date: '2026-12-29', notes: [ 'Advisories: Operations plan is its own type in the filter, the labels and the notification choices. It stays on if you had Other ticked.' ] },
   { v: '2.6.67', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
   { v: '2.6.65', date: '2026-12-29', notes: [ 'New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.', 'D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.' ] },
   { v: '2.6.62', date: '2026-12-29', notes: [ 'Test notification: press it a few times.' ] },
@@ -4166,7 +4169,7 @@ const advSet = () => { try{ return JSON.parse(localStorage.getItem(ADV_KEY) || '
 const advSave = o => { try{ localStorage.setItem(ADV_KEY, JSON.stringify({ ...advSet(), ...o })); }catch{} };
 // Type from the title; the relay's own type (a.kind) only counts when the title agrees with it.
 const ADV_PROG = /GROUND DELAY|GROUND STOP|AIRSPACE FLOW|\b(GDP|GS|AFP|CTOP)\b/i;
-const advKindOf = a => /VOLCANIC|VOLCANO/i.test(a.title) ? 'VOL' : a.kind && (ADV_PROG.test(a.title) || !/^(GDP|GS|AFP|CTOP)$/.test(a.kind)) ? a.kind : /REROUTE|\bRTE\b|ROUTE/i.test(a.title) ? 'RR' : 'other';
+const advKindOf = a => /VOLCANIC|VOLCANO/i.test(a.title) ? 'VOL' : /OPERATIONS PLAN/i.test(a.title) ? 'OPS' : a.kind && (ADV_PROG.test(a.title) || !/^(GDP|GS|AFP|CTOP)$/.test(a.kind)) ? a.kind : /REROUTE|\bRTE\b|ROUTE/i.test(a.title) ? 'RR' : 'other';
 const advKey = a => a.sent + '|' + a.number + '|' + a.title;
 // Read / unread: keys of advisories you have opened (or cleared with Mark all read), kept in this browser.
 const ADV_READ = 'edct_adv_read';
@@ -4205,12 +4208,12 @@ async function advFetch(){
   }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
 }
 // What to notify about. Settings from the older drop-down (st.what) carry over until something is ticked.
-const ADV_KINDS = ['GDP', 'GS', 'AFP', 'RR', 'VOL', 'other'];
+const ADV_KINDS = ['GDP', 'GS', 'AFP', 'RR', 'OPS', 'VOL', 'other'];
 const advGroup = a => { const k = advKindOf(a); return k === 'CTOP' ? 'AFP' : ADV_KINDS.includes(k) ? k : 'other'; };   // type used by the filter and the notification boxes
 function advWant(){
   const st = advSet();
-  // Choices saved before Volcanic and AFP were their own types: both were part of Other.
-  if(Array.isArray(st.kinds) && (st.kv || 0) < 3 && st.kinds.includes('other')) return { kinds: [...new Set([...st.kinds, 'AFP', ...(st.kv ? [] : ['VOL'])])] };
+  // Choices saved before Volcanic, AFP and Ops plan were their own types: all were part of Other.
+  if(Array.isArray(st.kinds) && (st.kv || 0) < 4 && st.kinds.includes('other')) return { kinds: [...new Set([...st.kinds, 'OPS', ...((st.kv || 0) < 3 ? ['AFP'] : []), ...(st.kv ? [] : ['VOL'])])] };
   return { kinds: Array.isArray(st.kinds) ? st.kinds : st.what === 'prog' ? ['GDP', 'GS'] : ADV_KINDS };
 }
 function advWhatDraw(){
@@ -4247,7 +4250,7 @@ function advRender(openKey){
     return (n === 0 ? 'Today · ' : n === 1 ? 'Yesterday · ' : '') + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getUTCDay()] + ' ' + d.slice(5) + ' (Zulu)'; };
   let day = '';
   const dayLine = a => { const d = String(a.sent || '').slice(0, 10); if(!/^\d{4}-\d\d-\d\d$/.test(d) || d === day) return ''; day = d; return `<div class="advday" role="separator"><span>${esc(dayName(d))}</span></div>`; };
-  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return dayLine(a) + `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'VOL' ? 'VOLCANIC' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
+  $('advList').innerHTML = l.length ? l.map(a => { const kd = advKindOf(a); return dayLine(a) + `<details class="adv${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${advKey(a) === openKey ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, ''))}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'VOL' ? 'VOLCANIC' : kd === 'OPS' ? 'OPS PLAN' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the relay keeps them from when it started).'}</div>`;
   if(openKey){ const el = $('advList').querySelector('details[open]'); if(el) el.scrollIntoView({ block: 'nearest' }); }
   $('advList').querySelectorAll('details.adv').forEach(d => {
@@ -4280,7 +4283,7 @@ $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(
 $('advWhat').onchange = e => {
   const kinds = e.target.id === 'advAllKinds' ? (e.target.checked ? ADV_KINDS : [])       // All ticks or clears every type
     : [...document.querySelectorAll('#advWhat [data-nk]')].filter(b => b.checked).map(b => b.dataset.nk);
-  advSave({ kinds, kv: 3 }); advWhatDraw();
+  advSave({ kinds, kv: 4 }); advWhatDraw();
 };
 $('nAdv').onchange = async () => { $('advNotify').checked = $('nAdv').checked; await $('advNotify').onchange(); };
 $('nAdvPick').onclick = () => $('advBtn').click();

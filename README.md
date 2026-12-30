@@ -4,12 +4,15 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.6.67** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.73** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.6.76** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.6.75** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.75 (2026-12-29)
+- Advisories: Operations plan is its own type in the filter, the labels and the notification choices. It stays on if you had Other ticked.
 
 ### v2.6.73 (2026-12-29)
 - Fixed: SWIM times could be older than FAA AADC. Flights in a delay program are now checked with both, and the newest time is shown.
@@ -81,6 +84,9 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ## Recent changes in main
 
+### v2.6.76 (2026-12-29)
+- Advisories: Operations plan is its own type in the filter, the labels and the notification choices. It stays on if you had Other ticked.
+
 ### v2.6.67 (2026-12-29)
 - Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.
 
@@ -90,12 +96,6 @@ Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Chec
 
 ### v2.6.62 (2026-12-29)
 - Test notification: press it a few times.
-
-### v2.6.60 (2026-12-29)
-- Advisories: Volcanic labels are green, so they stand out from GDP.
-- Notifications box: compact layout, a checkbox for EDCT moves, and FAA advisories can be turned on or off there. Alerts on is the main switch for all of them.
-- Source box: the relay status sits on the same line as its checkbox.
-- Fixed: the date next to the version number was stuck on 2026-12-10.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the relay), FAA SWIM via relay. For reference only, not for operational use. This README is updated with each version.</sub>
