@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.1">
+<meta name="app-version" content="2.7.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -615,7 +615,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -623,6 +623,7 @@ const BETA_ONLY = [ 'Flights and EDCTs use FAA SWIM and FAA AADC together, and t
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.2', date: '2026-12-30', notes: [ 'The new-version box shows sooner: the page now checks a few seconds after it opens, then every 5 minutes and when you come back to the tab.' ] },
   { v: '2.7.1', date: '2026-12-30', notes: [ 'Advisories: the highlight colors are now off until you tick Highlight.' ] },
   { v: '2.7.0', date: '2026-12-30', notes: [ 'Clearer version numbers: main, beta and test now share one number, with the page name after it (2.7.0, 2.7.0 beta, 2.7.0 test).', 'Advisories: ⧉ Pop out opens them in their own window, with the newest one fully open and the rest closed below. A new advisory takes the top spot by itself. 🔍 shows the search bar.', 'D-ATIS and Tower Hours pop-outs: 🔍 hides or shows the search bar. Small windows start with it hidden. Hovering over ⧉ Pop out shows that Ctrl+click opens a tab.', 'Advisories: light orange highlight for issued GDPs and ground stops, light green for cancellations (CNX). The Highlight checkbox turns them off. GDP labels are yellow, GS labels pink.', 'A box at the bottom of the page tells you when a newer version is online, with a button to update.', 'The top bar stays on screen when you scroll, and has a toolbox icon by the name.', 'The SWIM relay is now called FAA Data Relay.', 'Fixed: an advisory you had open closed at the next automatic check.', 'Pop-out windows no longer repeat the flight checks, so FAA AADC gets fewer requests. Keep the main page open for flight alerts.', 'Fixed: ticking All in the advisory notification choices did not update the other boxes.' ] },
   { v: '2.6.75', date: '2026-12-29', notes: [ 'Advisories: Operations plan is its own type in the filter, the labels and the notification choices. It stays on if you had Other ticked.' ] },
@@ -5035,11 +5036,11 @@ $('timeKey').innerHTML = `<p style="margin:6px 0">The letter before a time (or i
     <tr><td><span class="cs rel-exp">UAL123</span></td><td>Yellow flight number: release (2 h after the p-time) is about to expire.</td></tr>
   </table>
   <p style="margin:8px 0 0">Letters at the end of a flight number (e.g. UAL123<b>L</b>) are part of the callsign, set by the airline when a flight is re-filed; they are not time letters.</p>`;
-// ---- Newer build online? Reads only the start of this same page, every 10 min and on return to the tab. ----
+// ---- Newer build online? Reads only the start of this same page, just after opening, every 5 min and on return to the tab. ----
 let updSkip = '', updAt = 0;
 const verNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for(let i = 0; i < 3; i++) if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 async function updCheck(){
-  if(!/^https?:$/.test(location.protocol) || document.hidden || Date.now() - updAt < 2 * 60000) return;
+  if(!/^https?:$/.test(location.protocol) || document.hidden || Date.now() - updAt < 60000) return;
   updAt = Date.now();
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
   try{
@@ -5053,9 +5054,9 @@ async function updCheck(){
 }
 $('updGo').onclick = () => location.reload();
 $('updX').onclick = () => { updSkip = $('updBox').dataset.v; $('updBox').hidden = true; };
-setInterval(updCheck, 10 * 60000);
+setInterval(updCheck, 5 * 60000);
 document.addEventListener('visibilitychange', updCheck);
-updAt = Date.now();   // this page was just loaded
+setTimeout(updCheck, 4000);   // the browser may have opened an older saved copy
 
 // ---- Pop-outs: hide or show the search bar. Until you choose, Advisories hides it always, D-ATIS / Tower Hours in small windows. ----
 const LEAN_KEY = ADV_POP ? 'edct_lean_adv' : 'edct_lean_atis';
