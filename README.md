@@ -5,15 +5,13 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.7.10** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.7.10 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.7.11 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 All pages share one version number. A page that has not had the latest update yet keeps its older number.
 
 ## Different in beta
 
-- Flight times and EDCTs come from FAA SWIM only. Main uses FAA AADC only.
-- Times are checked every minute through the FAA Data Relay. Main checks every 10 min.
-- The arrival airport is optional when you add a flight.
+- The arrival airport is optional when you add a flight: the FAA Data Relay finds it.
 
 **Test** mixes FAA SWIM and FAA AADC times: the newest wins.
 

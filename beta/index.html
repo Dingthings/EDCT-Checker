@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.10">
+<meta name="app-version" content="2.7.11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -22,6 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{--fg:var(--hdr-fg);--mut:var(--hdr-mut);--bg:var(--hdr-chip);--line:var(--hdr-line);--hover:var(--hdr-hov);--pri:var(--hdr-fg);background:var(--hdr);color:var(--fg);border-bottom:1px solid rgba(0,0,0,.25);padding:max(9px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 header{position:sticky;top:0;z-index:30}html{scroll-padding-top:64px}header .tbx{font-size:16px;line-height:1}@media (max-width:372px){header .tbx{display:none}}
+html:not(.mix) .mixOnly{display:none}
 #testTag{padding:3px 8px;border-radius:8px;background:#ffd23f;color:#000;font-size:12.5px;font-weight:700;white-space:nowrap}#testTag[hidden]{display:none}@media (max-width:760px){#testTag{padding:2px 4px}#testTag .tt{display:none}}@media (max-width:372px){#testTag{padding:0;background:none}header.h-h1 #themeBtn{padding:0 2px}}
 header .sp{flex:1}
 header h1{margin:0;font-size:14px;font-weight:500;letter-spacing:0;padding:0 4px 0 2px;white-space:nowrap;text-transform:none}
@@ -558,7 +559,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <tr><td><span class="pill p-edct">EDCT</span></td><td>Controlled departure. All times are Zulu, at the runway.</td></tr>
       <tr><td><b>▲ ▼</b></td><td>The EDCT moved later or earlier. Click to mark it as seen.</td></tr>
       <tr><td><span class="pill p-none">A · Actual</span></td><td>Departed.</td></tr>
-      <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>It is not known whether there is an EDCT. Check with the airline / ATC.</td></tr>
+      <tr class="mixOnly"><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>It is not known whether there is an EDCT. Check with the airline / ATC.</td></tr>
     </table>
     <p>It updates every 10 minutes. Click a flight for details. <b>Key</b>, under the list, explains the other letters.</p>
     <h3>Track a release</h3>
@@ -586,7 +587,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <tr><td><b>Test sent, nothing popped up</b></td><td><b>Windows:</b> Settings → System → Notifications. Turn on your browser and turn off <b>Do not disturb</b>.<br><b>Mac:</b> System Settings → Notifications → your browser. Turn off any Focus.</td></tr>
       <tr><td><b>Browser never asked</b></td><td>Look for a <b>bell icon</b> in the address bar and click it. Private windows and some work computers block notifications.</td></tr>
       <tr><td><b>Flight not found</b></td><td>Add the arrival airport and check the flight number.</td></tr>
-      <tr><td><b>No D-ATIS, advisories or EDCTs</b></td><td>In <b>Source</b>, check that <b>Use FAA Data Relay</b> is on, then use <b>Connection test</b>.</td></tr>
+      <tr><td><b>No D-ATIS or advisories</b></td><td>In <b>Source</b>, check that <b>Use FAA Data Relay</b> is on, then use <b>Connection test</b>.</td></tr>
       <tr><td><b>My flights are missing</b></td><td>The list is saved only in the browser you used. Private windows do not keep it.</td></tr>
     </table>
   </div>
@@ -627,16 +628,18 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.10';
+const APP_VERSION = '2.7.11';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
-const BETA_ONLY = [ 'Flight times and EDCTs come from FAA SWIM only. Main uses FAA AADC only.', 'Times are checked every minute through the FAA Data Relay. Main checks every 10 min.', 'The arrival airport is optional when you add a flight.' ];
-const TEST_ONLY = [ 'Flight times and EDCTs use FAA SWIM and FAA AADC together, and the newest time wins.', ...BETA_ONLY.slice(1) ];
-const SWIM_ONLY = APP_CHANNEL !== 'test';
+const BETA_ONLY = [ 'The arrival airport is optional when you add a flight: the FAA Data Relay finds it.' ];
+const TEST_ONLY = [ 'Flight times and EDCTs use FAA SWIM and FAA AADC together, and the newest time wins. Main and beta use FAA AADC only.', 'Times are checked every minute through the FAA Data Relay. Main and beta check every 10 min.', 'The arrival airport is optional when you add a flight.' ];
+const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest wins. Beta: FAA AADC only, as on main
+document.documentElement.classList.toggle('mix', MIX);
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.11', date: '2026-12-30', notes: [ 'Beta: flight times and EDCTs come from FAA AADC again, the same as on main. FAA SWIM was missing or late with too many times. The relay is still used for D-ATIS, advisories, weather, and to find the arrival airport when you leave it blank.' ] },
   { v: '2.7.10', date: '2026-12-30', notes: [ 'Advisories: the type filter is a drop-down again.', 'Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.', 'Beta: when FAA SWIM has no current departure time and only an old CTD (over 45 min), the flight now says No current time in SWIM instead of showing the old CTD as its EDCT. The old CTD is in small print, and it does not cause alerts.' ] },
   { v: '2.7.8', date: '2026-12-30', notes: [ 'Advisories: Pop up new ones opens a small window with just the latest advisory whenever a new one comes in, and replaces the one before it. Your browser has to allow pop-ups for this site: ticking the box checks that.' ] },
   { v: '2.7.7', date: '2026-12-30', notes: [ 'D-ATIS and Tower Hours pop-outs open with the search box showing. 🔍 hides it, and your choice is remembered.', 'Beta shows the CTD (the EDCT from the FAA program list) and when it was issued, instead of the CTA. The CTA is still in Details.', 'Beta: a flight keeps its latest FAA SWIM time when the FAA Data Relay restarts, instead of going back to the original CTD.' ] },
@@ -1062,26 +1065,9 @@ function newest(x, w){
   if(x.etdType === 'C' || !(w.etdAt > at)) return x;
   return { ...x, checked: Date.now(), etd: w.etd, etdType: w.etdType || x.etdType, eta: w.eta || x.eta, etaType: x.etaType === 'C' ? 'C' : w.etaType || x.etaType, timeAt: w.etdAt, swimNew: true };
 }
-// Beta: SWIM and nothing else. The time is the newest of the flight's own SWIM departure time and its program list / EDCT update.
-async function checkSwim(q, fresh, quick){
-  const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
-  if(!legs) throw new Error(relayUrl() ? 'The FAA Data Relay is not answering. Beta gets all flight times from it' : 'Turn on Use FAA Data Relay (Source box). Beta gets all flight times from it');
-  let w = swimPick(legs, q.callsign, q.dep, q.arr), ctl = null, only = false; const gdp = nasOk && isGdp(q.arr, '');
-  const e = w && w.edct && !w.edct.cancelled ? w.edct : null;   // exempt flights too: FAA AADC also shows them as controlled
-  if(e && !w.left && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element))){
-    ctl = e; const rep = Date.parse(e.report), ctd = Date.parse(e.ctd), cta = Date.parse(e.cta);
-    only = !w.etd && !!ctd && Date.now() - rep > 45 * 60000;      // nothing but an old program list: EDCTs move, so this one is probably out of date
-    if(ctd && rep && (!w.etd || (w.etdAt && rep > w.etdAt))) w = { ...w, etd: ctd, etdType: 'P', eta: (toLid(e.element) === q.arr && cta) || w.eta, etaType: w.etaType || 'E', etdAt: rep };
-  }
-  // After a relay restart SWIM's latest time is gone for up to an hour and only the original list is left: keep the newer time shown before.
-  const old = (getRecent().find(x => sameQ(x, q)) || {}).res;
-  if(w && !w.left && old && old.src === 'SWIM' && old.found && old.timeAt > (w.etdAt || 0) && (!w.t || Math.abs(old.etd - w.t) < 12 * 3600000)) return { ...old, checked: Date.now(), ctl: swimRes(q, w, ctl, gdp).ctl, program: gdp ? 'GDP' : 'No GDP', gdp };
-  if(w && w.etd) return { ...swimRes(q, w, ctl, gdp), oldCtd: only };
-  return quick ? null : { checked: Date.now(), src: 'SWIM', stale: false, dataTime: 0, program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, noTime: !!w };
-}
 // quick = relay only (every minute): returns null when there is nothing newer to show.
 async function check(q, fresh, quick){
-  if(SWIM_ONLY) return checkSwim(q, fresh, quick);
+  if(!MIX) return quick ? null : checkAadc(q, fresh);
   const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
   let w = swimPick(legs, q.callsign, q.dep, q.arr); const old = getRecent().find(x => sameQ(x, q));
   const had = !!(old && old.res && old.res.found && ctlOf(old));
@@ -1146,7 +1132,6 @@ const depOf = r => r.dep || (r.res && (r.res.origin || (r.res.swim && r.res.swim
 // Controlled departure time (EDCT) of a flight: tagged C by the FAA, or the departure of a flight whose arrival slot (CTA) is controlled.
 function ctlOf(r){
   const x = r && r.res; if(!x || !x.found || !x.etd) return null;
-  if(x.oldCtd) return null;
   if(x.etdType === 'C' || isCta(x)) return { k: 'ETD', t: x.etd };
   return null;
 }
@@ -1196,25 +1181,24 @@ function renderDetail(q, res){
     return;
   }
   if(!res.found){
-    out.innerHTML = `<div class="card">${close}${programBanner(res)}<div class="banner b-bad">${res.noTime ? 'FAA SWIM has no departure time yet for' : SWIM_ONLY ? 'Not in FAA SWIM:' : 'No FAA arrival record for'} ${esc(q.callsign)} ${esc(q.dep || 'any')}→${esc(q.arr)}.</div>
+    out.innerHTML = `<div class="card">${close}${programBanner(res)}<div class="banner b-bad">No FAA arrival record for ${esc(q.callsign)} ${esc(q.dep || 'any')}→${esc(q.arr)}.</div>
       <div class="small">Check the operating carrier's code (regional partners file under their own code, e.g. GJS for United Express), and that the flight plan is filed. It stays in the list and is re-checked every 10 min.</div></div>`;
     return;
   }
   const depZone = tzOf(res.origin), arrZone = tzOf(res.dest);
   let banner;
   if(res.cancelled) banner = '<div class="banner b-bad">Flight shows cancelled</div>';
-  else if(res.oldCtd) banner = `<div class="banner b-warn">⚠️ No current time in FAA SWIM. <span style="font-weight:400">The CTD of ${hhmmZ(new Date(res.etd))} was issued at ${hhmmZ(new Date(res.ctl.report))} and is probably out of date. Check the main page.</span></div>`;
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
   else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
-  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">${res.oldCtd ? "" : "Newest FAA SWIM departure time. "}The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">Newest FAA SWIM departure time. The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
       <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(res.acid)}</span>${res.major && res.major !== res.acid.slice(0,3) ? ` <span class="small">for ${esc(res.major)}</span>`:''}</td></tr>
       <tr><td>Aircraft · route</td><td>${res.type ? esc(res.type) + ' · ' : ''}${esc(res.origin)} → ${esc(res.dest)} ${res.center ? `<span class="small">(dep. center ${esc(res.center)})</span>` : ''}</td></tr>
-      ${res.oldCtd ? '' : timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
-      ${res.oldCtd ? '' : timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
+      ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
+      ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
       <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'}${res.swimNew ? `, times from a newer FAA SWIM message (${fmtHM(new Date(res.timeAt))})` : ''} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
@@ -1340,7 +1324,7 @@ async function findArr(callsign, dep, tell){
   const legs = await swimLegs(callsign), sw = swimPick(legs, callsign, dep);
   if(sw) return { arr: sw.arr, src: 'FAA SWIM', also: sw.also };
   const why = legs ? 'not in FAA SWIM' : 'FAA Data Relay off or not reachable';
-  if(SWIM_ONLY) return { err: `${why}. Check the number, or enter the arrival airport` };
+  if(!MIX) return { err: `${why}. Check the number, or enter the arrival airport` };
   tell(`${callsign} → ${why}, waiting to check FAA AADC…`);
   const run = srchQueue.then(() => aadcSearch(callsign, dep, tell, why));
   srchQueue = run.catch(() => {});
@@ -1400,7 +1384,7 @@ async function lookup(q, opts = {}){
     const prev = getRecent().find(x => sameQ(x, q));
     saveRecent(evaluateChange(prev, {callsign:q.callsign, dep:q.dep, arr:q.arr, res}));
     if(opts.show !== false) renderDetail(q, res);
-    const t = res.found ? (res.oldCtd ? ' no current time in SWIM' : (res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
+    const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
     done(res.found || res.stale || !!res.swim, (res.swim ? swimLine(q, res) : res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`) + also);
   }catch(e){
     if(gen !== clrGen){ done(false, `${q.callsign}: list cleared`); return; }
@@ -1434,7 +1418,8 @@ function migrateStorage(){
 migrateStorage();
 // The list (flights, order, p-times) is shared by main / beta / test. What each page found out is its own: their sources
 // differ, and one page's time must never become another page's baseline for an alert or a "was 2008Z" note.
-const OWN_KEY = 'edct_res_' + (APP_CHANNEL || 'main'), OWN = ['res', 'err', 'base', 'baseK', 'ack'];
+try{ localStorage.removeItem('edct_res_beta'); }catch{}   // SWIM times from before 2.7.11: not comparable with AADC's, so no alert or "was" note from them
+const OWN_KEY = 'edct_res_' + (MIX ? 'test' : 'beta_aadc'), OWN = ['res', 'err', 'base', 'baseK', 'ack'];
 const splitOwn = r => { const c = {...r}, o = {}; for(const f of OWN){ if(c[f] !== undefined) o[f] = c[f]; delete c[f]; } return [c, o]; };
 let recentMem = null, lastRefresh = 0, refreshing = false;
 const sameQ = (a, b) => a.callsign === b.callsign && (a.dep || '') === (b.dep || '') && a.arr === b.arr;
@@ -1578,10 +1563,8 @@ function statusPill(r){
   if(!res.cancelled && isGone(res.swim) && !(res.found && res.etdType === 'A')) return `<span class="pill p-none" title="Departed, per FAA SWIM">${res.swim.etdType === 'A' ? 'A · Actual' : 'Departed'}</span>`;
   if(!res.found && res.swim && !(res.stale && !res.gdp)) return `<span class="pill p-none" title="Times from FAA SWIM: ${esc(swimNote(res))}">SWIM · EDCT ?</span>`;
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
-  if(res.noTime) return '<span class="pill p-none" title="FAA SWIM has this flight but no departure time for it yet">No time yet</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
-  if(res.oldCtd) return '<span class="pill p-none" title="In a program, but FAA SWIM has no current time">EDCT ?</span>';
   if(isGone(res) && res.etdType !== 'A') return '<span class="pill p-none" title="Airborne. The FAA has not sent an actual departure time (it often does not for flights from other countries)">Departed</span>';
   if(res.etdType === 'C' || isCta(res)) return '<span class="pill p-edct">EDCT</span>';
   if(false) return '<span class="pill p-cta" title="Arrival is controlled by an ATC program (CTA). The FAA feed tags the arrival, not the departure, as controlled; the departure time shown is the controlled time.">CTA</span>';
@@ -1721,12 +1704,11 @@ function drawRecent(){
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
     const ci = changeInfo(r);
     let dep = r.manual ? '<span class="small">manual · no FAA data</span>' : '<span class="small">—</span>';
-    if(res && res.found && res.oldCtd) dep = `<div class="dp"><b class="no" title="FAA SWIM has sent no current time for this flight. EDCTs often move, so the old CTD is probably wrong.">⚠️ No current time in SWIM</b><i class="brk"></i><span class="small">Old CTD ${hhmmZ(new Date(res.etd))} · issued ${hhmmZ(new Date(res.ctl.report))} · check main</span></div>`;
-    else if(res && res.found && res.etd){
+    if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `<div class="dp">${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<i class="brk"></i>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${SWIM_ONLY ? (res.ctl && res.ctl.ctd && !isGone(res) ? `<i class="brk"></i><span class="small" title="Controlled time of departure (EDCT) in the FAA program list. The big time above is the newest one in FAA SWIM.">CTD ${hhmmZ(new Date(res.ctl.ctd))} · issued ${hhmmZ(new Date(res.ctl.report))}</span>` : '') : isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
+        ${isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
     }
     else if(res && res.swim && res.swim.etd){
       dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
@@ -1856,7 +1838,7 @@ function evaluateAlert(prev, next){
   if(next.err) return keep;
   const x = next.res;
   // Missing from the feed, cancelled, or departed: not an alert.
-  if(!x || !x.found || x.cancelled || x.oldCtd) return keep;
+  if(!x || !x.found || x.cancelled) return keep;
   if(isGone(x)) return {...next, base: null, baseK: null};
   const label = `${next.callsign} ${depOf(next)}→${next.arr}`;
   const tag = 'edct-' + keyOf(next);
@@ -1904,11 +1886,11 @@ function evaluatePtime(prev, out){
 }
 function evaluateChange(prev0, next){
   // On the shared list, but never checked by this page: same as just added, so no alert.
-  const prev = prev0 && ((!prev0.res && !prev0.err && !prev0.manual && prev0.base === undefined) || (prev0.res && prev0.res.oldCtd && prev0.base == null)) ? null : prev0;   // the second: only an old CTD so far, so the first real time is not news
+  const prev = prev0 && !prev0.res && !prev0.err && !prev0.manual && prev0.base === undefined ? null : prev0;
   const out = evaluatePtime(prev0, evaluateAlert(prev, next));
   const ack = prev && prev.ack !== undefined ? prev.ack : edctOf(prev);
   const now = edctOf(out);
-  if(out.err || (out.res && out.res.oldCtd)) return {...out, ack};
+  if(out.err) return {...out, ack};
   if(now == null) return {...out, ack: null};
   if(!prev) return {...out, ack: now};
   return {...out, ack};
@@ -2021,7 +2003,7 @@ async function refreshAll(){
 // Every minute, relay only: newer SWIM times and departures. Never asks FAA AADC.
 let ticking = false;
 async function swimTick(){
-  if(POPWIN || ticking || refreshing || !relayUrl()) return;
+  if(!MIX || POPWIN || ticking || refreshing || !relayUrl()) return;
   const list = getRecent().filter(r => !r.manual && r.arr && r.res && r.res.found && r.res.etdType !== 'A');
   if(!list.length) return;
   ticking = true;
@@ -2175,7 +2157,7 @@ function qsShow(){
   const saved = new Set(getRecent().map(r => r.callsign + '|' + r.arr));
   const mine = all.filter(x => m.ok(x.f)), fl = mine.filter(x => showIntl || isUsCaMx(x.f.origin)), hiddenIntl = mine.length - fl.length;
   const isCtl = x => x.eta && x.eta.type === 'C', tick = x => saved.has(x.f.acid + '|' + apt) ? '✓ ' : '';
-  const times = x => SWIM_ONLY ? `${x.f.origin}→${apt}${isCtl(x) ? ' · controlled' : ''}` : `${x.f.origin}→${apt} · dep ${hhmmZ(x.etd.date)}${isCtl(x) ? ' · CTA ' + hhmmZ(x.eta.date) : ''}`;
+  const times = x => `${x.f.origin}→${apt} · dep ${hhmmZ(x.etd.date)}${isCtl(x) ? ' · CTA ' + hhmmZ(x.eta.date) : ''}`;
   const lab = x => { const f = x.f; return `${tick(x)}${f.acid}${f.majorAirline && f.majorAirline !== f.acid.slice(0, 3) ? ` (${f.majorAirline})` : ''} · ${times(x)}`; };
   const ctl = fl.filter(isCtl), other = fl.filter(x => !isCtl(x));
   const opt = x => `<option value="${esc(x.f.acid + '|' + x.f.origin)}">${esc(lab(x))}</option>`;
@@ -5178,9 +5160,9 @@ $('atisFull').onclick = e => { e.preventDefault(); const u = new URL(location.hr
 addEventListener('resize', () => { clearTimeout(applyAtisView.t); applyAtisView.t = setTimeout(applyAtisView, 150); });
 
 // ---- Start ----
-$('ver').textContent = 'v' + VER_NAME; $('testTag').hidden = APP_CHANNEL !== 'test'; if(SWIM_ONLY) $('srcFlt').textContent = 'FAA Data Relay (SWIM) only.';
+$('ver').textContent = 'v' + VER_NAME; $('testTag').hidden = APP_CHANNEL !== 'test'; if(!MIX){ $('srcFlt').innerHTML = '<a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a>, read live every 10 min.'; }
 $('ver2').textContent = `v${VER_NAME} (${CHANGELOG[0].date})`;
-$('changelog').innerHTML = (BETA_ONLY.length ? `<p style="margin:8px 0 2px"><b>Different from main</b></p><ul style="margin:0;padding-left:18px">${(SWIM_ONLY ? BETA_ONLY : TEST_ONLY).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
+$('changelog').innerHTML = (BETA_ONLY.length ? `<p style="margin:8px 0 2px"><b>Different from main</b></p><ul style="margin:0;padding-left:18px">${(MIX ? TEST_ONLY : BETA_ONLY).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
 const KEY_NOTES = {
   A: 'The event happened: wheels-off (departure) or wheels-on (arrival) recorded.',
   C: 'Assigned by ATC traffic management. On a departure this is the EDCT; on an arrival it is the CTA (controlled arrival slot).',
@@ -5198,7 +5180,7 @@ $('timeKey').innerHTML = `<p style="margin:6px 0">The letter before a time (or i
   <table>
     <tr><td><span class="pill p-edct">EDCT</span></td><td>Departure time controlled: an EDCT (C on the departure) or a CTA arrival slot.</td></tr>
     <tr><td><span class="pill p-none">E · Estimated</span></td><td>Not controlled; letter + source of the departure time.</td></tr>
-    <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>Times from FAA SWIM, but neither SWIM nor FAA AADC could say whether the flight has an EDCT.</td></tr>
+    <tr class="mixOnly"><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>Times from FAA SWIM, but neither SWIM nor FAA AADC could say whether the flight has an EDCT.</td></tr>
     <tr><td><span class="pill p-none">Manual</span></td><td>Added by hand, no FAA data; release tracking only.</td></tr>
     <tr><td><span class="pill p-miss">Not found</span></td><td>No FAA arrival record for that callsign / airports (re-checked every 10 min).</td></tr>
     <tr><td><span class="cs rel-exp">UAL123</span></td><td>Yellow flight number: release (2 h after the p-time) is about to expire.</td></tr>
