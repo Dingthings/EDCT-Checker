@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.2">
+<meta name="app-version" content="2.7.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -97,6 +97,9 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .recent tr.row{cursor:pointer}
 @media (hover:hover) and (pointer:fine){.recent tr.row:hover td{background:var(--hover)}}
 details summary{cursor:pointer}
+#qsHits{margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden}#qsHits[hidden]{display:none}
+#qsHits button{display:flex;gap:10px;align-items:baseline;width:100%;padding:6px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+#qsHits button:last-child{border-bottom:0}#qsHits button:hover,#qsHits button:focus-visible{background:color-mix(in srgb,var(--pri) 12%,transparent)}#qsHits b{min-width:70px}#qsHits span{color:var(--mut);white-space:nowrap}#qsHits .m{padding:6px 10px;font-size:12px;color:var(--mut)}
 #qsBox>summary>h2{display:inline;margin:0}
 #qsBox[open]>summary{margin-bottom:12px}
 .handle{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:9px 8px;width:30px;letter-spacing:-3px;text-align:center;border-radius:6px;transition:background .12s,color .12s}
@@ -389,7 +392,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <select id="qsApt" style="flex:1;min-width:0"><option value="">Loading…</option></select>
       <button class="btn" id="qsScan" type="button" title="Check again">↻</button>
     </div>
-    <input id="qsAl" style="margin-top:8px" maxlength="3" placeholder="Airline (e.g. UAL or UA), blank = all" autocomplete="off" spellcheck="false" autocapitalize="characters" title="Show only one airline's flights">
+    <input id="qsAl" style="margin-top:8px" maxlength="8" placeholder="Search flights: UAL, 1234 or UAL1234" autocomplete="off" spellcheck="false" autocapitalize="characters" title="Airline, flight number or both">
+    <div id="qsHits" hidden></div>
     <select id="qsFlt" style="margin-top:8px" disabled><option value="">Pick an airport first</option></select>
     <label class="inl" style="margin-top:8px"><input id="qsIntl" type="checkbox" style="width:auto"> Show departures from other countries (outside USA, Canada, Mexico)</label>
     <div class="small" id="qsState" style="margin-top:6px"></div>
@@ -547,7 +551,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="hPane" data-h="flights">
     <h3>Add a flight</h3>
     <p>Type the airline, flight number and arrival airport, then press Enter. Use <b>By aircraft</b> for tail numbers.</p>
-    <p>Or open <b>Quick select</b>: pick an airport with a GDP or ground stop, type an airline if you want, and choose a flight.</p>
+    <p>Or open <b>Quick select</b>: pick an airport with a GDP or ground stop, then type an airline or flight number, or choose from the list.</p>
     <h3>Read the list</h3>
     <table>
       <tr><td><span class="pill p-edct">EDCT</span></td><td>Controlled departure. All times are Zulu, at the runway.</td></tr>
@@ -615,12 +619,13 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
 const APP_CHANNEL = '';
 const BETA_ONLY = [];
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.3', date: '2026-12-30', notes: [ 'Quick select: the airline box is now a search. Type an airline, a flight number or both (UAL, 1234, UA12) and matches show as you type. Click one to add it, or press Enter when only one is left.', 'Quick select: flights are in flight number order.' ] },
   { v: '2.7.2', date: '2026-12-30', notes: [ 'The new-version box shows sooner: the page now checks a few seconds after it opens, then every 5 minutes and when you come back to the tab.' ] },
   { v: '2.7.1', date: '2026-12-30', notes: [ 'Advisories: the highlight colors are now off until you tick Highlight.' ] },
   { v: '2.7.0', date: '2026-12-30', notes: [ 'Clearer version numbers: main, beta and test now share one number, with the page name after it (2.7.0, 2.7.0 beta, 2.7.0 test).', 'Advisories: ⧉ Pop out opens them in their own window, with the newest one fully open and the rest closed below. A new advisory takes the top spot by itself. 🔍 shows the search bar.', 'D-ATIS and Tower Hours pop-outs: 🔍 hides or shows the search bar. Small windows start with it hidden. Hovering over ⧉ Pop out shows that Ctrl+click opens a tab.', 'Advisories: light orange highlight for issued GDPs and ground stops, light green for cancellations (CNX). The Highlight checkbox turns them off. GDP labels are yellow, GS labels pink.', 'A box at the bottom of the page tells you when a newer version is online, with a button to update.', 'The top bar stays on screen when you scroll, and has a toolbox icon by the name.', 'The SWIM relay is now called FAA Data Relay.', 'Fixed: an advisory you had open closed at the next automatic check.', 'Pop-out windows no longer repeat the flight checks, so FAA AADC gets fewer requests. Keep the main page open for flight alerts.' ] },
@@ -1922,40 +1927,69 @@ function drawQsAirports(none){
   if(prev && qs.airports.some(x => x.apt === prev)) $('qsApt').value = prev;
   drawQsFlights();
 }
-// Airline filter: typed code (ICAO, or IATA converted), matched against the start of the callsign.
+// Search box: an airline (ICAO or IATA), a flight number, or both. Only the airline part is remembered.
 let qsAl = ''; try{ qsAl = localStorage.getItem('edct_qs_al') || ''; }catch{}
 $('qsAl').value = qsAl;
+function qsMatch(q){
+  q = String(q || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(!q) return { al: '', ok: () => true };
+  const num = f => f.acid.replace(/^[A-Z]+/, '');
+  if(/^\d+$/.test(q)) return { al: '', q, ok: f => num(f).startsWith(q) };
+  const two = q.slice(0, 2), ic = q.length >= 2 ? toIcaoAirline(two) : two, rest = q.slice(2);
+  if(ic !== two && (!rest || /^\d/.test(rest))) return { al: ic, q: ic + rest, ok: f => f.acid.startsWith(ic + rest) };   // UA12, B612
+  const m = /^([A-Z]{3})(?=\d|$)/.exec(q);
+  return { al: m ? m[1] : '', q, ok: f => f.acid.startsWith(q) };
+}
 $('qsAl').addEventListener('input', e => {
-  qsAl = e.target.value.trim().toUpperCase(); try{ localStorage.setItem('edct_qs_al', qsAl); }catch{}
-  if(!qsAl || qsAl.length >= 2) drawQsFlights();
+  qsAl = e.target.value.trim().toUpperCase(); try{ localStorage.setItem('edct_qs_al', qsMatch(qsAl).al); }catch{}
+  qsShow();
 });
+$('qsAl').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return; e.preventDefault();
+  const h = qsHitList(), one = h.length === 1 ? h[0] : h.find(x => x.f.acid === qsMatch(qsAl).q); if(one) qsAdd(one.f.acid, one.f.origin);
+});
+$('qsHits').addEventListener('click', e => { const b = e.target.closest('button'); if(b) qsAdd(b.dataset.a, b.dataset.o); });
+function qsAdd(acid, origin){
+  lookup({ callsign: acid, dep: origin, arr: $('qsApt').value });
+  qsAl = qsMatch(qsAl).al; $('qsAl').value = qsAl; qsShow();   // keep the airline, ready for the next number
+  if(!TOUCH) $('qsAl').focus();
+}
+const qsHitList = () => { const m = qsMatch(qsAl); return m.q && qs.fl && qs.fl.apt === $('qsApt').value ? qs.fl.all.filter(x => m.ok(x.f) && (showIntl || isUsCaMx(x.f.origin))) : []; };
 async function drawQsFlights(){
-  const apt = $('qsApt').value, sel = $('qsFlt');
-  if(!apt){ sel.disabled = true; sel.innerHTML = '<option value="">Pick an airport first</option>'; return; }
+  const apt = $('qsApt').value, sel = $('qsFlt'), none = t => { qs.fl = null; $('qsHits').hidden = true; sel.disabled = true; sel.innerHTML = `<option value="">${t}</option>`; };
+  if(!apt) return none('Pick an airport first');
   let j;
-  try{ j = await fetchAadc(apt); }catch(e){ sel.disabled = true; sel.innerHTML = `<option value="">${/covered/.test(e.message) ? `${esc(apt)} has no FAA AADC flight list: type the flight above` : `Could not load ${esc(apt)} from FAA AADC`}</option>`; return; }
+  try{ j = await fetchAadc(apt); }catch(e){ if($('qsApt').value === apt) none(/covered/.test(e.message) ? `${esc(apt)} has no FAA AADC flight list: type the flight above` : `Could not load ${esc(apt)} from FAA AADC`); return; }
   if($('qsApt').value !== apt) return;
-  if(aadcStale(j)){ sel.disabled = true; sel.innerHTML = `<option value="">No current program at ${esc(apt)} (FAA data from ${esc(fmtAadcTime(aadcTime(j)))})</option>`; return; }
-  const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
-  const saved = new Set(getRecent().map(r => r.callsign + '|' + r.arr));
-  const pending = allFlights(j).filter(f => isAirline(f) && f.etd && f.etd[0] !== 'A');   // airline, not yet departed
-  const want = qsAl ? (toIcaoAirline(qsAl) || qsAl) : '', alOk = f => !want || f.acid.slice(0, 3) === want;
-  const hiddenIntl = showIntl ? 0 : pending.filter(f => alOk(f) && !isUsCaMx(f.origin)).length;
-  const fl = pending.filter(f => alOk(f) && (showIntl || isUsCaMx(f.origin)))
+  if(aadcStale(j)) return none(`No current program at ${esc(apt)} (FAA data from ${esc(fmtAadcTime(aadcTime(j)))})`);
+  const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day)), nr = f => parseInt(f.acid.slice(3), 10) || 0;
+  const all = allFlights(j).filter(f => isAirline(f) && f.etd && f.etd[0] !== 'A')   // airline, not yet departed
     .map(f => ({ f, etd: parseTfms(f.etd, ref), eta: parseTfms(f.eta, ref) }))
-    .sort((a, b) => a.etd.date - b.etd.date);
-  const lab = x => {
-    const f = x.f, mk = f.majorAirline && f.majorAirline !== f.acid.slice(0,3) ? ` (${f.majorAirline})` : '';
-    return `${saved.has(f.acid + '|' + apt) ? '✓ ' : ''}${f.acid}${mk} · ${f.origin}→${apt} · dep ${hhmmZ(x.etd.date)}${x.eta && x.eta.type === 'C' ? ' · CTA ' + hhmmZ(x.eta.date) : ''}`;
-  };
-  const ctl = fl.filter(x => x.eta && x.eta.type === 'C'), other = fl.filter(x => !(x.eta && x.eta.type === 'C'));
+    .sort((a, b) => a.f.acid.slice(0, 3).localeCompare(b.f.acid.slice(0, 3)) || nr(a.f) - nr(b.f) || a.f.acid.localeCompare(b.f.acid) || a.etd.date - b.etd.date);
+  qs.fl = { apt, all };
+  qsShow();
+}
+// Draws the flights already loaded: typing never asks the FAA again.
+function qsShow(){
+  if(!qs.fl) return;
+  const { apt, all } = qs.fl, sel = $('qsFlt'), m = qsMatch(qsAl);
+  const saved = new Set(getRecent().map(r => r.callsign + '|' + r.arr));
+  const mine = all.filter(x => m.ok(x.f)), fl = mine.filter(x => showIntl || isUsCaMx(x.f.origin)), hiddenIntl = mine.length - fl.length;
+  const isCtl = x => x.eta && x.eta.type === 'C', tick = x => saved.has(x.f.acid + '|' + apt) ? '✓ ' : '';
+  const times = x => `${x.f.origin}→${apt} · dep ${hhmmZ(x.etd.date)}${isCtl(x) ? ' · CTA ' + hhmmZ(x.eta.date) : ''}`;
+  const lab = x => { const f = x.f; return `${tick(x)}${f.acid}${f.majorAirline && f.majorAirline !== f.acid.slice(0, 3) ? ` (${f.majorAirline})` : ''} · ${times(x)}`; };
+  const ctl = fl.filter(isCtl), other = fl.filter(x => !isCtl(x));
   const opt = x => `<option value="${esc(x.f.acid + '|' + x.f.origin)}">${esc(lab(x))}</option>`;
   const keep = sel.value;
-  sel.innerHTML = `<option value="">Add a flight… (${fl.length} not yet departed${want ? ` · ${esc(want)} only` : ''}${hiddenIntl ? `, ${hiddenIntl} from other countries hidden` : ''})</option>`
+  sel.innerHTML = `<option value="">Add a flight… (${fl.length} not yet departed${m.q ? ` · ${esc(m.q)} only` : ''}${hiddenIntl ? `, ${hiddenIntl} from other countries hidden` : ''})</option>`
     + (ctl.length ? `<optgroup label="Controlled by ATC program (${ctl.length})">${ctl.map(opt).join('')}</optgroup>` : '')
     + (other.length ? `<optgroup label="Not controlled (${other.length})">${other.map(opt).join('')}</optgroup>` : '');
   sel.value = keep && [...sel.options].some(o => o.value === keep) ? keep : '';
   sel.disabled = false;
+  // Matches under the box, once a number is typed (an airline alone would list dozens: the drop-down has those).
+  const h = $('qsHits'), max = 8; h.hidden = !m.q || !/\d/.test(m.q);
+  if(!h.hidden) h.innerHTML = fl.slice(0, max).map(x => `<button type="button" data-a="${esc(x.f.acid)}" data-o="${esc(x.f.origin)}" title="Add this flight"><b>${tick(x)}${esc(x.f.acid)}</b><span>${esc(times(x))}</span></button>`).join('')
+    + (fl.length > max ? `<div class="m">${fl.length - max} more: keep typing</div>` : fl.length ? '' : `<div class="m">No flight to ${esc(apt)} matches${hiddenIntl ? ' (some from other countries are hidden)' : ''}. It may have departed.</div>`);
 }
 $('qsApt').onchange = () => { $('qsFlt').value = ''; if($('qsApt').value) $('arr').value = $('qsApt').value; drawQsFlights(); };
 $('qsFlt').onchange = () => {
