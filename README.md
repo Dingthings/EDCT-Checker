@@ -4,8 +4,8 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.7.0** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.7.0 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.7.1** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.7.1 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 All pages share one version number. A page that has not had the latest update yet keeps its older number.
 
@@ -17,6 +17,9 @@ All pages share one version number. A page that has not had the latest update ye
 - Advisories: GDP and GS share one filter and one notification checkbox.
 
 ## Recent changes in main
+
+### v2.7.1 (2026-12-30)
+- Advisories: the highlight colors are now off until you tick Highlight.
 
 ### v2.7.0 (2026-12-30)
 - Clearer version numbers: main, beta and test now share one number, with the page name after it (2.7.0, 2.7.0 beta, 2.7.0 test).
@@ -34,10 +37,6 @@ All pages share one version number. A page that has not had the latest update ye
 
 ### v2.6.67 (2026-12-29)
 - Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.
-
-### v2.6.65 (2026-12-29)
-- New Help page: how to turn on notifications in Edge and Chrome, and how to use each feature.
-- D-ATIS and Tower Hours: Ctrl+click Pop out to open them in a browser tab.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the FAA Data Relay), FAA SWIM via FAA Data Relay. For reference only, not for operational use. This README is updated with each version.</sub>

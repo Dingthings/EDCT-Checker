@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.0">
+<meta name="app-version" content="2.7.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -615,12 +615,13 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 const APP_CHANNEL = '';
 const BETA_ONLY = [];
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.1', date: '2026-12-30', notes: [ 'Advisories: the highlight colors are now off until you tick Highlight.' ] },
   { v: '2.7.0', date: '2026-12-30', notes: [ 'Clearer version numbers: main, beta and test now share one number, with the page name after it (2.7.0, 2.7.0 beta, 2.7.0 test).', 'Advisories: ⧉ Pop out opens them in their own window, with the newest one fully open and the rest closed below. A new advisory takes the top spot by itself. 🔍 shows the search bar.', 'D-ATIS and Tower Hours pop-outs: 🔍 hides or shows the search bar. Small windows start with it hidden. Hovering over ⧉ Pop out shows that Ctrl+click opens a tab.', 'Advisories: light orange highlight for issued GDPs and ground stops, light green for cancellations (CNX). The Highlight checkbox turns them off. GDP labels are yellow, GS labels pink.', 'A box at the bottom of the page tells you when a newer version is online, with a button to update.', 'The top bar stays on screen when you scroll, and has a toolbox icon by the name.', 'The SWIM relay is now called FAA Data Relay.', 'Fixed: an advisory you had open closed at the next automatic check.', 'Pop-out windows no longer repeat the flight checks, so FAA AADC gets fewer requests. Keep the main page open for flight alerts.' ] },
   { v: '2.6.76', date: '2026-12-29', notes: [ 'Advisories: Operations plan is its own type in the filter, the labels and the notification choices. It stays on if you had Other ticked.' ] },
   { v: '2.6.67', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
@@ -4329,7 +4330,7 @@ $('advQ').addEventListener('input', () => advRender());
 $('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $('advMeta').textContent = 'Checking…'; await advFetch(); advRender(); b.disabled = false; advSchedule(); };
 $('advKind').onchange = () => advRender();
 $('advMarkAll').onclick = () => { advMarkRead(advAll.map(advKey)); advRender(); };
-const advHlDraw = () => { const on = advSet().hl !== false; $('advHl').checked = on; $('advList').classList.toggle('nohl', !on); };
+const advHlDraw = () => { const on = advSet().hl === true; $('advHl').checked = on; $('advList').classList.toggle('nohl', !on); };
 $('advHl').onchange = () => { advSave({ hl: $('advHl').checked }); advHlDraw(); };
 addEventListener('storage', e => { if(e.key === ADV_KEY) advHlDraw(); });
 advHlDraw();
