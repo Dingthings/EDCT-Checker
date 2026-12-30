@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html. -->
-<meta name="app-version" content="2.6.68">
+<meta name="app-version" content="2.6.73">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -475,7 +475,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="advClose" type="button" title="Close">×</button></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP / GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label><input id="advOld" type="checkbox"> Oldest first</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
@@ -484,8 +484,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="advIn" id="advWhat" role="group" aria-label="Notify me about" hidden>
     <span class="muted">Notify me about:</span>
     <label class="advAllBox"><input type="checkbox" id="advAllKinds"> All</label>
-    <label><input type="checkbox" data-nk="GDP"> <span class="ak ak-GDP">GDP</span></label>
-    <label><input type="checkbox" data-nk="GS"> <span class="ak ak-GS">GS</span></label>
+    <label title="Ground delay programs and ground stops"><input type="checkbox" data-nk="GDP"> <span class="ak ak-GDP">GDP / GS</span></label>
     <label title="Airspace flow programs (and CTOP)"><input type="checkbox" data-nk="AFP"> <span class="ak ak-AFP">AFP</span></label>
     <label><input type="checkbox" data-nk="RR"> <span class="ak ak-RR">REROUTE</span></label>
     <label><input type="checkbox" data-nk="VOL"> <span class="ak ak-VOL">VOLCANIC</span></label>
@@ -589,9 +588,12 @@ const $ = id => document.getElementById(id);
 // MAJOR = breaking change (e.g. stored-data format). Save the file as edct_lookup_v<APP_VERSION>.html.
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.6.68';
+const APP_VERSION = '2.6.73';
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.6.73', date: '2026-12-29', notes: [ 'Fixed: SWIM times could be older than FAA AADC. Flights in a delay program are now checked with both, and the newest time is shown.', 'Times from the relay are checked every minute instead of every 10 min, so changes and departures show sooner. FAA AADC is still read at most every 10 min per airport.', 'Advisories: GDP and GS are one type in the filter and the notification choices.' ] },
+  { v: '2.6.70', date: '2026-12-29', notes: [ 'Controlled flights now show the current SWIM departure time as the main time. The program flight list only tells whether a flight is controlled: its own EDCTs go out of date and are no longer shown. In a check of SFO flights on Dec 29 the SWIM times matched FAA AADC.' ] },
+  { v: '2.6.69', date: '2026-12-29', notes: [ 'Fixed: an EDCT from SWIM could be hours old, because the program lists it came from are only sent when a program is issued or revised. A SWIM EDCT is now used on its own only if the relay marks it as current and it is within 5 min of the SWIM departure estimate. Otherwise FAA AADC decides, as on the main page.' ] },
   { v: '2.6.68', date: '2026-12-29', notes: [ 'Fixed: D-ATIS missed a runway listed after an intersection note, e.g. 10L at ORD in DEPS EXP RWYS 9C FROM F F 9200 FT AVL, 10L FROM DD.' ] },
   { v: '2.6.66', date: '2026-12-29', notes: [ 'No changes. New number so that main (2.6.65) stays below beta and test.' ] },
   { v: '2.6.64', date: '2026-12-29', notes: [ 'Adding several flights with no arrival airport no longer overloads FAA AADC: the searches share one queue and the airports already read, with at most 30 airports per 10 min in all open tabs together. If the FAA refuses a request, searching pauses for 10 min.' ] },
@@ -992,19 +994,42 @@ function ctlPrograms(fresh){
   ctlCache = { t: Date.now(), p }; return p;
 }
 const mayBeCtl = (progs, arr) => !progs || progs.some(x => x.kind === 'GDP' || x.kind === 'GS' ? toLid(x.el) === arr : !x.listed);
-async function check(q, fresh){
+// Newest wins: x = an earlier answer (AADC or SWIM), w = SWIM times with the moment they were sent. AADC keeps the say on
+// whether the flight is controlled, and on a departure time it tags as controlled.
+function newest(x, w){
+  const at = x.timeAt || (x.dataTime || 0) + 60000;                      // AADC's snapshot time has no seconds
+  if(!x.found || x.cancelled || x.etdType === 'C' || x.etdType === 'A' || !w.etd || !(w.etdAt > at)) return x;
+  return { ...x, checked: Date.now(), etd: w.etd, etdType: w.etdType || x.etdType, eta: w.eta || x.eta, etaType: x.etaType === 'C' ? 'C' : w.etaType || x.etaType, timeAt: w.etdAt, swimNew: true };
+}
+// quick = relay only (every minute): returns null when there is nothing newer to show.
+async function check(q, fresh, quick){
   const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
-  const w = swimPick(legs, q.callsign, q.dep, q.arr), old = getRecent().find(x => sameQ(x, q));
+  let w = swimPick(legs, q.callsign, q.dep, q.arr); const old = getRecent().find(x => sameQ(x, q));
   const had = !!(old && old.res && old.res.found && ctlOf(old));
   const gdp = nasOk && isGdp(q.arr, '');
+  let ctlE = null;
   if(w && w.knows){
     const e = w.edct && !w.edct.cancelled ? w.edct : null, gone = w.etdType === 'A';
-    // Settled by SWIM: departed, has an EDCT, or no program that could control it (and it had no EDCT before).
-    if(gone || e || (nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, gone ? null : e, gdp);
+    // Settled by SWIM: departed, or no program that could control the flight (and it had no EDCT before).
+    if(gone || (!e && nasOk && !gdp && !had && !mayBeCtl(progs, q.arr))) return swimRes(q, w, null, gdp);
+    const act = !!e && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element));
+    if(act && !e.exempt){
+      ctlE = e;
+      // The program's list (or a single-flight EDCT change) can be newer than the flight's own departure time.
+      const rep = Date.parse(e.report), ctd = Date.parse(e.ctd), cta = Date.parse(e.cta);
+      if(ctd && rep && (!w.etd || (w.etdAt && rep > w.etdAt + 60000))) w = { ...w, etd: ctd, etdType: 'P', eta: (toLid(e.element) === q.arr && cta) || w.eta, etaType: w.etaType || 'E', etdAt: rep };
+    }
   }
+  if(quick){
+    if(!w || !w.etd || !old || !old.res || !old.res.found) return null;
+    const n = newest(old.res, w); return n === old.res ? null : n;
+  }
+  // Possibly controlled: FAA AADC too (one request per arrival airport), then the newest time of the two.
+  const bySwim = () => ({ ...swimRes(q, w, ctlE, gdp), timeAt: w.etdAt || 0 });
   let res;
-  try{ res = await checkAadc(q, fresh); if(res.found) return res; }
+  try{ res = await checkAadc(q, fresh); if(res.found) return w ? newest(res, w) : res; if(ctlE && w.etd) return bySwim(); }
   catch(err){
+    if(ctlE && w.etd) return bySwim();
     if(old && old.res && old.res.found) throw err;        // keep showing the last FAA answer, marked as an error
     if(!w) throw err;
     res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: err.message };
@@ -1013,11 +1038,11 @@ async function check(q, fresh){
   return res;
 }
 function swimRes(q, w, e, gdp){
-  const ctd = e ? Date.parse(e.ctd) : 0, cta = e ? Date.parse(e.cta) : 0;
+  const slot = !!e && toLid(e.element) === q.arr && !!w.eta;      // arrival slot at the airport (CTA); a flow program controls the departure
   return { checked: Date.now(), src: 'SWIM', stale: false, dataTime: w.updated || Date.now(), program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: 'nas', aptName: q.arr, found: true,
     fuzzy: w.acid !== q.callsign && fltCore(w.acid) !== q.callsign, acid: w.acid, major: '', type: w.type, origin: w.dep, dest: w.arr, center: '',
-    etd: ctd || w.etd || null, etdType: ctd ? 'C' : w.etdType, eta: cta || w.eta || null, etaType: cta ? 'C' : w.etaType, cancelled: false,
-    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report), exempt: !!e.exempt, now: w.etd && Math.abs(w.etd - ctd) >= 5 * 60000 ? w.etd : null } : null };
+    etd: w.etd || null, etdType: e && !slot ? 'C' : w.etdType, eta: w.eta || null, etaType: slot ? 'C' : w.etaType, cancelled: false,
+    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report) } : null };
 }
 const swimNote = res => res.aadcErr ? 'FAA AADC could not be read, so an EDCT cannot be ruled out' : res.stale && !res.gdp ? 'no ATC program at the arrival airport' : 'not in FAA AADC, so an EDCT would not show here';
 const swimLine = (q, res) => `${q.callsign} ${res.swim.dep}→${res.swim.arr} (SWIM times; ${swimNote(res)})`;
@@ -1101,7 +1126,7 @@ function renderDetail(q, res){
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
   else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
-  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">From the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list sent ${fmtHM(new Date(res.ctl.report))}${res.ctl.exempt ? ' · exempt flight' : ''}.${res.ctl.now ? ` <b class="no">SWIM now estimates departure ${fmtHM(new Date(res.ctl.now))}: the EDCT may have been revised, confirm it.</b>` : ''}</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">Newest FAA SWIM departure time. The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
@@ -1109,7 +1134,7 @@ function renderDetail(q, res){
       <tr><td>Aircraft · route</td><td>${res.type ? esc(res.type) + ' · ' : ''}${esc(res.origin)} → ${esc(res.dest)} ${res.center ? `<span class="small">(dep. center ${esc(res.center)})</span>` : ''}</td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
-      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
+      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'}${res.swimNew ? `, times from a newer FAA SWIM message (${fmtHM(new Date(res.timeAt))})` : ''} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
 $('out').addEventListener('click', e => {
@@ -1196,7 +1221,7 @@ function swimPick(legs, callsign, dep, arr){
   const all = (legs || []).filter(l => l && l.arr && l.dep).map(l => ({
     acid: l.acid, dep: swimApt(l.dep), arr: swimApt(l.arr), status: String(l.status || '').toUpperCase(), type: l.type || '',
     etd: ms(l.etd), etdType: SWIM_TYPE[l.etd && l.etd.type] || '', eta: ms(l.eta), etaType: SWIM_TYPE[l.eta && l.eta.type] || '',
-    t: ms(l.etd) || (l.edct && Date.parse(l.edct.ctd)) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000, knows: 'edct' in l, edct: l.edct || null
+    etdAt: ms(l.etd && { time: l.etd.at }) || 0, t: ms(l.etd) || (l.edct && Date.parse(l.edct.ctd)) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000, knows: 'edct' in l, edct: l.edct || null
   })).filter(l => (!dep || l.dep === dep) && (!arr || l.arr === arr));
   const over = l => /COMPLETED|CANCEL/.test(l.status) || l.etaType === 'A';
   const live = all.filter(l => !over(l) && l.t < now + 30 * 3600000 && l.t > now - (l.etdType === 'A' ? 20 : 6) * 3600000)
@@ -1582,7 +1607,7 @@ function drawRecent(){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}${res.ctl && res.ctl.now ? `<br><span class="small" title="The EDCT may have been revised since the program's flight list was sent">SWIM now estimates ${hhmmZ(new Date(res.ctl.now))}</span>` : ''}`;
+        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
     }
     else if(res && res.swim && res.swim.etd){
       dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
@@ -1870,6 +1895,27 @@ async function refreshAll(){
   }catch(e){ console.error('refreshAll failed', e); }
   finally{ lastRefresh = Date.now(); refreshing = false; $('refresh').disabled = false; updateStatus(); }
 }
+// Every minute, relay only: newer SWIM times and departures. Never asks FAA AADC.
+let ticking = false;
+async function swimTick(){
+  if(ticking || refreshing || !relayUrl()) return;
+  const list = getRecent().filter(r => !r.manual && r.arr && r.res && r.res.found && r.res.etdType !== 'A');
+  if(!list.length) return;
+  ticking = true;
+  try{
+    const got = (await Promise.all(list.map(async r => { try{ const res = await check(r, false, true); return res && { r, res }; }catch{ return null; } }))).filter(Boolean);
+    if(!got.length || refreshing) return;
+    let changed = false;
+    const next = getRecent().map(c => {
+      const g = got.find(x => sameQ(x.r, c)); if(!g || !c.res || c.res.checked !== g.r.res.checked) return c;
+      if(g.res.etd === c.res.etd && g.res.eta === c.res.eta && g.res.etdType === c.res.etdType && g.res.etaType === c.res.etaType) return c;
+      changed = true;
+      try{ return evaluateChange(c, { callsign: c.callsign, dep: c.dep, arr: c.arr, res: g.res }); }catch(e){ console.error('evaluateChange failed', e); return c; }
+    });
+    if(changed) putRecent(next);
+  }finally{ ticking = false; }
+}
+setInterval(() => swimTick().catch(e => console.error('swimTick failed', e)), 60 * 1000);
 $('refresh').onclick = refreshAll;
 $('sort').value = sortMode;
 $('sort').onchange = e => setSort(e.target.value);
@@ -4276,9 +4322,13 @@ async function advFetch(){
   }catch(e){ advErr = 'Relay not reachable (' + (e.name === 'AbortError' ? 'no answer' : e.message) + ')'; return false; }
 }
 // What to notify about. Settings from the older drop-down (st.what) carry over until something is ticked.
-const ADV_KINDS = ['GDP', 'GS', 'AFP', 'RR', 'VOL', 'other'];
-const advGroup = a => { const k = advKindOf(a); return k === 'CTOP' ? 'AFP' : ADV_KINDS.includes(k) ? k : 'other'; };   // type used by the filter and the notification boxes
+const ADV_KINDS = ['GDP', 'AFP', 'RR', 'VOL', 'other'];
+const advGroup = a => { const k = advKindOf(a); return k === 'CTOP' ? 'AFP' : k === 'GS' ? 'GDP' : ADV_KINDS.includes(k) ? k : 'other'; };   // type used by the filter and the notification boxes
 function advWant(){
+  const w = advWant0();       // GS used to have its own box: either one ticked keeps GDP / GS on
+  return { kinds: w.kinds.includes('GS') && !w.kinds.includes('GDP') ? [...w.kinds, 'GDP'] : w.kinds };
+}
+function advWant0(){
   const st = advSet();
   // Choices saved before Volcanic and AFP were their own types: both were part of Other.
   if(Array.isArray(st.kinds) && (st.kv || 0) < 3 && st.kinds.includes('other')) return { kinds: [...new Set([...st.kinds, 'AFP', ...(st.kv ? [] : ['VOL'])])] };

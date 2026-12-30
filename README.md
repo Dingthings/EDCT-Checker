@@ -5,11 +5,16 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.6.67** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.6.70** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.6.73** | 2026-12-29 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 Every version is listed under [Releases](https://github.com/Dingthings/EDCT-Checker/releases) with its notes and the HTML file.
 
 ## In beta, not yet in main
+
+### v2.6.73 (2026-12-29)
+- Fixed: SWIM times could be older than FAA AADC. Flights in a delay program are now checked with both, and the newest time is shown.
+- Times from the relay are checked every minute instead of every 10 min, so changes and departures show sooner. FAA AADC is still read at most every 10 min per airport.
+- Advisories: GDP and GS are one type in the filter and the notification choices.
 
 ### v2.6.70 (2026-12-29)
 - Controlled flights now show the current SWIM departure time as the main time. The program flight list only tells whether a flight is controlled: its own EDCTs go out of date and are no longer shown. In a check of SFO flights on Dec 29 the SWIM times matched FAA AADC.
