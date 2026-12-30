@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.3">
+<meta name="app-version" content="2.7.6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -153,12 +153,12 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
 .adv .at{flex:1;font-size:13px}
-.adv .ak,#advWhat .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.adv .ak,:is(#advWhat,#advShow) .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .ak-GDP{background:color-mix(in srgb,#eab308 34%,transparent)}
 .ak-GS{background:color-mix(in srgb,#f43f6e 32%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
-#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
-.adv .ak-OPS,#advWhat .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
+:is(#advWhat,#advShow) .ak{color:var(--fg);padding:2px 7px}:is(#advWhat,#advShow) label{cursor:pointer}:is(#advWhat,#advShow) input:not(:checked)+.ak{opacity:.5}
+.adv .ak-OPS,:is(#advWhat,#advShow) .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
 .ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
@@ -257,7 +257,7 @@ body.atis-only>header,body.atis-only>.layout,body.adv-only>header,body.adv-only>
 #advPage{display:none}body.adv-only #advPage{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:10px 12px;max-width:900px;margin:0 auto}
 body.adv-only #advPage>.card{flex:1;min-height:0;display:flex;flex-direction:column;border:0;padding:0;background:transparent;box-shadow:none}
 body.adv-only #advList{flex:1;min-height:0;max-height:none}body.adv-only #advClose,body.adv-only #advPop,body.adv-only #advOldL{display:none}
-body:not(.adv-only) .advPopOnly{display:none}#advPage a{color:var(--pri)}.advcut{padding:0 10px 9px;font-size:12px}
+body:not(.adv-only) .advPopOnly{display:none}#advPage a{color:var(--pri)}
 body.adv-only #advWhat{display:none}
 .popBtns{display:inline-flex;gap:6px;flex:none}body:not(.adv-only) .popBtns.advPopOnly{display:none}.popLean[aria-pressed=false]{opacity:.6}
 body.pop-lean #advPage .row2,body.pop-lean #advPage .advIn,body.pop-lean #advPage .card>.small:not(#advNote),body.pop-lean #atisPage .row2,body.pop-lean #atisPage .hlRow,body.pop-lean #popAtis>.small,body.pop-lean #twrSrc:not(:has(.no)){display:none}
@@ -321,6 +321,9 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 #recent tr.row:nth-child(even) td{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 @media (hover:hover) and (pointer:fine){#recent tr.row:hover td{background:var(--hover)}}
 #recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+#recent .dp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#recent .dp>*{white-space:nowrap}#recent .dp .chg,#recent .dp .lt{margin:0}#recent.compact .dp .lt{margin:0!important}#recent .dp .brk{flex-basis:100%;height:0}
+@media (max-width:480px){.recent thead{display:none}#recent tr.row{display:grid;grid-template-columns:32px auto 1fr 34px}#recent tr.row td{border-bottom:0;padding:6px 5px}#recent tr.row{border-bottom:1px solid var(--line)}#recent tr.row td:nth-child(1){grid-area:1/1/3/2}#recent tr.row td:nth-child(2){grid-area:1/2/2/3}#recent tr.row td:nth-child(3){grid-area:1/3/2/4}#recent tr.row td:nth-child(4){grid-area:2/2/3/5;padding-top:0}#recent tr.row td:nth-child(6){grid-area:1/4/2/5;text-align:right}}
+#advKindBtn{white-space:nowrap}#advKindBtn.on{border-color:var(--pri);color:var(--pri)}
 #recent.compact td{padding:5px 6px;vertical-align:middle}
 #recent.compact .handle{padding:4px 6px;font-size:16px}
 #recent.compact .cs{font-size:15px;min-width:4.4em;display:inline-block}
@@ -502,7 +505,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Advisories <span class="refonly">⚠️ For reference only</span></h2><span class="popBtns advPopOnly"><button class="btn popLean" type="button" style="width:auto">🔍</button><button class="btn" id="advTheme" type="button" style="width:auto">◐</button></span><button class="x" id="advClose" type="button" title="Close">×</button></div>
   <div class="small" id="advNote" hidden></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto"><option value="">All types</option><option value="GDP">GDP</option><option value="GS">GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="OPS">Ops plan</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><button class="btn" id="advKindBtn" type="button" aria-expanded="false" title="Choose which types to show" style="width:auto">All types ▾</button></div>
   <div class="advIn">
     <label id="advOldL"><input id="advOld" type="checkbox"> Oldest first</label>
     <label title="Green: cancelled. Orange: GDP or ground stop."><input id="advHl" type="checkbox"> Highlight</label>
@@ -619,12 +622,13 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.3';
-const APP_CHANNEL = '';
+const APP_VERSION = '2.7.6';
+const APP_CHANNEL = '';   // FAA AADC times only
 const BETA_ONLY = [];
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.6', date: '2026-12-30', notes: [ 'Clear split: main shows FAA AADC times only, beta shows FAA SWIM times only, and test mixes both.', 'Main, beta and test no longer mix up their results: each page keeps its own times and alerts. The flight list, order and p-times are still shared, and a change on one open page now shows on the others.', 'Flight rows wrap neatly in a narrow window.', 'Advisories: the type filter is now checkboxes, so you can show several types at once.', 'Fixed: no more "ETD control removed" alert when a flight from another country takes off.', 'Fixed: a release no longer alerts after the flight has left, when FAA SWIM already shows it airborne.', 'Advisories use much less data (needs the relay update).', 'Fixed: a flight that departed stays on the list as departed instead of changing to Not found after it lands.' ] },
   { v: '2.7.3', date: '2026-12-30', notes: [ 'Quick select: the airline box is now a search. Type an airline, a flight number or both (UAL, 1234, UA12) and matches show as you type. Click one to add it, or press Enter when only one is left.', 'Quick select: flights are in flight number order.' ] },
   { v: '2.7.2', date: '2026-12-30', notes: [ 'The new-version box shows sooner: the page now checks a few seconds after it opens, then every 5 minutes and when you come back to the tab.' ] },
   { v: '2.7.1', date: '2026-12-30', notes: [ 'Advisories: the highlight colors are now off until you tick Highlight.' ] },
@@ -1145,19 +1149,29 @@ async function swimLegs(callsign){
   }catch{ return null; }
 }
 const swimApt = c => { c = String(c || '').toUpperCase(); return TWR_DATA.alias[c] || toLid(c); };
+// Departed? An actual time says so. So does an E (tracked) time that has passed: flights from other countries never get an A.
+// SWIM also marks a flight ACTIVE once it is airborne, up to 20 min before it sends the actual time (sets .left).
+const isGone = x => !!x && !!x.etd && (x.etdType === 'A' || x.left === true || (x.etdType === 'E' && x.etaType !== 'C' && x.etd <= Date.now()));
 const SWIM_TYPE = { PROPOSED: 'P', ESTIMATED: 'E', ACTUAL: 'A', SCHEDULED: 'S', METERED: 'M', CONTROLLED: 'C' };
 // The leg that matters: not arrived yet, soonest first; exact callsign before a re-filed one. Falls back to the last one flown.
 function swimPick(legs, callsign, dep, arr){
   const ms = x => x && x.time ? Date.parse(x.time) : NaN, now = Date.now();
   const all = (legs || []).filter(l => l && l.arr && l.dep).map(l => ({
     acid: l.acid, dep: swimApt(l.dep), arr: swimApt(l.arr), status: String(l.status || '').toUpperCase(), type: l.type || '',
-    etd: ms(l.etd), etdType: SWIM_TYPE[l.etd && l.etd.type] || '', eta: ms(l.eta), etaType: SWIM_TYPE[l.eta && l.eta.type] || '',
+    etd: ms(l.etd), etdType: SWIM_TYPE[l.etd && l.etd.type] || '', eta: ms(l.eta), etaType: SWIM_TYPE[l.eta && l.eta.type] || '', etdAtX: (l.etd && Date.parse(l.etd.at || "")) || 0, lst: !!(l.edct && !l.edct.cancelled),
     t: ms(l.etd) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000
   })).filter(l => (!dep || l.dep === dep) && (!arr || l.arr === arr));
+  for(const l of all) l.etdAtX = l.etdAtX || 0;
+  for(const l of all) l.left = l.etdType === 'A' || (!!l.etd && l.etd <= now && (l.etdType === 'E' || l.status === 'ACTIVE'));
   const over = l => /COMPLETED|CANCEL/.test(l.status) || l.etaType === 'A';
   const live = all.filter(l => !over(l) && l.t < now + 30 * 3600000 && l.t > now - (l.etdType === 'A' ? 20 : 6) * 3600000)
     .sort((a, b) => a.t - b.t || (b.acid === callsign) - (a.acid === callsign));
-  const leg = live[0] || all.filter(l => l.status === 'COMPLETED' || l.etaType === 'A').sort((a, b) => b.t - a.t)[0] || null;
+  const done = all.filter(l => l.status === 'COMPLETED' || l.etaType === 'A').sort((a, b) => b.t - a.t)[0] || null;
+  // The same leg can be there twice, once without times: take the one with a time.
+  let leg = live.find(l => l.etd && Math.abs(l.t - live[0].t) < 3 * 3600000) || live[0] || done;
+  // An old schedule of the same leg can linger next to the live one: prefer the one on a program list, else the newest report.
+  if(leg && leg !== done && !leg.left){ const at = l => (l.lst ? 1e15 : 0) + (l.etdAtX || 0); for(const l of live) if(l.etd && l.dep === leg.dep && l.arr === leg.arr && Math.abs(l.t - leg.t) < 5 * 3600000 && at(l) > at(leg)) leg = l; }
+  if(done && leg !== done && leg.t > now + 14 * 3600000 && done.t > now - 14 * 3600000) leg = done;   // landed today: not tomorrow's flight yet
   if(!leg) return null;
   const next = live.find(l => l !== leg && l.arr !== leg.arr && l.t < now + 18 * 3600000);
   return { ...leg, also: next ? `${next.dep}→${next.arr}` : '' };
@@ -1265,16 +1279,25 @@ function migrateStorage(){
   }catch{}
 }
 migrateStorage();
+// The list (flights, order, p-times) is shared by main / beta / test. What each page found out is its own: their sources
+// differ, and one page's time must never become another page's baseline for an alert or a "was 2008Z" note.
+const OWN_KEY = 'edct_res_' + (APP_CHANNEL || 'main'), OWN = ['res', 'err', 'base', 'baseK', 'ack'];
+const splitOwn = r => { const c = {...r}, o = {}; for(const f of OWN){ if(c[f] !== undefined) o[f] = c[f]; delete c[f]; } return [c, o]; };
 let recentMem = null, lastRefresh = 0, refreshing = false;
 const sameQ = (a, b) => a.callsign === b.callsign && (a.dep || '') === (b.dep || '') && a.arr === b.arr;
 function getRecent(){
   if(recentMem) return recentMem;
-  try{ recentMem = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch{ recentMem = []; }
+  let own = {}; try{ own = JSON.parse(localStorage.getItem(OWN_KEY) || '{}') || {}; }catch{}
+  try{ recentMem = JSON.parse(localStorage.getItem(KEY) || '[]').map(r => ({...splitOwn(r)[0], ...own[keyOf(r)]})); }catch{ recentMem = []; }
   return recentMem;
 }
 function putRecent(list){
   recentMem = list;
-  try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch{}
+  try{
+    const own = {}, shared = list.map(r => { const [c, o] = splitOwn(r); own[keyOf(r)] = o; return c; }), js = JSON.stringify(shared);
+    if(localStorage.getItem(KEY) !== js) localStorage.setItem(KEY, js);
+    localStorage.setItem(OWN_KEY, JSON.stringify(own));
+  }catch{}
   drawRecent();
   drawQsFlights();
 }
@@ -1296,7 +1319,21 @@ $('clearAll').onclick = () => {
 $('clrNo').onclick = () => $('clrDlg').close();
 $('clrYes').onclick = () => { $('clrDlg').close(); clrGen++; putRecent([]); $('out').innerHTML = ''; delete $('out').dataset.k; };
 $('clrDlg').addEventListener('click', e => { if(e.target === $('clrDlg')) $('clrDlg').close(); });
-addEventListener('storage', e => { if(e.key === KEY && e.newValue === '[]' && getRecent().length){ recentMem = []; $('out').innerHTML = ''; drawRecent(); } });
+// Another page changed the shared list: follow it, keep this page's own results, and look up flights that are new here.
+addEventListener('storage', e => {
+  if(e.key !== KEY || !e.newValue) return;
+  let l; try{ l = JSON.parse(e.newValue); }catch{ return; } if(!Array.isArray(l)) return;
+  const mine = Object.fromEntries(getRecent().map(r => [keyOf(r), splitOwn(r)[1]]));
+  recentMem = l.map(r => ({...splitOwn(r)[0], ...mine[keyOf(r)]}));
+  if($('out').dataset.k && !recentMem.some(r => keyOf(r) === $('out').dataset.k)){ $('out').innerHTML = ''; delete $('out').dataset.k; }
+  drawRecent();
+  if(!POPWIN) for(const r of recentMem) if(!r.manual && r.arr && !(keyOf(r) in mine)) checkNew(r);
+});
+async function checkNew(r){
+  let u; try{ u = { callsign: r.callsign, dep: r.dep, arr: r.arr, res: await check(r) }; }catch(e){ u = { err: e.message }; }
+  const l = getRecent(), i = l.findIndex(x => sameQ(x, r)); if(i < 0 || l[i].res) return;
+  putRecent(l.map((x, j) => j !== i ? x : u.err ? {...x, err: u.err} : evaluateChange(x, u)));
+}
 function removeRecent(k){ putRecent(getRecent().filter(r => keyOf(r) !== k)); }
 
 // ---- Sorting ----
@@ -1385,10 +1422,11 @@ function statusPill(r){
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
-  if(!res.cancelled && res.swim && res.swim.etdType === 'A' && !(res.found && res.etdType === 'A')) return '<span class="pill p-none" title="Departed, per FAA SWIM">A · Actual</span>';
+  if(!res.cancelled && isGone(res.swim) && !(res.found && res.etdType === 'A')) return `<span class="pill p-none" title="Departed, per FAA SWIM">${res.swim.etdType === 'A' ? 'A · Actual' : 'Departed'}</span>`;
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
+  if(isGone(res) && res.etdType !== 'A') return '<span class="pill p-none" title="Airborne. The FAA has not sent an actual departure time (it often does not for flights from other countries)">Departed</span>';
   if(res.etdType === 'C' || isCta(res)) return '<span class="pill p-edct">EDCT</span>';
   if(false) return '<span class="pill p-cta" title="Arrival is controlled by an ATC program (CTA). The FAA feed tags the arrival, not the departure, as controlled; the departure time shown is the controlled time.">CTA</span>';
   return `<span class="pill p-none">${esc(res.etdType)} · ${esc(PREFIX[res.etdType]?.split(' ')[0] || '?')}</span>`;
@@ -1400,7 +1438,7 @@ const pInst = r => r.ptime ? (r.pAt != null ? r.pAt : ptimeMs(r.ptime, Date.now(
 // with the same number, so it does not end this release.
 function hasLeft(r){
   const x = r.res; if(!x) return false;
-  const d = x.etdType === 'A' ? x : x.swim && x.swim.etdType === 'A' ? x.swim : null; if(!d) return false;
+  const d = isGone(x) ? x : isGone(x.swim) ? x.swim : null; if(!d) return false;
   const p = pInst(r); return p == null || !d.etd || d.etd > p - 6 * 3600000;
 }
 function relExpired(r){
@@ -1421,11 +1459,11 @@ function relClaim(id){
   }catch{ return true; }
 }
 // Asks the relay whether this release's flight has left. Returns the departed leg, or null (not left, or relay can't say).
-// Only legs with an actual departure count, so a later flight with the same number can't hide one that already landed.
+// Only legs that have departed count, so a later flight with the same number can't hide one that already landed.
 async function relLeg(r, pi){
   if(!r.arr) return null;
   const legs = await swimLegs(r.callsign); if(!legs) return null;
-  return swimPick(legs.filter(l => l && l.etd && l.etd.type === 'ACTUAL' && Date.parse(l.etd.time) > pi - 6 * 3600000), r.callsign, depOf(r), r.arr);
+  return swimPick(legs.filter(l => l && l.etd && (l.etd.type === 'ACTUAL' || ((l.etd.type === 'ESTIMATED' || l.status === 'ACTIVE') && Date.parse(l.etd.time) <= Date.now())) && Date.parse(l.etd.time) > pi - 6 * 3600000), r.callsign, depOf(r), r.arr);
 }
 const withSwim = (x, w) => ({...x, res: {...(x.res || { checked: Date.now(), found: false, program: 'Unknown', aptName: x.arr, gdpSrc: 'aadc' }), swim: w}});
 // Runs with every refresh: stops the timer of flights that have left, without waiting for the FAA AADC to show it.
@@ -1529,9 +1567,9 @@ function drawRecent(){
     let dep = r.manual ? '<span class="small">manual · no FAA data</span>' : '<span class="small">—</span>';
     if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
-      dep = `${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
-        ${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${isCta(res) ? `<br><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}`;
+      dep = `<div class="dp">${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
+        ${compact ? '' : '<i class="brk"></i>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
+        ${isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
     }
     // Show the regular flight number; a stub-amended / re-filed callsign (UAL123L) goes small underneath.
     const act = (res && res.found && res.acid) || r.callsign, shown = fltCore(r.callsign) || r.callsign;
@@ -1659,7 +1697,7 @@ function evaluateAlert(prev, next){
   const x = next.res;
   // Missing from the feed, cancelled, or departed: not an alert.
   if(!x || !x.found || x.cancelled) return keep;
-  if(x.etdType === 'A') return {...next, base: null, baseK: null};
+  if(isGone(x)) return {...next, base: null, baseK: null};
   const label = `${next.callsign} ${depOf(next)}→${next.arr}`;
   const tag = 'edct-' + keyOf(next);
   const hm = ms => fmtHM(new Date(ms));
@@ -1704,8 +1742,10 @@ function evaluatePtime(prev, out){
   for(const f of ['ptime', 'pAt', 'pAtV', 'pNotified']){ if(src[f] !== undefined) merged[f] = src[f]; else delete merged[f]; }
   return merged;
 }
-function evaluateChange(prev, next){
-  const out = evaluatePtime(prev, evaluateAlert(prev, next));
+function evaluateChange(prev0, next){
+  // On the shared list, but never checked by this page: same as just added, so no alert.
+  const prev = prev0 && !prev0.res && !prev0.err && !prev0.manual && prev0.base === undefined ? null : prev0;
+  const out = evaluatePtime(prev0, evaluateAlert(prev, next));
   const ack = prev && prev.ack !== undefined ? prev.ack : edctOf(prev);
   const now = edctOf(out);
   if(out.err) return {...out, ack};
@@ -1719,7 +1759,7 @@ function changeInfo(r){
   if(r.ack == null) return { chip: 'NEW EDCT', title: 'EDCT newly issued. Click to acknowledge.' };
   const d = now - r.ack, m = Math.round(Math.abs(d) / 60000);
   const amt = m >= 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min`;
-  return { chip: `${d > 0 ? '▲ +' : '▼ −'}${amt} · was ${fmtZ(new Date(r.ack))}`, title: `EDCT moved ${d > 0 ? 'later' : 'earlier'} by ${amt}. Click to acknowledge.` };
+  return { chip: `${d > 0 ? '▲ +' : '▼ −'}${amt} · was ${new Date(now).toISOString().slice(0, 10) === new Date(r.ack).toISOString().slice(0, 10) ? hhmmZ(new Date(r.ack)) : fmtZ(new Date(r.ack))}`, title: `EDCT moved ${d > 0 ? 'later' : 'earlier'} by ${amt}. Click to acknowledge.` };
 }
 function acknowledge(k){
   putRecent(getRecent().map(r => keyOf(r) === k ? {...r, ack: edctOf(r)} : r));
@@ -1811,7 +1851,8 @@ async function refreshAll(){
     putRecent(current.map(c => {
       let u = updated.find(x => sameQ(x, c)); if(!u) return c;
       if(u.err) u = {...c, err: u.err};             // failed: keep what the list holds now (it may have changed meanwhile)
-      else if(u.res && c.res && c.res.swim && c.res.swim.etdType === 'A' && c.res.swim.etd > Date.now() - 20 * 3600000 && pInst(c) != null && hasLeft({...c, res: {swim: c.res.swim}})) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
+      else if(u.res && !u.res.found && isGone(c.res) && c.res.found && c.res.etd > Date.now() - 20 * 3600000) u = {...c, err: undefined, res: {...c.res, checked: Date.now()}};   // landed and dropped by the FAA: still departed
+      else if(u.res && c.res && isGone(c.res.swim) && c.res.swim.etd > Date.now() - 20 * 3600000 && pInst(c) != null && hasLeft({...c, res: {swim: c.res.swim}})) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
       try{ return evaluateChange(c, u); }catch(e){ console.error('evaluateChange failed', e); return u; }
     }));
   }catch(e){ console.error('refreshAll failed', e); }
@@ -1882,7 +1923,7 @@ function ctlPrograms(fresh){
   const base = relayUrl(); if(!base) return Promise.resolve(null);
   const get = async path => {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
-    try{ const r = await fetch(base.replace(/\/$/, '') + path, { cache: 'no-store', signal: ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    try{ const r = await fetch(base.replace(/\/$/, '') + path, { cache: path === '/advisories' ? 'no-cache' : 'no-store', signal: ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
     finally{ clearTimeout(to); }
   };
   const p = Promise.all([get('/advisories'), get('/health')]).then(([adv, h]) => {
@@ -4265,7 +4306,7 @@ async function advFetch(){
   if(!base){ advErr = 'Turn on Use FAA Data Relay (Source box) to see advisories.'; return false; }
   try{
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
-    const r = await fetch(base + '/advisories', { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to));
+    const r = await fetch(base + '/advisories', { cache: 'no-cache', signal: ac.signal }).finally(() => clearTimeout(to));
     if(r.status === 404) throw new Error('FAA Data Relay needs the update with /advisories');
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const list = await r.json();
@@ -4312,11 +4353,32 @@ function advNotifyNew(fresh, list){
 // Which advisories are open survives the automatic redraws. In the pop-out the newest one is always open unless you close it.
 const advShown = () => ADV_POP || $('advDlg').open, advOpened = new Set(), advShut = new Set();
 let advHtml = null;
-const advCut = a => { const n = String(a.text || '').length; return n >= 1990 && n <= 2000; };   // the relay keeps the first 2,000 characters
 function advSeenNow(d){ if(d.open && d.classList.contains('unread') && (!ADV_POP || document.hasFocus())){ d.classList.remove('unread'); advMarkRead([d.dataset.k]); } }
+// Types to show: the same checkboxes as "Notify me about", in a row under the search bar. Not saved: opens with every type.
+const advShowKinds = [...document.querySelectorAll('#advWhat [data-nk]')].map(b => b.dataset.nk);
+let advShowSet = new Set(advShowKinds);
+{ const box = $('advWhat').cloneNode(true); box.id = 'advShow'; box.hidden = true; box.setAttribute('aria-label', 'Show these types');
+  box.querySelector('.muted').textContent = 'Show:'; box.querySelector('.no').remove(); box.querySelector('.advAllBox input').removeAttribute('id'); box.querySelector('.advAllBox input').dataset.all = '1';
+  $('advWhat').parentNode.querySelector('.row2').after(box); }
+const advShowName = k => ({ GDP: $('advWhat').querySelector('.akBoth') ? 'GDP / GS' : 'GDP', RR: 'Reroute', OPS: 'Ops plan', VOL: 'Volcanic', other: 'Other' })[k] || k;
+function advShowDraw(){
+  const n = advShowSet.size, all = n === advShowKinds.length;
+  $('advShow').querySelectorAll('[data-nk]').forEach(b => { b.checked = advShowSet.has(b.dataset.nk); });
+  const a = $('advShow').querySelector('[data-all]'); a.checked = all; a.indeterminate = n > 0 && !all;
+  $('advKindBtn').textContent = (all ? 'All types' : !n ? 'No types' : n <= 2 ? advShowKinds.filter(k => advShowSet.has(k)).map(advShowName).join(', ') : `${n} types`) + ($('advShow').hidden ? ' ▾' : ' ▴');
+  $('advKindBtn').setAttribute('aria-expanded', String(!$('advShow').hidden)); $('advKindBtn').classList.toggle('on', !all);
+}
+$('advKindBtn').onclick = () => { $('advShow').hidden = !$('advShow').hidden; advShowDraw(); };
+$('advShow').onchange = e => {
+  if(e.target.dataset.all) advShowSet = new Set(e.target.checked ? advShowKinds : []);
+  else advShowSet[e.target.checked ? 'add' : 'delete'](e.target.dataset.nk);
+  advShowDraw(); advRender();
+};
+advShowDraw();
 function advRender(openKey){
-  const q = $('advQ').value.trim().toUpperCase(), k = $('advKind').value;
-  let l = advAll.filter(a => (!k || advGroup(a) === k)
+  { const o = openKey && advAll.find(a => advKey(a) === openKey); if(o && !advShowSet.has(advGroup(o))){ advShowSet = new Set(advShowKinds); advShowDraw(); } }   // opened from a notification: never filtered out
+  const q = $('advQ').value.trim().toUpperCase(), k = advShowSet.size < advShowKinds.length;
+  let l = advAll.filter(a => (!k || advShowSet.has(advGroup(a)))
     && (!q || (a.title + ' ' + a.text + ' ' + a.number).toUpperCase().includes(q)));
   if(ADV_POP || !$('advOld').checked) l = [...l].reverse();
   if(openKey){ advOpened.add(openKey); advShut.delete(openKey); }
@@ -4328,7 +4390,7 @@ function advRender(openKey){
     return (n === 0 ? 'Today · ' : n === 1 ? 'Yesterday · ' : '') + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getUTCDay()] + ' ' + d.slice(5) + ' (Zulu)'; };
   let day = '';
   const dayLine = a => { const d = String(a.sent || '').slice(0, 10); if(!/^\d{4}-\d\d-\d\d$/.test(d) || d === day) return ''; day = d; return `<div class="advday" role="separator"><span>${esc(dayName(d))}</span></div>`; };
-  const html = l.length ? l.map(a => { const kd = advKindOf(a); return dayLine(a) + `<details class="adv${advCnx(a) ? ' cnx' : advLive(a) ? ' gdp' : ''}${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${isOpen(advKey(a)) ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, '')).replace(/\b(CNX|CNL|CANCEL\w*)\b/i, '<b class="cx">$1</b>')}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'VOL' ? 'VOLCANIC' : kd === 'OPS' ? 'OPS PLAN' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre>${advCut(a) ? '<div class="advcut muted">Text cut off at 2,000 characters. Full text: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a></div>' : ''}</details>`; }).join('')
+  const html = l.length ? l.map(a => { const kd = advKindOf(a); return dayLine(a) + `<details class="adv${advCnx(a) ? ' cnx' : advLive(a) ? ' gdp' : ''}${advUnread(a) ? ' unread' : ''}" data-k="${esc(advKey(a))}"${isOpen(advKey(a)) ? ' open' : ''}><summary><span class="an">${esc(a.number)} · ${esc(tm(a.sent))}</span><span class="at">${esc(a.title.replace(/^ATCSCC ADVZY \d+\s*/, '')).replace(/\b(CNX|CNL|CANCEL\w*)\b/i, '<b class="cx">$1</b>')}</span><span class="ak ak-${esc(kd)}">${esc(kd === 'RR' ? 'REROUTE' : kd === 'VOL' ? 'VOLCANIC' : kd === 'OPS' ? 'OPS PLAN' : kd === 'other' ? 'OTHER' : kd)}</span></summary><pre>${esc(a.text || '')}${a.start || a.end ? `\n\nValid ${esc(tm(a.start))} – ${esc(tm(a.end))}` : ''}</pre></details>`; }).join('')
     : `<div class="small">${advErr ? '' : advAll.length ? 'No advisory matches.' : 'No advisories in the last 24 hours yet (the FAA Data Relay keeps them from when it started).'}</div>`;
   // Nothing new: leave the list alone, so selected text and the scroll position stay.
   if(html !== advHtml || !$('advList').firstChild){
@@ -4342,7 +4404,7 @@ function advRender(openKey){
   $('advList').querySelectorAll('details.adv').forEach(advSeenNow);
   if(openKey){ const el = [...$('advList').querySelectorAll('details.adv')].find(d => d.dataset.k === openKey); if(el){ el.open = true; el.scrollIntoView({ block: 'nearest' }); } }
   // With the search bar hidden, a filter or a relay problem still shows.
-  { const f = [k && $('advKind').selectedOptions[0].textContent, q && `"${q}"`].filter(Boolean).join(' · ');
+  { const f = [k && (advShowKinds.filter(x => advShowSet.has(x)).map(advShowName).join(', ') || 'no types'), q && `"${q}"`].filter(Boolean).join(' · ');
     $('advNote').innerHTML = advErr ? `<b class="no">${esc(advErr)}</b>` : f ? 'Only showing: ' + esc(f) : ''; $('advNote').hidden = !$('advNote').innerHTML || !document.body.classList.contains('pop-lean'); }
   advBadge();
   // New advisories flash once, the first time they are on screen with the window open.
@@ -4363,7 +4425,6 @@ $('advClose').onclick = () => { $('advDlg').close(); advSchedule(); };
 $('advDlg').addEventListener('click', e => { if(e.target === $('advDlg')){ $('advDlg').close(); advSchedule(); } });
 $('advQ').addEventListener('input', () => advRender());
 $('advRef').onclick = async () => { const b = $('advRef'); b.disabled = true; $('advMeta').textContent = 'Checking…'; await advFetch(); advRender(); b.disabled = false; advSchedule(); };
-$('advKind').onchange = () => advRender();
 $('advMarkAll').onclick = () => { advMarkRead(advAll.map(advKey)); advRender(); };
 const advHlDraw = () => { const on = advSet().hl === true; $('advHl').checked = on; $('advList').classList.toggle('nohl', !on); };
 $('advHl').onchange = () => { advSave({ hl: $('advHl').checked }); advHlDraw(); };
@@ -4395,7 +4456,7 @@ $('advNotify').onchange = async () => {
   // Pop-out: the same window contents, on a page of their own.
   $('advPop').onclick = e => {
     const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('adv', 'pop');
-    if($('advKind').value) u.searchParams.set('type', $('advKind').value);
+    if(advShowSet.size && advShowSet.size < advShowKinds.length) u.searchParams.set('type', [...advShowSet].join(','));
     if($('advQ').value.trim()) u.searchParams.set('q', $('advQ').value.trim());
     e && (e.ctrlKey || e.metaKey) ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_adv', 'width=640,height=720');
   };
@@ -4409,7 +4470,7 @@ $('advNotify').onchange = async () => {
   if(ADV_POP){
     const q = new URLSearchParams(location.search);
     $('advPage').appendChild($('advDlg').firstElementChild); document.body.classList.add('adv-only');
-    $('advKind').value = q.get('type') || ''; if($('advKind').selectedIndex < 0) $('advKind').value = '';
+    { const t = (q.get('type') || '').split(',').filter(k => advShowKinds.includes(k)); if(t.length){ advShowSet = new Set(t); } advShowDraw(); }
     $('advQ').value = q.get('q') || '';
     addEventListener('focus', () => $('advList').querySelectorAll('details.adv').forEach(advSeenNow));   // an advisory that came while you were away counts as read once you are back
     setTimeout(() => { advOpen(); advSchedule(); }, 0);
