@@ -4,8 +4,8 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.7.8** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.7.8 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Main** | **2.7.10** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Beta** | **2.7.10 beta** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 All pages share one version number. A page that has not had the latest update yet keeps its older number.
 
@@ -18,6 +18,10 @@ All pages share one version number. A page that has not had the latest update ye
 **Test** mixes FAA SWIM and FAA AADC times: the newest wins.
 
 ## Recent changes in main
+
+### v2.7.10 (2026-12-30)
+- Advisories: the type filter is a drop-down again.
+- Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.
 
 ### v2.7.8 (2026-12-30)
 - Advisories: Pop up new ones opens a small window with just the latest advisory whenever a new one comes in, and replaces the one before it. Your browser has to allow pop-ups for this site: ticking the box checks that.
@@ -35,10 +39,6 @@ All pages share one version number. A page that has not had the latest update ye
 - Fixed: a release no longer alerts after the flight has left, when FAA SWIM already shows it airborne.
 - Advisories use much less data (needs the relay update).
 - Fixed: a flight that departed stays on the list as departed instead of changing to Not found after it lands.
-
-### v2.7.3 (2026-12-30)
-- Quick select: the airline box is now a search. Type an airline, a flight number or both (UAL, 1234, UA12) and matches show as you type. Click one to add it, or press Enter when only one is left.
-- Quick select: flights are in flight number order.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the FAA Data Relay), FAA SWIM via FAA Data Relay. For reference only, not for operational use. This README is updated with each version.</sub>

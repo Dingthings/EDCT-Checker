@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.8">
+<meta name="app-version" content="2.7.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -149,12 +149,12 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
 .adv .at{flex:1;font-size:13px}
-.adv .ak,:is(#advWhat,#advShow) .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.adv .ak,#advWhat .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .ak-GDP{background:color-mix(in srgb,#eab308 34%,transparent)}
 .akBoth{background:linear-gradient(100deg,color-mix(in srgb,#eab308 34%,transparent) 50%,color-mix(in srgb,#f43f6e 32%,transparent) 62%)}.ak-GS{background:color-mix(in srgb,#f43f6e 32%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
-:is(#advWhat,#advShow) .ak{color:var(--fg);padding:2px 7px}:is(#advWhat,#advShow) label{cursor:pointer}:is(#advWhat,#advShow) input:not(:checked)~.ak{opacity:.5}
-.adv .ak-OPS,:is(#advWhat,#advShow) .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
+#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)~.ak{opacity:.5}
+.adv .ak-OPS,#advWhat .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
 .ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
@@ -326,7 +326,6 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 #recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
 #recent .dp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#recent .dp>*{white-space:nowrap}#recent .dp .chg,#recent .dp .lt{margin:0}#recent.compact .dp .lt{margin:0!important}#recent .dp .brk{flex-basis:100%;height:0}
 @media (max-width:480px){.recent thead{display:none}#recent tr.row{display:grid;grid-template-columns:32px auto 1fr 34px}#recent tr.row td{border-bottom:0;padding:6px 5px}#recent tr.row{border-bottom:1px solid var(--line)}#recent tr.row td:nth-child(1){grid-area:1/1/3/2}#recent tr.row td:nth-child(2){grid-area:1/2/2/3}#recent tr.row td:nth-child(3){grid-area:1/3/2/4}#recent tr.row td:nth-child(4){grid-area:2/2/3/5;padding-top:0}#recent tr.row td:nth-child(6){grid-area:1/4/2/5;text-align:right}}
-#advKindBtn{white-space:nowrap}#advKindBtn.on{border-color:var(--pri);color:var(--pri)}
 #recent.compact td{padding:5px 6px;vertical-align:middle}
 #recent.compact .handle{padding:4px 6px;font-size:16px}
 #recent.compact .cs{font-size:15px;min-width:4.4em;display:inline-block}
@@ -508,12 +507,12 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0"><span id="advTtl">Advisories</span> <span class="refonly">⚠️ For reference only</span></h2><span class="popBtns advPopOnly"><button class="btn" id="advAllBtn" type="button" style="width:auto" hidden>All</button><button class="btn popLean" type="button" style="width:auto">🔍</button><button class="btn" id="advTheme" type="button" style="width:auto">◐</button></span><button class="x" id="advClose" type="button" title="Close">×</button></div>
   <div class="small" id="advNote" hidden></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><button class="btn" id="advKindBtn" type="button" aria-expanded="false" title="Choose which types to show" style="width:auto">All types ▾</button></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto" aria-label="Show these types"><option value="">All types</option><option value="GDP">GDP / GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="OPS">Ops plan</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label id="advOldL"><input id="advOld" type="checkbox"> Oldest first</label>
     <label title="Green: cancelled. Orange: GDP or ground stop."><input id="advHl" type="checkbox"> Highlight</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
-    <label title="Opens a small window with just the newest advisory, and replaces the one before it"><input id="advAuto" type="checkbox"> 🪟 Pop up new ones</label>
+    <label title="Opens a small window with just the newest advisory, and replaces the one before it"><input id="advAuto" type="checkbox"> 🪟 Pop up new ones</label><button class="nLink" id="advNow" type="button" title="Open the latest advisory in its window now" hidden>Show now</button>
     <span class="small muted" id="advMeta"></span>
   </div>
   <div class="advAutoMsg small" id="advAutoMsg" role="status" hidden></div>
@@ -628,7 +627,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.8';
+const APP_VERSION = '2.7.10';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -638,6 +637,7 @@ const SWIM_ONLY = APP_CHANNEL !== 'test';
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.10', date: '2026-12-30', notes: [ 'Advisories: the type filter is a drop-down again.', 'Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.', 'Beta: when FAA SWIM has no current departure time and only an old CTD (over 45 min), the flight now says No current time in SWIM instead of showing the old CTD as its EDCT. The old CTD is in small print, and it does not cause alerts.' ] },
   { v: '2.7.8', date: '2026-12-30', notes: [ 'Advisories: Pop up new ones opens a small window with just the latest advisory whenever a new one comes in, and replaces the one before it. Your browser has to allow pop-ups for this site: ticking the box checks that.' ] },
   { v: '2.7.7', date: '2026-12-30', notes: [ 'D-ATIS and Tower Hours pop-outs open with the search box showing. 🔍 hides it, and your choice is remembered.', 'Beta shows the CTD (the EDCT from the FAA program list) and when it was issued, instead of the CTA. The CTA is still in Details.', 'Beta: a flight keeps its latest FAA SWIM time when the FAA Data Relay restarts, instead of going back to the original CTD.' ] },
   { v: '2.7.6', date: '2026-12-30', notes: [ 'Clear split: main shows FAA AADC times only, beta shows FAA SWIM times only, and test mixes both.', 'Main, beta and test no longer mix up their results: each page keeps its own times and alerts. The flight list, order and p-times are still shared, and a change on one open page now shows on the others.', 'Flight rows wrap neatly in a narrow window.', 'Advisories: the type filter is now checkboxes, so you can show several types at once.', 'Fixed: no more "ETD control removed" alert when a flight from another country takes off.', 'Fixed: a release no longer alerts after the flight has left, when FAA SWIM already shows it airborne.', 'Advisories use much less data (needs the relay update).', 'Fixed: a flight that landed no longer changes to the next day\'s flight.' ] },
@@ -1066,16 +1066,17 @@ function newest(x, w){
 async function checkSwim(q, fresh, quick){
   const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
   if(!legs) throw new Error(relayUrl() ? 'The FAA Data Relay is not answering. Beta gets all flight times from it' : 'Turn on Use FAA Data Relay (Source box). Beta gets all flight times from it');
-  let w = swimPick(legs, q.callsign, q.dep, q.arr), ctl = null; const gdp = nasOk && isGdp(q.arr, '');
+  let w = swimPick(legs, q.callsign, q.dep, q.arr), ctl = null, only = false; const gdp = nasOk && isGdp(q.arr, '');
   const e = w && w.edct && !w.edct.cancelled ? w.edct : null;   // exempt flights too: FAA AADC also shows them as controlled
   if(e && !w.left && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element))){
     ctl = e; const rep = Date.parse(e.report), ctd = Date.parse(e.ctd), cta = Date.parse(e.cta);
+    only = !w.etd && !!ctd && Date.now() - rep > 45 * 60000;      // nothing but an old program list: EDCTs move, so this one is probably out of date
     if(ctd && rep && (!w.etd || (w.etdAt && rep > w.etdAt))) w = { ...w, etd: ctd, etdType: 'P', eta: (toLid(e.element) === q.arr && cta) || w.eta, etaType: w.etaType || 'E', etdAt: rep };
   }
   // After a relay restart SWIM's latest time is gone for up to an hour and only the original list is left: keep the newer time shown before.
   const old = (getRecent().find(x => sameQ(x, q)) || {}).res;
   if(w && !w.left && old && old.src === 'SWIM' && old.found && old.timeAt > (w.etdAt || 0) && (!w.t || Math.abs(old.etd - w.t) < 12 * 3600000)) return { ...old, checked: Date.now(), ctl: swimRes(q, w, ctl, gdp).ctl, program: gdp ? 'GDP' : 'No GDP', gdp };
-  if(w && w.etd) return swimRes(q, w, ctl, gdp);
+  if(w && w.etd) return { ...swimRes(q, w, ctl, gdp), oldCtd: only };
   return quick ? null : { checked: Date.now(), src: 'SWIM', stale: false, dataTime: 0, program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, noTime: !!w };
 }
 // quick = relay only (every minute): returns null when there is nothing newer to show.
@@ -1145,6 +1146,7 @@ const depOf = r => r.dep || (r.res && (r.res.origin || (r.res.swim && r.res.swim
 // Controlled departure time (EDCT) of a flight: tagged C by the FAA, or the departure of a flight whose arrival slot (CTA) is controlled.
 function ctlOf(r){
   const x = r && r.res; if(!x || !x.found || !x.etd) return null;
+  if(x.oldCtd) return null;
   if(x.etdType === 'C' || isCta(x)) return { k: 'ETD', t: x.etd };
   return null;
 }
@@ -1201,17 +1203,18 @@ function renderDetail(q, res){
   const depZone = tzOf(res.origin), arrZone = tzOf(res.dest);
   let banner;
   if(res.cancelled) banner = '<div class="banner b-bad">Flight shows cancelled</div>';
+  else if(res.oldCtd) banner = `<div class="banner b-warn">⚠️ No current time in FAA SWIM. <span style="font-weight:400">The CTD of ${hhmmZ(new Date(res.etd))} was issued at ${hhmmZ(new Date(res.ctl.report))} and is probably out of date. Check the main page.</span></div>`;
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
   else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
-  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">Newest FAA SWIM departure time. The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">${res.oldCtd ? "" : "Newest FAA SWIM departure time. "}The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
       <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(res.acid)}</span>${res.major && res.major !== res.acid.slice(0,3) ? ` <span class="small">for ${esc(res.major)}</span>`:''}</td></tr>
       <tr><td>Aircraft · route</td><td>${res.type ? esc(res.type) + ' · ' : ''}${esc(res.origin)} → ${esc(res.dest)} ${res.center ? `<span class="small">(dep. center ${esc(res.center)})</span>` : ''}</td></tr>
-      ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
-      ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
+      ${res.oldCtd ? '' : timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
+      ${res.oldCtd ? '' : timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
       <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'}${res.swimNew ? `, times from a newer FAA SWIM message (${fmtHM(new Date(res.timeAt))})` : ''} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
@@ -1397,7 +1400,7 @@ async function lookup(q, opts = {}){
     const prev = getRecent().find(x => sameQ(x, q));
     saveRecent(evaluateChange(prev, {callsign:q.callsign, dep:q.dep, arr:q.arr, res}));
     if(opts.show !== false) renderDetail(q, res);
-    const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
+    const t = res.found ? (res.oldCtd ? ' no current time in SWIM' : (res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
     done(res.found || res.stale || !!res.swim, (res.swim ? swimLine(q, res) : res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`) + also);
   }catch(e){
     if(gen !== clrGen){ done(false, `${q.callsign}: list cleared`); return; }
@@ -1578,6 +1581,7 @@ function statusPill(r){
   if(res.noTime) return '<span class="pill p-none" title="FAA SWIM has this flight but no departure time for it yet">No time yet</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
+  if(res.oldCtd) return '<span class="pill p-none" title="In a program, but FAA SWIM has no current time">EDCT ?</span>';
   if(isGone(res) && res.etdType !== 'A') return '<span class="pill p-none" title="Airborne. The FAA has not sent an actual departure time (it often does not for flights from other countries)">Departed</span>';
   if(res.etdType === 'C' || isCta(res)) return '<span class="pill p-edct">EDCT</span>';
   if(false) return '<span class="pill p-cta" title="Arrival is controlled by an ATC program (CTA). The FAA feed tags the arrival, not the departure, as controlled; the departure time shown is the controlled time.">CTA</span>';
@@ -1717,11 +1721,12 @@ function drawRecent(){
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
     const ci = changeInfo(r);
     let dep = r.manual ? '<span class="small">manual · no FAA data</span>' : '<span class="small">—</span>';
-    if(res && res.found && res.etd){
+    if(res && res.found && res.oldCtd) dep = `<div class="dp"><b class="no" title="FAA SWIM has sent no current time for this flight. EDCTs often move, so the old CTD is probably wrong.">⚠️ No current time in SWIM</b><i class="brk"></i><span class="small">Old CTD ${hhmmZ(new Date(res.etd))} · issued ${hhmmZ(new Date(res.ctl.report))} · check main</span></div>`;
+    else if(res && res.found && res.etd){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `<div class="dp">${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<i class="brk"></i>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${SWIM_ONLY ? (res.ctl && res.ctl.ctd && !isGone(res) ? `<i class="brk"></i><span class="small" title="Controlled time of departure (EDCT) in the FAA program list. The big time above is the newest one in FAA SWIM.">CTD ${hhmmZ(new Date(res.ctl.ctd))} · issued ${hhmmZ(new Date(res.ctl.report))}</span>${Math.abs(res.etd - res.ctl.ctd) < 60000 && Date.now() - res.ctl.report > 45 * 60000 ? `<i class="brk"></i><span class="small no" title="FAA SWIM has sent no newer time for this flight, or the FAA Data Relay was restarted. The EDCT may have changed since.">⚠️ No newer time in SWIM</span>` : ''}` : '') : isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
+        ${SWIM_ONLY ? (res.ctl && res.ctl.ctd && !isGone(res) ? `<i class="brk"></i><span class="small" title="Controlled time of departure (EDCT) in the FAA program list. The big time above is the newest one in FAA SWIM.">CTD ${hhmmZ(new Date(res.ctl.ctd))} · issued ${hhmmZ(new Date(res.ctl.report))}</span>` : '') : isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
     }
     else if(res && res.swim && res.swim.etd){
       dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
@@ -1851,7 +1856,7 @@ function evaluateAlert(prev, next){
   if(next.err) return keep;
   const x = next.res;
   // Missing from the feed, cancelled, or departed: not an alert.
-  if(!x || !x.found || x.cancelled) return keep;
+  if(!x || !x.found || x.cancelled || x.oldCtd) return keep;
   if(isGone(x)) return {...next, base: null, baseK: null};
   const label = `${next.callsign} ${depOf(next)}→${next.arr}`;
   const tag = 'edct-' + keyOf(next);
@@ -1899,11 +1904,11 @@ function evaluatePtime(prev, out){
 }
 function evaluateChange(prev0, next){
   // On the shared list, but never checked by this page: same as just added, so no alert.
-  const prev = prev0 && !prev0.res && !prev0.err && !prev0.manual && prev0.base === undefined ? null : prev0;
+  const prev = prev0 && ((!prev0.res && !prev0.err && !prev0.manual && prev0.base === undefined) || (prev0.res && prev0.res.oldCtd && prev0.base == null)) ? null : prev0;   // the second: only an old CTD so far, so the first real time is not news
   const out = evaluatePtime(prev0, evaluateAlert(prev, next));
   const ack = prev && prev.ack !== undefined ? prev.ack : edctOf(prev);
   const now = edctOf(out);
-  if(out.err) return {...out, ack};
+  if(out.err || (out.res && out.res.oldCtd)) return {...out, ack};
   if(now == null) return {...out, ack: null};
   if(!prev) return {...out, ack: now};
   return {...out, ack};
@@ -4513,26 +4518,12 @@ function advNotifyNew(fresh, list){
 const advShown = () => ADV_POP || $('advDlg').open, advOpened = new Set(), advShut = new Set();
 let advHtml = null;
 function advSeenNow(d){ if(d.open && d.classList.contains('unread') && (!ADV_POP || document.hasFocus())){ d.classList.remove('unread'); advMarkRead([d.dataset.k]); } }
-// Types to show: the same checkboxes as "Notify me about", in a row under the search bar. Not saved: opens with every type.
+// Types to show, from the drop-down. Not saved: opens with every type.
 const advShowKinds = [...document.querySelectorAll('#advWhat [data-nk]')].map(b => b.dataset.nk);
 let advShowSet = new Set(advShowKinds);
-{ const box = $('advWhat').cloneNode(true); box.id = 'advShow'; box.hidden = true; box.setAttribute('aria-label', 'Show these types');
-  box.querySelector('.muted').textContent = 'Show:'; box.querySelector('.no').remove(); box.querySelector('.advAllBox input').removeAttribute('id'); box.querySelector('.advAllBox input').dataset.all = '1';
-  $('advWhat').parentNode.querySelector('.row2').after(box); }
-const advShowName = k => ({ GDP: $('advWhat').querySelector('.akBoth') ? 'GDP / GS' : 'GDP', RR: 'Reroute', OPS: 'Ops plan', VOL: 'Volcanic', other: 'Other' })[k] || k;
-function advShowDraw(){
-  const n = advShowSet.size, all = n === advShowKinds.length;
-  $('advShow').querySelectorAll('[data-nk]').forEach(b => { b.checked = advShowSet.has(b.dataset.nk); });
-  const a = $('advShow').querySelector('[data-all]'); a.checked = all; a.indeterminate = n > 0 && !all;
-  $('advKindBtn').textContent = (all ? 'All types' : !n ? 'No types' : n <= 2 ? advShowKinds.filter(k => advShowSet.has(k)).map(advShowName).join(', ') : `${n} types`) + ($('advShow').hidden ? ' ▾' : ' ▴');
-  $('advKindBtn').setAttribute('aria-expanded', String(!$('advShow').hidden)); $('advKindBtn').classList.toggle('on', !all);
-}
-$('advKindBtn').onclick = () => { $('advShow').hidden = !$('advShow').hidden; advShowDraw(); };
-$('advShow').onchange = e => {
-  if(e.target.dataset.all) advShowSet = new Set(e.target.checked ? advShowKinds : []);
-  else advShowSet[e.target.checked ? 'add' : 'delete'](e.target.dataset.nk);
-  advShowDraw(); advRender();
-};
+const advShowName = k => ({ GDP: 'GDP / GS', RR: 'Reroute', OPS: 'Ops plan', VOL: 'Volcanic', other: 'Other' })[k] || k;
+function advShowDraw(){ $('advKind').value = advShowSet.size === 1 ? [...advShowSet][0] : ''; }
+$('advKind').onchange = () => { advShowSet = new Set($('advKind').value ? [$('advKind').value] : advShowKinds); advRender(); };
 advShowDraw();
 function advRender(openKey){
   { const o = openKey && advAll.find(a => advKey(a) === openKey); if(o && !advShowSet.has(advGroup(o))){ advShowSet = new Set(advShowKinds); advShowDraw(); } }   // opened from a notification: never filtered out
@@ -4575,17 +4566,16 @@ function advRender(openKey){
 const ADVWIN_KEY = 'edct_advwin';
 let advCh = null; try{ advCh = new BroadcastChannel('edct_adv_latest'); }catch{}
 function advWinSave(){ try{ if(outerWidth > 100) localStorage.setItem(ADVWIN_KEY, JSON.stringify({ x: screenX, y: screenY, w: innerWidth, h: innerHeight })); }catch{} }
-async function advPopLatest(more){
-  if(advCh) advCh.postMessage('close');              // the one before it closes, so the new one comes up in front
-  await new Promise(r => setTimeout(r, 300));
+async function advPopLatest(more, byClick){
   let g = {}; try{ g = JSON.parse(localStorage.getItem(ADVWIN_KEY) || '{}'); }catch{}
-  const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('adv', 'latest'); if(more > 0) u.searchParams.set('more', more);
-  let w = null; try{ w = window.open(u.toString(), 'edct_adv_' + Date.now(), `width=${g.w || 560},height=${g.h || 420}` + (g.x != null ? `,left=${g.x},top=${g.y}` : '')); }catch{}
-  advSave({ autoBlocked: !w }); advAutoDraw(); return !!w;
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7), u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('adv', 'latest'); u.searchParams.set('id', id); if(more > 0) u.searchParams.set('more', more);
+  let w = null; try{ w = window.open(u.toString(), 'edct_adv_' + id, `width=${g.w || 560},height=${g.h || 420}` + (g.x != null ? `,left=${g.x},top=${g.y}` : '')); }catch{}
+  if(w && advCh) advCh.postMessage('close ' + id);   // the one before it closes; if the browser blocked this one, the old window stays and updates itself
+  if(!byClick) advSave({ autoBlocked: !w }); advAutoDraw(); return !!w;
 }
 let advAutoNote = '';
 function advAutoDraw(){
-  const st = advSet(); $('advAuto').checked = !!st.auto;
+  const st = advSet(); $('advAuto').checked = !!st.auto; $('advNow').hidden = !st.auto;
   const t = !st.auto ? '' : advAutoNote || (st.autoBlocked ? '⚠️ <b>Your browser blocked the window.</b> Click the pop-up icon at the right end of the address bar and choose <b>Always allow pop-ups</b> for this site. Then <button class="nLink" type="button" data-try="1">try again</button>.' : '');
   $('advAutoMsg').hidden = !t; if($('advAutoMsg').dataset.t !== t){ $('advAutoMsg').innerHTML = t; $('advAutoMsg').dataset.t = t; }
 }
@@ -4593,7 +4583,7 @@ function advAutoDraw(){
 let advTryGen = 0;
 async function advAutoTry(){
   const gen = ++advTryGen;
-  advAutoNote = 'Checking that your browser allows it: a window with the latest advisory should open in a few seconds. Do not click until then.'; advAutoDraw();
+  advAutoNote = 'Checking that your browser allows it: in a few seconds the window should open again by itself. Do not click until then.'; advAutoDraw();
   await new Promise(r => setTimeout(r, 1000));
   for(let i = 0; i < 60 && (navigator.userActivation ? navigator.userActivation.isActive : i < 6); i++) await new Promise(r => setTimeout(r, 1000));
   if(gen !== advTryGen || !advSet().auto) return;
@@ -4622,8 +4612,9 @@ addEventListener('storage', e => { if(e.key === ADV_KEY) advHlDraw(); });
 advHlDraw();
 $('advAuto').onchange = () => {
   advTryGen++; advAutoNote = ''; advSave({ auto: $('advAuto').checked, autoBlocked: false }); advAutoDraw(); advWhatDraw(); advSchedule();
-  if($('advAuto').checked) advAutoTry(); else if(advCh) advCh.postMessage('close');
+  if($('advAuto').checked){ advPopLatest(0, true); advAutoTry(); } else if(advCh) advCh.postMessage('close');
 };
+$('advNow').onclick = () => advPopLatest(0, true);
 $('advAutoMsg').onclick = e => { if(e.target.dataset.try) advAutoTry(); };
 addEventListener('storage', e => { if(e.key === ADV_KEY){ advAutoDraw(); advWhatDraw(); } });
 advAutoDraw();
@@ -4672,10 +4663,11 @@ $('advNotify').onchange = async () => {
       document.body.classList.add('adv-one'); const n = +q.get('more') || 0;
       $('advTtl').textContent = 'Latest advisory'; $('advAllBtn').hidden = false; $('advAllBtn').textContent = n ? `All (+${n} new)` : 'All';
       $('advAllBtn').onclick = () => { const u = new URL(location.href); u.search = ''; u.searchParams.set('adv', 'pop'); window.open(u.toString(), 'edct_adv', 'width=640,height=720'); };
-      if(advCh) advCh.onmessage = e => { if(e.data === 'close'){ advWinSave(); window.close(); } };
+      if(advCh) advCh.onmessage = e => { const m = /^close ?(.*)$/.exec(e.data); if(m && (!m[1] || m[1] > (q.get('id') || ''))){ advWinSave(); window.close(); } else if(m && m[1] < q.get('id')) advCh.postMessage('close ' + q.get('id')); };
+      if(advCh) advCh.postMessage('close ' + (q.get('id') || ''));   // two pages can open one each at the same moment: only the newest stays
       addEventListener('pagehide', advWinSave); setInterval(advWinSave, 3000);   // reopens where you put it
     }
-    { const t = (q.get('type') || '').split(',').filter(k => advShowKinds.includes(k)); if(t.length){ advShowSet = new Set(t); } advShowDraw(); }
+    { const t = (q.get('type') || '').split(',').filter(k => advShowKinds.includes(k)); if(t.length === 1) advShowSet = new Set(t); advShowDraw(); }
     $('advQ').value = q.get('q') || '';
     addEventListener('focus', () => $('advList').querySelectorAll('details.adv').forEach(advSeenNow));   // an advisory that came while you were away counts as read once you are back
     setTimeout(() => { advOpen(); advSchedule(); }, 0);

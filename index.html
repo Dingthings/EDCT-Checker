@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.8">
+<meta name="app-version" content="2.7.10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -153,12 +153,12 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
 .adv .at{flex:1;font-size:13px}
-.adv .ak,:is(#advWhat,#advShow) .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.adv .ak,#advWhat .ak{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .ak-GDP{background:color-mix(in srgb,#eab308 34%,transparent)}
 .akBoth{background:linear-gradient(100deg,color-mix(in srgb,#eab308 34%,transparent) 50%,color-mix(in srgb,#f43f6e 32%,transparent) 62%)}.ak-GS{background:color-mix(in srgb,#f43f6e 32%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
-:is(#advWhat,#advShow) .ak{color:var(--fg);padding:2px 7px}:is(#advWhat,#advShow) label{cursor:pointer}:is(#advWhat,#advShow) input:not(:checked)+.ak{opacity:.5}
-.adv .ak-OPS,:is(#advWhat,#advShow) .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
+#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
+.adv .ak-OPS,#advWhat .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
 .ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
 .adv pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);white-space:pre-wrap;font-size:12px;font-family:ui-monospace,Consolas,monospace}
@@ -325,7 +325,6 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 #recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
 #recent .dp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#recent .dp>*{white-space:nowrap}#recent .dp .chg,#recent .dp .lt{margin:0}#recent.compact .dp .lt{margin:0!important}#recent .dp .brk{flex-basis:100%;height:0}
 @media (max-width:480px){.recent thead{display:none}#recent tr.row{display:grid;grid-template-columns:32px auto 1fr 34px}#recent tr.row td{border-bottom:0;padding:6px 5px}#recent tr.row{border-bottom:1px solid var(--line)}#recent tr.row td:nth-child(1){grid-area:1/1/3/2}#recent tr.row td:nth-child(2){grid-area:1/2/2/3}#recent tr.row td:nth-child(3){grid-area:1/3/2/4}#recent tr.row td:nth-child(4){grid-area:2/2/3/5;padding-top:0}#recent tr.row td:nth-child(6){grid-area:1/4/2/5;text-align:right}}
-#advKindBtn{white-space:nowrap}#advKindBtn.on{border-color:var(--pri);color:var(--pri)}
 #recent.compact td{padding:5px 6px;vertical-align:middle}
 #recent.compact .handle{padding:4px 6px;font-size:16px}
 #recent.compact .cs{font-size:15px;min-width:4.4em;display:inline-block}
@@ -507,12 +506,12 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 <dialog id="advDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0"><span id="advTtl">Advisories</span> <span class="refonly">⚠️ For reference only</span></h2><span class="popBtns advPopOnly"><button class="btn" id="advAllBtn" type="button" style="width:auto" hidden>All</button><button class="btn popLean" type="button" style="width:auto">🔍</button><button class="btn" id="advTheme" type="button" style="width:auto">◐</button></span><button class="x" id="advClose" type="button" title="Close">×</button></div>
   <div class="small" id="advNote" hidden></div>
-  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><button class="btn" id="advKindBtn" type="button" aria-expanded="false" title="Choose which types to show" style="width:auto">All types ▾</button></div>
+  <div class="row2"><input id="advQ" autocomplete="off" spellcheck="false" placeholder="Search (airport, words, advisory number)" style="flex:1;min-width:0"><button class="btn" id="advRef" type="button" title="Check for new advisories now">↻</button><button class="btn" id="advPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button><button class="btn" id="advMarkAll" type="button" title="Mark every advisory as read" disabled>✓ Mark all read</button><select id="advKind" style="width:auto" aria-label="Show these types"><option value="">All types</option><option value="GDP">GDP / GS</option><option value="AFP">AFP</option><option value="RR">Reroute</option><option value="OPS">Ops plan</option><option value="VOL">Volcanic</option><option value="other">Other</option></select></div>
   <div class="advIn">
     <label id="advOldL"><input id="advOld" type="checkbox"> Oldest first</label>
     <label title="Green: cancelled. Orange: GDP or ground stop."><input id="advHl" type="checkbox"> Highlight</label>
     <label><input id="advNotify" type="checkbox"> 🔔 Notify me</label>
-    <label title="Opens a small window with just the newest advisory, and replaces the one before it"><input id="advAuto" type="checkbox"> 🪟 Pop up new ones</label>
+    <label title="Opens a small window with just the newest advisory, and replaces the one before it"><input id="advAuto" type="checkbox"> 🪟 Pop up new ones</label><button class="nLink" id="advNow" type="button" title="Open the latest advisory in its window now" hidden>Show now</button>
     <span class="small muted" id="advMeta"></span>
   </div>
   <div class="advAutoMsg small" id="advAutoMsg" role="status" hidden></div>
@@ -626,12 +625,13 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.8';
+const APP_VERSION = '2.7.10';
 const APP_CHANNEL = '';   // FAA AADC times only
 const BETA_ONLY = [];
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.10', date: '2026-12-30', notes: [ 'Advisories: the type filter is a drop-down again.', 'Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.' ] },
   { v: '2.7.8', date: '2026-12-30', notes: [ 'Advisories: Pop up new ones opens a small window with just the latest advisory whenever a new one comes in, and replaces the one before it. Your browser has to allow pop-ups for this site: ticking the box checks that.' ] },
   { v: '2.7.7', date: '2026-12-30', notes: [ 'D-ATIS and Tower Hours pop-outs open with the search box showing. 🔍 hides it, and your choice is remembered.', 'Advisories: GDP and GS share one GDP / GS checkbox, in both colors. Each advisory still has its own yellow GDP or pink GS label.' ] },
   { v: '2.7.6', date: '2026-12-30', notes: [ 'Clear split: main shows FAA AADC times only, beta shows FAA SWIM times only, and test mixes both.', 'Main, beta and test no longer mix up their results: each page keeps its own times and alerts. The flight list, order and p-times are still shared, and a change on one open page now shows on the others.', 'Flight rows wrap neatly in a narrow window.', 'Advisories: the type filter is now checkboxes, so you can show several types at once.', 'Fixed: no more "ETD control removed" alert when a flight from another country takes off.', 'Fixed: a release no longer alerts after the flight has left, when FAA SWIM already shows it airborne.', 'Advisories use much less data (needs the relay update).', 'Fixed: a flight that departed stays on the list as departed instead of changing to Not found after it lands.' ] },
@@ -4367,26 +4367,12 @@ function advNotifyNew(fresh, list){
 const advShown = () => ADV_POP || $('advDlg').open, advOpened = new Set(), advShut = new Set();
 let advHtml = null;
 function advSeenNow(d){ if(d.open && d.classList.contains('unread') && (!ADV_POP || document.hasFocus())){ d.classList.remove('unread'); advMarkRead([d.dataset.k]); } }
-// Types to show: the same checkboxes as "Notify me about", in a row under the search bar. Not saved: opens with every type.
+// Types to show, from the drop-down. Not saved: opens with every type.
 const advShowKinds = [...document.querySelectorAll('#advWhat [data-nk]')].map(b => b.dataset.nk);
 let advShowSet = new Set(advShowKinds);
-{ const box = $('advWhat').cloneNode(true); box.id = 'advShow'; box.hidden = true; box.setAttribute('aria-label', 'Show these types');
-  box.querySelector('.muted').textContent = 'Show:'; box.querySelector('.no').remove(); box.querySelector('.advAllBox input').removeAttribute('id'); box.querySelector('.advAllBox input').dataset.all = '1';
-  $('advWhat').parentNode.querySelector('.row2').after(box); }
-const advShowName = k => ({ GDP: $('advWhat').querySelector('.akBoth') ? 'GDP / GS' : 'GDP', RR: 'Reroute', OPS: 'Ops plan', VOL: 'Volcanic', other: 'Other' })[k] || k;
-function advShowDraw(){
-  const n = advShowSet.size, all = n === advShowKinds.length;
-  $('advShow').querySelectorAll('[data-nk]').forEach(b => { b.checked = advShowSet.has(b.dataset.nk); });
-  const a = $('advShow').querySelector('[data-all]'); a.checked = all; a.indeterminate = n > 0 && !all;
-  $('advKindBtn').textContent = (all ? 'All types' : !n ? 'No types' : n <= 2 ? advShowKinds.filter(k => advShowSet.has(k)).map(advShowName).join(', ') : `${n} types`) + ($('advShow').hidden ? ' ▾' : ' ▴');
-  $('advKindBtn').setAttribute('aria-expanded', String(!$('advShow').hidden)); $('advKindBtn').classList.toggle('on', !all);
-}
-$('advKindBtn').onclick = () => { $('advShow').hidden = !$('advShow').hidden; advShowDraw(); };
-$('advShow').onchange = e => {
-  if(e.target.dataset.all) advShowSet = new Set(e.target.checked ? advShowKinds : []);
-  else advShowSet[e.target.checked ? 'add' : 'delete'](e.target.dataset.nk);
-  advShowDraw(); advRender();
-};
+const advShowName = k => ({ GDP: 'GDP / GS', RR: 'Reroute', OPS: 'Ops plan', VOL: 'Volcanic', other: 'Other' })[k] || k;
+function advShowDraw(){ $('advKind').value = advShowSet.size === 1 ? [...advShowSet][0] : ''; }
+$('advKind').onchange = () => { advShowSet = new Set($('advKind').value ? [$('advKind').value] : advShowKinds); advRender(); };
 advShowDraw();
 function advRender(openKey){
   { const o = openKey && advAll.find(a => advKey(a) === openKey); if(o && !advShowSet.has(advGroup(o))){ advShowSet = new Set(advShowKinds); advShowDraw(); } }   // opened from a notification: never filtered out
@@ -4429,17 +4415,16 @@ function advRender(openKey){
 const ADVWIN_KEY = 'edct_advwin';
 let advCh = null; try{ advCh = new BroadcastChannel('edct_adv_latest'); }catch{}
 function advWinSave(){ try{ if(outerWidth > 100) localStorage.setItem(ADVWIN_KEY, JSON.stringify({ x: screenX, y: screenY, w: innerWidth, h: innerHeight })); }catch{} }
-async function advPopLatest(more){
-  if(advCh) advCh.postMessage('close');              // the one before it closes, so the new one comes up in front
-  await new Promise(r => setTimeout(r, 300));
+async function advPopLatest(more, byClick){
   let g = {}; try{ g = JSON.parse(localStorage.getItem(ADVWIN_KEY) || '{}'); }catch{}
-  const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('adv', 'latest'); if(more > 0) u.searchParams.set('more', more);
-  let w = null; try{ w = window.open(u.toString(), 'edct_adv_' + Date.now(), `width=${g.w || 560},height=${g.h || 420}` + (g.x != null ? `,left=${g.x},top=${g.y}` : '')); }catch{}
-  advSave({ autoBlocked: !w }); advAutoDraw(); return !!w;
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7), u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('adv', 'latest'); u.searchParams.set('id', id); if(more > 0) u.searchParams.set('more', more);
+  let w = null; try{ w = window.open(u.toString(), 'edct_adv_' + id, `width=${g.w || 560},height=${g.h || 420}` + (g.x != null ? `,left=${g.x},top=${g.y}` : '')); }catch{}
+  if(w && advCh) advCh.postMessage('close ' + id);   // the one before it closes; if the browser blocked this one, the old window stays and updates itself
+  if(!byClick) advSave({ autoBlocked: !w }); advAutoDraw(); return !!w;
 }
 let advAutoNote = '';
 function advAutoDraw(){
-  const st = advSet(); $('advAuto').checked = !!st.auto;
+  const st = advSet(); $('advAuto').checked = !!st.auto; $('advNow').hidden = !st.auto;
   const t = !st.auto ? '' : advAutoNote || (st.autoBlocked ? '⚠️ <b>Your browser blocked the window.</b> Click the pop-up icon at the right end of the address bar and choose <b>Always allow pop-ups</b> for this site. Then <button class="nLink" type="button" data-try="1">try again</button>.' : '');
   $('advAutoMsg').hidden = !t; if($('advAutoMsg').dataset.t !== t){ $('advAutoMsg').innerHTML = t; $('advAutoMsg').dataset.t = t; }
 }
@@ -4447,7 +4432,7 @@ function advAutoDraw(){
 let advTryGen = 0;
 async function advAutoTry(){
   const gen = ++advTryGen;
-  advAutoNote = 'Checking that your browser allows it: a window with the latest advisory should open in a few seconds. Do not click until then.'; advAutoDraw();
+  advAutoNote = 'Checking that your browser allows it: in a few seconds the window should open again by itself. Do not click until then.'; advAutoDraw();
   await new Promise(r => setTimeout(r, 1000));
   for(let i = 0; i < 60 && (navigator.userActivation ? navigator.userActivation.isActive : i < 6); i++) await new Promise(r => setTimeout(r, 1000));
   if(gen !== advTryGen || !advSet().auto) return;
@@ -4476,8 +4461,9 @@ addEventListener('storage', e => { if(e.key === ADV_KEY) advHlDraw(); });
 advHlDraw();
 $('advAuto').onchange = () => {
   advTryGen++; advAutoNote = ''; advSave({ auto: $('advAuto').checked, autoBlocked: false }); advAutoDraw(); advWhatDraw(); advSchedule();
-  if($('advAuto').checked) advAutoTry(); else if(advCh) advCh.postMessage('close');
+  if($('advAuto').checked){ advPopLatest(0, true); advAutoTry(); } else if(advCh) advCh.postMessage('close');
 };
+$('advNow').onclick = () => advPopLatest(0, true);
 $('advAutoMsg').onclick = e => { if(e.target.dataset.try) advAutoTry(); };
 addEventListener('storage', e => { if(e.key === ADV_KEY){ advAutoDraw(); advWhatDraw(); } });
 advAutoDraw();
@@ -4525,10 +4511,11 @@ $('advNotify').onchange = async () => {
       document.body.classList.add('adv-one'); const n = +q.get('more') || 0;
       $('advTtl').textContent = 'Latest advisory'; $('advAllBtn').hidden = false; $('advAllBtn').textContent = n ? `All (+${n} new)` : 'All';
       $('advAllBtn').onclick = () => { const u = new URL(location.href); u.search = ''; u.searchParams.set('adv', 'pop'); window.open(u.toString(), 'edct_adv', 'width=640,height=720'); };
-      if(advCh) advCh.onmessage = e => { if(e.data === 'close'){ advWinSave(); window.close(); } };
+      if(advCh) advCh.onmessage = e => { const m = /^close ?(.*)$/.exec(e.data); if(m && (!m[1] || m[1] > (q.get('id') || ''))){ advWinSave(); window.close(); } else if(m && m[1] < q.get('id')) advCh.postMessage('close ' + q.get('id')); };
+      if(advCh) advCh.postMessage('close ' + (q.get('id') || ''));   // two pages can open one each at the same moment: only the newest stays
       addEventListener('pagehide', advWinSave); setInterval(advWinSave, 3000);   // reopens where you put it
     }
-    { const t = (q.get('type') || '').split(',').filter(k => advShowKinds.includes(k)); if(t.length){ advShowSet = new Set(t); } advShowDraw(); }
+    { const t = (q.get('type') || '').split(',').filter(k => advShowKinds.includes(k)); if(t.length === 1) advShowSet = new Set(t); advShowDraw(); }
     $('advQ').value = q.get('q') || '';
     addEventListener('focus', () => $('advList').querySelectorAll('details.adv').forEach(advSeenNow));   // an advisory that came while you were away counts as read once you are back
     setTimeout(() => { advOpen(); advSchedule(); }, 0);
