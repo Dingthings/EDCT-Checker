@@ -990,7 +990,7 @@ const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest win
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
-  { v: '2.7.17', date: '2027-01-01', notes: [ 'Time Calc: new layout. Type the airport and the ETA right into the two big boxes; the four US time zones are in one row below.', 'The Help button shows the ❓ emoji.' ] },
+  { v: '2.7.17', date: '2027-01-01', notes: [ 'Time Calc: new layout. Type the airport and the ETA right into the two big boxes; the four US time zones are in one row below, west to east.', 'The Help button shows the ❓ emoji.' ] },
   { v: '2.7.16', date: '2026-12-31', notes: [ 'Time Calc: Zulu now changes to the ETA once you type one, with the airport below it, and the window keeps its size while you type.' ] },
   { v: '2.7.15', date: '2026-12-31', notes: [ 'Time Calc: simpler layout. Your airport is at the top and the four US time zones are below it, with the times together on the right.' ] },
   { v: '2.7.14', date: '2026-12-31', notes: [ 'Time Calc: Other time zones shows only the four US ones, not the airports in your flight list.' ] },
@@ -4862,7 +4862,7 @@ function tcFromLocal(wall, zone){
 function tcZone(code){ const l = toLid(code), zone = tzOf(code) || tzOf(l); return zone ? { code: l, zone } : null; }
 const tcHM = ms => min2hm(Math.floor(ms / 60000) % 1440);
 function tcDraw(){
-  const q = tcRead(), code = q.apts[0], ap = code ? tcZone(code) : null, US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
+  const q = tcRead(), code = q.apts[0], ap = code ? tcZone(code) : null, US = [['Pacific', 'America/Los_Angeles'], ['Mountain', 'America/Denver'], ['Central', 'America/Chicago'], ['Eastern', 'America/New_York']];
   let t = Math.floor(Date.now() / 60000) * 60000, err = '', zs = '';
   $('tcE').placeholder = tcHM(t);                   // no ETA: the box shows the Zulu time now, in grey
   if(q.bad){ t = null; err = 'Not a time'; }
