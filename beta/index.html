@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.14">
+<meta name="app-version" content="2.7.15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -166,13 +166,10 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .advIn input[type=checkbox]{width:auto}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
 dialog#xwDlg::backdrop,dialog#tcDlg::backdrop{background:rgba(0,0,0,.45)}
-dialog#tcDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
-#tcRow{flex-wrap:nowrap}#tcA{flex:1;min-width:0}#tcRow label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;white-space:nowrap;flex:none}#tcE{width:78px}
-#tcPage{display:none}body.tc-only #tcPage{display:block;padding:10px 12px;max-width:560px;margin:0 auto}body.tc-only>header,body.tc-only>.layout,body.tc-only #tcPop,body.tc-only #tcClose{display:none!important}body.tc-only #tcPage>.card{border:0;padding:0;background:transparent;box-shadow:none}
-#tcOut td{vertical-align:baseline}#tcOut tr:last-child td{border-bottom:0}#tcOut .tcDiv td{width:auto;padding:12px 0 4px;border-bottom:0}#tcOut .tcDiv span{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--mut)}#tcOut .tcDiv span::before,#tcOut .tcDiv span::after{content:'';flex:1;border-top:2px solid var(--line)}#tcOut tr:has(+.tcDiv) td{border-bottom:0}
-@media (max-width:440px){#tcRow{flex-wrap:wrap;gap:10px}#tcA{flex:1 1 100%}#tcPop{margin-left:auto}#tcPop[data-tip]::after{right:0}}
-@media (max-width:560px){.tcHd{margin:0 0 10px!important;align-items:flex-start!important}.tcHd .refonly{display:block;margin:4px 0 0}
-#tcOut .banner{margin-bottom:4px}#tcOut td{height:40px;box-sizing:border-box;padding:0;vertical-align:middle;line-height:1.2}#tcOut .kv td:first-child{width:27%}#tcOut .tcDiv td{height:36px;padding:0}}
+dialog#tcDlg{border:0;padding:0;background:transparent;width:min(360px,94vw);color:var(--fg)}
+#tcRow{flex-wrap:nowrap}#tcA{flex:1;min-width:0}#tcRow label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;white-space:nowrap;flex:none}#tcE{width:74px}#tcRow .btn{white-space:nowrap}.tcHd h2{white-space:nowrap}@media (max-width:374px){.tcHd .refonly{display:block;margin:4px 0 0}#tcE{width:66px}}
+#tcPage{display:none}body.tc-only #tcPage{display:block;padding:10px 12px;max-width:360px;margin:0 auto}body.tc-only>header,body.tc-only>.layout,body.tc-only #tcPop,body.tc-only #tcClose{display:none!important}body.tc-only #tcPage>.card{border:0;padding:0;background:transparent;box-shadow:none}
+#tcOut .banner{margin-bottom:6px}#tcOut .tcDiv{height:2px;background:var(--mut);opacity:.55;margin:8px 0 0}.tcL>div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);color:var(--mut);white-space:nowrap}.tcL>div:last-child{border-bottom:0;padding-bottom:0}.tcL span:last-child{font-size:13px;font-variant-numeric:tabular-nums}.tcL span:last-child{display:flex;align-items:baseline;gap:8px}.tcL strong{font-size:16px;font-weight:600;color:var(--fg);min-width:54px}.tcL b{color:var(--fg);font-weight:600}.tcL i{min-width:31px;font-style:normal}.tcL u{min-width:64px;text-align:right;text-decoration:none}
 /* bottom right: the Help bubble, and under it the update box when there is one */
 #brStack{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:calc(100vw - 28px);pointer-events:none}#brStack>*{pointer-events:auto}
 #helpBtn{width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--pri);color:var(--pri-fg);font-size:26px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.32);transition:transform 120ms ease-out}#helpBtn[hidden]{display:none}
@@ -615,7 +612,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="tcDlg"><div class="card" style="margin:0;outline:0" tabindex="-1" autofocus>
   <div class="dhead tcHd"><h2 style="margin:0">Time Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="tcClose" type="button" title="Close">×</button></div>
-  <div class="row2" id="tcRow"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Airport (e.g. SFO)" aria-label="Airport"><label title="Arrival ETA in Zulu">ETA <input id="tcE" autocomplete="off" spellcheck="false" maxlength="9" placeholder="HHMM" aria-label="Arrival ETA in Zulu"> Z</label><button class="btn" id="tcPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button></div>
+  <div class="row2" id="tcRow"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Airport" aria-label="Airport"><label title="Arrival ETA in Zulu">ETA <input id="tcE" autocomplete="off" spellcheck="false" maxlength="9" placeholder="HHMM" aria-label="Arrival ETA in Zulu"> Z</label><button class="btn" id="tcPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button></div>
   <div id="tcOut" style="margin-top:10px" aria-live="polite"></div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
@@ -648,7 +645,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.14';
+const APP_VERSION = '2.7.15';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -658,6 +655,7 @@ const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest win
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.15', date: '2026-12-31', notes: [ 'Time Calc: simpler layout. Your airport is at the top and the four US time zones are below it, with the times together on the right.' ] },
   { v: '2.7.14', date: '2026-12-31', notes: [ 'Time Calc: Other time zones shows only the four US ones, not the airports in your flight list.' ] },
   { v: '2.7.13', date: '2026-12-31', notes: [ 'New 🕒 Time Calc in the top bar: type an airport and its arrival ETA in Zulu to get the local time there, daylight saving time included. It can pop out into its own window.', 'Help is now the round ? button at the bottom right.' ] },
   { v: '2.7.12', date: '2026-12-30', notes: [ 'Beta: when FAA AADC limits or refuses requests, the page stops asking it for a while (2 to 30 min) and uses FAA SWIM through the FAA Data Relay, every minute. A SWIM time is only used when it is newer than the last AADC time, and each flight shows which source its time is from. It goes back to AADC by itself.', 'An open Details box now updates together with its flight in the list.' ] },
@@ -4541,12 +4539,12 @@ function tcDraw(){
     const w = tcWall(t, zone), d = new Date(w), h = d.getUTCHours();
     return zone === 'UTC' ? { hm: tcHM(w) + 'Z' } : { hm: tcHM(w), ab: zoneAbbr(zone, new Date(t)), ap: `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` };
   };
-  const row = (name, zone, cls) => { const x = when(zone); return `<tr><td>${name}</td><td><span class="${cls || ''}">${x.hm}</span>${x.ab ? ` <span class="small">${esc(x.ab)} · ${x.ap}</span>` : ''}</td></tr>`; };
-  const one = x => { const w = when(x.zone); return `${esc(x.code)}: ${w.hm} ${esc(w.ab)} · ${w.ap}`; };
+  const row = (name, zone) => { const x = when(zone); return `<div><span>${name}</span><span><strong>${x.hm}</strong> <i>${esc(x.ab || '')}</i> <u>${x.ap || ''}</u></span></div>`; };
+  const top = (!q.time || q.time.loc ? row(q.time ? 'Zulu' : 'Zulu now', 'UTC') : '') + ok.map(x => row(`<b>${esc(x.code)}</b>`, x.zone)).join('');      // Zulu only when the ETA box does not say it
   const US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
   const warn = h => `<div class="banner b-warn">${h}</div>`;
-  $('tcOut').innerHTML = (note ? warn(note) : '') + (bad.length ? warn(`No time zone known for ${bad.map(esc).join(', ')}. Outside the US, use the 4-letter code, e.g. EGLL.`) : '') + (ok.length ? `<div class="banner b-ok">${ok.map(one).join('<br>')}</div>` : '')
-    + `<table class="kv">${row(q.time ? 'Zulu' : 'Zulu now', 'UTC', 'zt')}${ok.map(x => row(esc(x.code), x.zone, 'zt')).join('')}<tr class="tcDiv"><td colspan="2"><span>Other time zones</span></td></tr>${US.map(x => row(x[0], x[1])).join('')}</table>`;
+  $('tcOut').innerHTML = (note ? warn(note) : '') + (bad.length ? warn(`No time zone known for ${bad.map(esc).join(', ')}. Outside the US, use the 4-letter code, e.g. EGLL.`) : '') + (top ? `<div class="tcL">${top}</div><div class="tcDiv"></div>` : '')
+    + `<div class="tcL">${US.map(x => row(x[0], x[1])).join('')}</div>`;
 }
 $('tcA').oninput = () => {
   const m = /(?:^|\s)(\d{4})Z?(?=\s|$)/i.exec($('tcA').value);      // "SFO 0344" typed or pasted here: the time goes to its own box
@@ -4560,7 +4558,7 @@ function tcLast(){ try{ $('tcA').value = localStorage.getItem('edct_tc_apts') ||
 function tcOpen(){ tcLast(); $('tcE').value = ''; tcDraw(); $('tcDlg').showModal(); softFocus($($('tcA').value ? 'tcE' : 'tcA')); }
 $('tcPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('time', 'pop'); for(const [k, i] of [['apt', 'tcA'], ['eta', 'tcE']]) if($(i).value.trim()) u.searchParams.set(k, $(i).value.trim());
-  const w = e.ctrlKey || e.metaKey ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_time', 'width=480,height=560');
+  const w = e.ctrlKey || e.metaKey ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_time', 'width=380,height=320');
   if(w) $('tcDlg').close();
 };
 setInterval(() => { if((TIME_POP || $('tcDlg').open) && !$('tcE').value.trim()) tcDraw(); }, 5000);   // no ETA: the time now keeps running
