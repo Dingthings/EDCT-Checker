@@ -5,7 +5,7 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 | Build | Version | Date | Open |
 |-------|---------|------|------|
 | **Main** | **2.7.12** | 2026-12-31 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
-| **Beta** | **2.7.15 beta** | 2026-12-31 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
+| **Beta** | **2.7.16 beta** | 2026-12-31 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 All pages share one version number. A page that has not had the latest update yet keeps its older number.
 
