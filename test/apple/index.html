@@ -654,28 +654,33 @@ header.h-sw #grayBtn .hl{display:none}
 .tcZB input#tcE{font-size:28px!important}.tcZB input#tcE.sm{font-size:19px!important}
 @media (max-width:374px){.tcZB input#tcE{font-size:23px!important}}
 
-/* ---- Wind Calculator: weather on the left, runway table on the right, so a big airport fits without scrolling ---- */
+/* ---- Wind Calculator: weather on top, the runway table under it in two halves when there is room ---- */
+#xwOut{container-type:inline-size}
+.xwTwo{display:none;gap:16px;margin-top:10px}.xwTwo>*{flex:1 1 0;min-width:0}.xwWrap{margin-top:10px}
+.xwTwo .xwT{table-layout:fixed}.xwTwo .xwT thead th:first-child{width:52px}.xwTwo .xwT .xwLW{width:104px}
+@container (min-width:620px){.xwTwo.c1{display:flex}.xwTwo.c1+.xwWrap{display:none}}
+@container (min-width:840px){.xwTwo{display:flex}.xwTwo+.xwWrap{display:none}}
+.xwT th,.xwT td{vertical-align:middle!important}
+/* number boxes: no hidden arrows taking room from the digits */
+.xwIn input[type=number]{width:64px;appearance:textfield;-moz-appearance:textfield}.xwIn #xwLen{width:76px}
+.xwIn input[type=number]::-webkit-inner-spin-button,.xwIn input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media (min-width:701px){
-  .xwT th,.xwT td{padding:3px 10px}.xwT td,.xwT tbody th{line-height:18px}
+  dialog#xwDlg{width:min(980px,96vw)}
+  .xwT th,.xwT td{padding:2px 8px}.xwT td,.xwT tbody th{line-height:20px}
   #xwSrc{columns:2;column-gap:24px}
   .xwIn{margin-top:10px;gap:8px 16px}.xwIn input:not([type=checkbox]){padding:5px 9px}
-  .xwApt:last-child{margin-bottom:0}
-}
-@media (min-width:900px){
-  dialog#xwDlg{width:min(1080px,96vw)}
-  .xwApt{padding:14px 16px}
-  .xwApt:has(>.xwWrap){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px}
-  .xwApt>*{grid-column:1}.xwApt>.xwWrap{grid-column:2;grid-row:1/span 15;align-self:start}
-  .xwSum{line-height:1.45}
-}
-@media (min-width:900px){
-  .xwT th,.xwT td{padding:2px 10px}
+  .xwApt{padding:14px 16px}.xwApt:last-child{margin-bottom:0}
   body:not(.adv-only) dialog#xwDlg>.card{max-height:calc(100dvh - 32px)}
 }
-@media (min-width:900px) and (max-height:780px){   /* laptop screens */
+@media (min-width:701px) and (max-height:780px){   /* laptop screens */
   body:not(.adv-only) dialog#xwDlg>.card{max-height:calc(100dvh - 16px);padding-top:14px;padding-bottom:12px}
-  .xwT td,.xwT tbody th{line-height:17px}.xwApt{padding:10px 16px}#xwDlg .row2,#xwDlg .xwIn{margin-top:8px}
+  .xwT td,.xwT tbody th{line-height:18px}.xwApt{padding:10px 16px}#xwDlg .row2,#xwDlg .xwIn{margin-top:8px}
 }
+@media (min-width:701px){
+  #xwOut .xwCopy{padding:3px 11px}.xwSum{margin:3px 0;line-height:20px}.xwTwo,.xwWrap{margin-top:8px}.xwLbl{margin-top:3px}
+  .xwT thead th{line-height:16px}.xwHead{margin-bottom:2px;line-height:24px}#xwOut .xwRaw{margin:1px 0}
+}
+@media (min-width:701px) and (max-height:780px){.xwT td,.xwT tbody th{line-height:17px;padding-top:1.5px;padding-bottom:1.5px}#xwOut{margin-top:8px}#xwSrc{margin-top:6px!important}}
 </style>
 </head>
 <body>
@@ -4712,7 +4717,11 @@ function xwRenderApt(apt, s, met, taf, manual, eta){
   h += cols.map((c, i) => sum(i, c.label)).join('');
   h += `<div class="xwWrap"><table class="xwT"><thead><tr><th>Rwy</th><th class="xwLW">ft</th>${cols.map(c => `<th>${esc(c.label)}<div class="muted">${esc(c.sub)}</div></th>`).join('')}</tr></thead><tbody>`;
   ends.forEach((e, i) => { h += `<tr><th>${esc(e.id)}</th><td class="xwLW"${e.x ? ' title="Below 5,000 × 100 ft: exception"' : ''}>${e.len.toLocaleString()} × ${e.wid}${e.x ? ' *' : ''}</td>${grid[i].map(g => g.html).join('')}</tr>`; });
-  return h + '</tbody></table></div></div>';
+  h += '</tbody></table></div>';
+  const at = h.lastIndexOf('<div class="xwWrap">'), one = h.slice(at), cut = one.indexOf('<tbody>') + 7, top = one.slice(20, cut);
+  const rows = one.slice(cut, one.indexOf('</tbody>')).split(/(?<=<\/tr>)/), mid = Math.ceil(rows.length / 2);
+  const half = r => r.length ? `<div>${top}${r.join('')}</tbody></table></div>` : '';
+  return h.slice(0, at) + `<div class="xwTwo${cols.length === 1 ? ' c1' : ''}">${half(rows.slice(0, mid))}${half(rows.slice(mid))}</div>` + one + '</div>';
 }
 // Weather is cached for 5 min, so changing a limit, checkbox or ETA redraws at once without reloading.
 const xwCache = {};
