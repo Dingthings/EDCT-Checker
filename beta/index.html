@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.13">
+<meta name="app-version" content="2.7.14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -648,7 +648,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.13';
+const APP_VERSION = '2.7.14';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -658,6 +658,7 @@ const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest win
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.14', date: '2026-12-31', notes: [ 'Time Calc: Other time zones shows only the four US ones, not the airports in your flight list.' ] },
   { v: '2.7.13', date: '2026-12-31', notes: [ 'New 🕒 Time Calc in the top bar: type an airport and its arrival ETA in Zulu to get the local time there, daylight saving time included. It can pop out into its own window.', 'Help is now the round ? button at the bottom right.' ] },
   { v: '2.7.12', date: '2026-12-30', notes: [ 'Beta: when FAA AADC limits or refuses requests, the page stops asking it for a while (2 to 30 min) and uses FAA SWIM through the FAA Data Relay, every minute. A SWIM time is only used when it is newer than the last AADC time, and each flight shows which source its time is from. It goes back to AADC by itself.', 'An open Details box now updates together with its flight in the list.' ] },
   { v: '2.7.11', date: '2026-12-30', notes: [ 'Beta: flight times and EDCTs come from FAA AADC again, the same as on main. FAA SWIM was missing or late with too many times. The relay is still used for D-ATIS, advisories, weather, and to find the arrival airport when you leave it blank.' ] },
@@ -4542,12 +4543,10 @@ function tcDraw(){
   };
   const row = (name, zone, cls) => { const x = when(zone); return `<tr><td>${name}</td><td><span class="${cls || ''}">${x.hm}</span>${x.ab ? ` <span class="small">${esc(x.ab)} · ${x.ap}</span>` : ''}</td></tr>`; };
   const one = x => { const w = when(x.zone); return `${esc(x.code)}: ${w.hm} ${esc(w.ab)} · ${w.ap}`; };
-  const has = new Set(ok.map(x => x.code));
-  const fl = []; for(const r of getRecent()) for(const c of [depOf(r), r.arr || (r.res && r.res.dest)]){ const z = c && tcZone(c); if(z && !has.has(z.code) && fl.length < 6){ has.add(z.code); fl.push(z); } }
   const US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
   const warn = h => `<div class="banner b-warn">${h}</div>`;
   $('tcOut').innerHTML = (note ? warn(note) : '') + (bad.length ? warn(`No time zone known for ${bad.map(esc).join(', ')}. Outside the US, use the 4-letter code, e.g. EGLL.`) : '') + (ok.length ? `<div class="banner b-ok">${ok.map(one).join('<br>')}</div>` : '')
-    + `<table class="kv">${row(q.time ? 'Zulu' : 'Zulu now', 'UTC', 'zt')}${ok.map(x => row(esc(x.code), x.zone, 'zt')).join('')}<tr class="tcDiv"><td colspan="2"><span>Other time zones</span></td></tr>${fl.map(x => row(esc(x.code), x.zone)).join('')}${US.map(x => row(x[0], x[1])).join('')}</table>`;
+    + `<table class="kv">${row(q.time ? 'Zulu' : 'Zulu now', 'UTC', 'zt')}${ok.map(x => row(esc(x.code), x.zone, 'zt')).join('')}<tr class="tcDiv"><td colspan="2"><span>Other time zones</span></td></tr>${US.map(x => row(x[0], x[1])).join('')}</table>`;
 }
 $('tcA').oninput = () => {
   const m = /(?:^|\s)(\d{4})Z?(?=\s|$)/i.exec($('tcA').value);      // "SFO 0344" typed or pasted here: the time goes to its own box
