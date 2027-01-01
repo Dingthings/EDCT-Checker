@@ -167,7 +167,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
 dialog#xwDlg::backdrop,dialog#tcDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#tcDlg{border:0;padding:0;background:transparent;width:min(360px,94vw);color:var(--fg)}
-.tcHd h2{white-space:nowrap}@media (max-width:374px){.tcHd .refonly{display:block;margin:4px 0 0}.tcK .tcSub{padding-left:0;font-size:11.5px;letter-spacing:-.01em}#tcE{font-size:23px;padding-left:7px;padding-right:22px}}
+.tcHd h2{white-space:nowrap}@media (max-width:374px){.tcK .tcSub{padding-left:0;font-size:11.5px;letter-spacing:-.01em}#tcE{font-size:23px;padding-left:7px;padding-right:22px}}
 .tcTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.tcK{display:grid;grid-template-rows:32px 42px 18px;row-gap:5px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px}.tcHi{background:color-mix(in srgb,var(--pri) 10%,transparent);border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}
 .tcK label{margin:0;padding-left:10px;align-self:center;font-size:13px;color:var(--mut)}.tcK input{width:100%;min-width:0;box-sizing:border-box;margin:0}#tcA{height:32px;padding:2px 9px;font-size:16px;font-weight:600;text-transform:uppercase}#tcA::placeholder{text-transform:none;font-weight:400}
 .tcBig{align-self:center;padding-left:10px;font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.tcZB{position:relative}#tcE{height:42px;padding:2px 26px 2px 9px;font-size:26px;font-weight:700;text-transform:uppercase;font-variant-numeric:tabular-nums}#tcE.sm{font-size:19px;padding-right:6px}#tcE::placeholder{color:var(--mut);opacity:.75}.tcZB span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:19px;color:var(--mut);pointer-events:none}
@@ -616,7 +616,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
 </div></dialog>
 <dialog id="tcDlg"><div class="card" style="margin:0;outline:0" tabindex="-1" autofocus>
-  <div class="dhead tcHd"><h2 style="margin:0">Time Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="tcClose" type="button" title="Close">×</button></div>
+  <div class="dhead tcHd"><h2 style="margin:0">Time Calculator</h2><button class="x" id="tcClose" type="button" title="Close">×</button></div>
   <div class="tcTwo">
     <div class="tcK tcHi"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Airport" aria-label="Airport"><output class="tcBig" id="tcRes"></output><div class="tcSub" id="tcResSub"></div></div>
     <div class="tcK"><label for="tcE" id="tcZL">Zulu now</label><div class="tcZB"><input id="tcE" autocomplete="off" spellcheck="false" maxlength="8" aria-label="Arrival ETA in Zulu"><span id="tcZU" aria-hidden="true">Z</span></div><div class="tcSub" id="tcZSub"></div></div>
