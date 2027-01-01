@@ -653,6 +653,29 @@ header.h-sw #grayBtn .hl{display:none}
 /* Time Calculator: the two big boxes keep their size on phones and in the pop-out */
 .tcZB input#tcE{font-size:28px!important}.tcZB input#tcE.sm{font-size:19px!important}
 @media (max-width:374px){.tcZB input#tcE{font-size:23px!important}}
+
+/* ---- Wind Calculator: weather on the left, runway table on the right, so a big airport fits without scrolling ---- */
+@media (min-width:701px){
+  .xwT th,.xwT td{padding:3px 10px}.xwT td,.xwT tbody th{line-height:18px}
+  #xwSrc{columns:2;column-gap:24px}
+  .xwIn{margin-top:10px;gap:8px 16px}.xwIn input:not([type=checkbox]){padding:5px 9px}
+  .xwApt:last-child{margin-bottom:0}
+}
+@media (min-width:900px){
+  dialog#xwDlg{width:min(1080px,96vw)}
+  .xwApt{padding:14px 16px}
+  .xwApt:has(>.xwWrap){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px}
+  .xwApt>*{grid-column:1}.xwApt>.xwWrap{grid-column:2;grid-row:1/span 15;align-self:start}
+  .xwSum{line-height:1.45}
+}
+@media (min-width:900px){
+  .xwT th,.xwT td{padding:2px 10px}
+  body:not(.adv-only) dialog#xwDlg>.card{max-height:calc(100dvh - 32px)}
+}
+@media (min-width:900px) and (max-height:780px){   /* laptop screens */
+  body:not(.adv-only) dialog#xwDlg>.card{max-height:calc(100dvh - 16px);padding-top:14px;padding-bottom:12px}
+  .xwT td,.xwT tbody th{line-height:17px}.xwApt{padding:10px 16px}#xwDlg .row2,#xwDlg .xwIn{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -5779,6 +5802,9 @@ $('airline').focus();
   b.onclick = () => { const on = !root.hasAttribute('data-gray'); try{ localStorage.setItem(GRAY_KEY, on ? '1' : '0'); }catch{} draw(on); };
   addEventListener('storage', e => { if(e.key === GRAY_KEY) draw(e.newValue === '1'); });
 })();
+
+// Wind Calc: all options in one block that wraps, instead of three separate rows.
+{ const rows = document.querySelectorAll('#xwDlg .xwIn'); rows.forEach((r, i) => { if(i){ rows[0].append(...r.childNodes); r.remove(); } }); }
 </script>
 </body>
 </html>
