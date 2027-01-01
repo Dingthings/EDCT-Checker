@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.10">
+<meta name="app-version" content="2.7.12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -22,6 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{--fg:var(--hdr-fg);--mut:var(--hdr-mut);--bg:var(--hdr-chip);--line:var(--hdr-line);--hover:var(--hdr-hov);--pri:var(--hdr-fg);background:var(--hdr);color:var(--fg);border-bottom:1px solid rgba(0,0,0,.25);padding:max(9px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 header{position:sticky;top:0;z-index:30}html{scroll-padding-top:64px}header .tbx{font-size:16px;line-height:1}@media (max-width:372px){header .tbx{display:none}}
+#testTag{padding:3px 8px;border-radius:8px;background:#ffd23f;color:#000;font-size:12.5px;font-weight:700;white-space:nowrap}#testTag[hidden]{display:none}@media (max-width:760px){#testTag{padding:2px 4px}#testTag .tt{display:none}}@media (max-width:372px){#testTag{padding:0;background:none}header.h-h1 #themeBtn{padding:0 2px}}
 header .sp{flex:1}
 header h1{margin:0;font-size:14px;font-weight:500;letter-spacing:0;padding:0 4px 0 2px;white-space:nowrap;text-transform:none}
 #ver,#utcClock{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;font-weight:500;background:var(--bg);font-size:13px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -36,7 +37,7 @@ header .ic{font-size:16px;line-height:1;display:inline-block}
 .layout{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
 .col{min-width:0}
 @media (max-width:900px){
-  /* One column: Add flight, then flight details and the Flights list, then Quick select, Notifications, Source */
+  /* One column: Add flight, then flight details and the Flights list, then Notifications, Source */
   .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .layout>.col{display:contents}
   .c-add{order:1}#alerts{order:2}#out{order:3}#recentCard{order:4}.c-qs{order:5}.c-notif{order:6}.c-src{order:7}.c-ver{order:9}
@@ -97,11 +98,6 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .recent tr.row{cursor:pointer}
 @media (hover:hover) and (pointer:fine){.recent tr.row:hover td{background:var(--hover)}}
 details summary{cursor:pointer}
-#qsHits{margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden}#qsHits[hidden]{display:none}
-#qsHits button{display:flex;gap:10px;align-items:baseline;width:100%;padding:6px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
-#qsHits button:last-child{border-bottom:0}#qsHits button:hover,#qsHits button:focus-visible{background:color-mix(in srgb,var(--pri) 12%,transparent)}#qsHits b{min-width:70px}#qsHits span{color:var(--mut);white-space:nowrap}#qsHits .m{padding:6px 10px;font-size:12px;color:var(--mut)}
-#qsBox>summary>h2{display:inline;margin:0}
-#qsBox[open]>summary{margin-bottom:12px}
 .handle{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:9px 8px;width:30px;letter-spacing:-3px;text-align:center;border-radius:6px;transition:background .12s,color .12s}
 @media (hover:hover) and (pointer:fine){.handle:hover{background:var(--hover);color:var(--pri)}}
 tr.dragging td{background:color-mix(in srgb,var(--pri) 18%,var(--card));border-top:2px solid var(--pri);border-bottom:2px solid var(--pri)}
@@ -157,7 +153,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .ak-GDP{background:color-mix(in srgb,#eab308 34%,transparent)}
 .akBoth{background:linear-gradient(100deg,color-mix(in srgb,#eab308 34%,transparent) 50%,color-mix(in srgb,#f43f6e 32%,transparent) 62%)}.ak-GS{background:color-mix(in srgb,#f43f6e 32%,transparent)}
 .ak-other{background:color-mix(in srgb,var(--mut) 20%,transparent)}
-#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)+.ak{opacity:.5}
+#advWhat .ak{color:var(--fg);padding:2px 7px}#advWhat label{cursor:pointer}#advWhat input:not(:checked)~.ak{opacity:.5}
 .adv .ak-OPS,#advWhat .ak-OPS{background:color-mix(in srgb,var(--fg) 72%,transparent);color:var(--card)}
 .ak-VOL{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .ak-RR{background:color-mix(in srgb,#2563eb 22%,transparent)}.ak-AFP,.ak-CTOP{background:color-mix(in srgb,#7c3aed 22%,transparent)}
@@ -204,6 +200,11 @@ dialog#helpDlg::backdrop{background:rgba(0,0,0,.45)}
 #helpDlg td .btn{margin:6px 4px 0 0}.hPane>h3:first-child{margin-top:4px}.hSeg{display:flex;gap:6px;align-items:center;margin:10px 0}.hSeg .ptab{padding:4px 12px;font-size:13px}
 #helpDlg code{background:var(--hover);border-radius:4px;padding:1px 5px;user-select:all}
 #hStat{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#hStat>span{flex:1 1 220px}
+#qsHits{margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden}#qsHits[hidden]{display:none}
+#qsHits button{display:flex;gap:10px;align-items:baseline;width:100%;padding:6px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+#qsHits button:last-child{border-bottom:0}#qsHits button:hover,#qsHits button:focus-visible{background:color-mix(in srgb,var(--pri) 12%,transparent)}#qsHits b{min-width:70px}#qsHits span{color:var(--mut);white-space:nowrap}#qsHits .m{padding:6px 10px;font-size:12px;color:var(--mut)}
+#qsBox>summary>h2{display:inline;margin:0}
+#qsBox[open]>summary{margin-bottom:12px}
 dialog#clrDlg{border:0;padding:0;background:transparent;width:min(400px,92vw);color:var(--fg)}
 dialog#clrDlg::backdrop{background:rgba(0,0,0,.45)}
 .srcTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;margin-bottom:6px}
@@ -347,7 +348,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </head>
 <body>
 <header>
-  <h1><span class="tbx" aria-hidden="true">🧰</span> DX<span class="hl"> Toolbox</span></h1><span id="ver"></span>
+  <h1><span class="tbx" aria-hidden="true">🧰</span> DX<span class="hl"> Toolbox</span></h1><span id="ver"></span><span id="testTag" title="Test branch: may be broken or show wrong times" hidden>⚠️<span class="tt"> Test branch</span></span>
   <span id="utcClock" title="Current UTC (Zulu) day and time"></span>
   <span class="sp"></span>
   <span class="tools">
@@ -381,11 +382,11 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <div class="route">
         <div><label for="dep">Departure (optional)</label><input id="dep" maxlength="4" placeholder="any"></div>
         <div class="arrow">→</div>
-        <div><label for="arr" id="arrLbl">Arrival airport</label><input id="arr" maxlength="4" placeholder="e.g. DEN" title="Required"></div>
+        <div><label for="arr" id="arrLbl">Arrival (optional)</label><input id="arr" maxlength="4" placeholder="any" title="Leave blank to search for the flight"></div>
       </div>
       <button class="go" id="go">ADD</button>
       <div class="hint hidden" id="manHint">Manual flights are not looked up in FAA data and are not refreshed. They only track the 2-hour release from the p-time (yellow flag + alert). Use this when the flight can't be fetched.</div>
-      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away.</div>
+      <div class="hint" id="kbHint"><kbd>Enter</kbd> adds the flight and keeps airline + arrival, so you can type the next number right away. Leave arrival blank to search for the flight.</div>
     </form>
     <div id="addLog"></div>
   </div>
@@ -424,14 +425,14 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <p class="warnline" style="margin:6px 0">Always confirm departure time with the airline / ATC.</p>
     <details><summary>Data sources</summary>
     <dl>
-      <dt>Flights &amp; EDCTs</dt><dd><a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a>, read live every 10 min.</dd>
+      <dt>Flights &amp; EDCTs</dt><dd id="srcFlt">FAA Data Relay (SWIM) and FAA AADC, newest time wins. <a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a></dd>
       <dt>Ground delay programs</dt><dd>FAA NAS Status (FAA Data Relay), else AADC.</dd>
       <dt>Tower Hours / runways</dt><dd><a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/" target="_blank" rel="noopener">FAA NASR</a> 28-day data, built in.</dd>
       <dt>D-ATIS</dt><dd>FAA Data Relay (SWIM), else <a href="https://atis.info/" target="_blank" rel="noopener">atis.info</a> (not official).</dd>
       <dt>METAR / TAF</dt><dd>aviationweather.gov (FAA Data Relay), else Iowa Mesonet / NWS.</dd>
       <dt>Time zones</dt><dd>mwgg/Airports (IANA), built in.</dd>
     </dl>
-    <p>Times are runway times (wheels-off / wheels-on), not gate times. FAA CDM airlines (e.g. United and its regionals) get EDCTs privately; for them only the controlled arrival time (CTA) is public.</p>
+    <p>Times are runway times (wheels-off / wheels-on), not gate times. When the data comes from AADC, some airlines&#39; flights show only a controlled arrival time (CTA), not the EDCT.</p>
     </details>
     <details style="margin-top:8px"><summary>Connection test</summary>
     <p style="margin:8px 0"><button class="btn" id="diagBtn" type="button">Run test</button></p>
@@ -467,6 +468,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
       <thead><tr><th></th><th>Flight</th><th>Route</th><th>Departs (Zulu)</th><th class="hide-sm">Status</th><th></th></tr></thead>
       <tbody id="recent"></tbody>
     </table>
+    <div class="banner b-warn" id="pauseNote" style="font-weight:400;font-size:13px;margin:8px 0" role="status" hidden></div>
     <div class="small hidden" id="sortNote" style="margin-top:6px"></div>
     <div class="small" style="margin-top:6px">Auto-refreshes every 10 min while this page is open. Click a row for details. Drag ⋮⋮ to reorder.</div>
     <details class="small" style="margin-top:8px"><summary><b>Key</b>: time letters (A, C, E, L, M…) and status</summary><div id="timeKey"></div></details>
@@ -529,11 +531,6 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <div id="advList"></div>
   <div class="small" style="margin-top:8px">Source: ATCSCC advisories from FAA SWIM (TFMS) through the FAA Data Relay, last 24 hours. Official list: <a href="https://www.fly.faa.gov/adv/advADB.jsp" target="_blank" rel="noopener">FAA Advisories Database</a>.<span class="advPopOnly"> <a href="#" id="advFull">Full tool ↗</a></span></div>
 </div></dialog>
-<dialog id="clrDlg" aria-labelledby="clrTtl"><div class="card" style="margin:0">
-  <h2 id="clrTtl" style="margin:0 0 8px">Clear all flights?</h2>
-  <p id="clrMsg" style="margin:0 0 14px"></p>
-  <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
-</div></dialog>
 <dialog id="helpDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Help</h2><button class="x" id="helpClose" type="button" title="Close">×</button></div>
   <div class="ptabs" id="hTabs" role="tablist"><button class="ptab" data-h="notif" type="button" role="tab">🔔 Notifications</button><button class="ptab" data-h="flights" type="button" role="tab">✈️ Flights</button><button class="ptab" data-h="tools" type="button" role="tab">🧰 Tools</button><button class="ptab" data-h="fix" type="button" role="tab">🔧 Problems</button></div>
@@ -555,13 +552,14 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 
   <div class="hPane" data-h="flights">
     <h3>Add a flight</h3>
-    <p>Type the airline, flight number and arrival airport, then press Enter. Use <b>By aircraft</b> for tail numbers.</p>
+    <p>Type the airline and flight number, then press Enter. If it is not found, add the arrival airport. Use <b>By aircraft</b> for tail numbers.</p>
     <p>Or open <b>Quick select</b>: pick an airport with a GDP or ground stop, then type an airline or flight number, or choose from the list.</p>
     <h3>Read the list</h3>
     <table>
       <tr><td><span class="pill p-edct">EDCT</span></td><td>Controlled departure. All times are Zulu, at the runway.</td></tr>
       <tr><td><b>▲ ▼</b></td><td>The EDCT moved later or earlier. Click to mark it as seen.</td></tr>
       <tr><td><span class="pill p-none">A · Actual</span></td><td>Departed.</td></tr>
+      <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>It is not known whether there is an EDCT. Check with the airline / ATC.</td></tr>
     </table>
     <p>It updates every 10 minutes. Click a flight for details. <b>Key</b>, under the list, explains the other letters.</p>
     <h3>Track a release</h3>
@@ -588,12 +586,17 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     <table>
       <tr><td><b>Test sent, nothing popped up</b></td><td><b>Windows:</b> Settings → System → Notifications. Turn on your browser and turn off <b>Do not disturb</b>.<br><b>Mac:</b> System Settings → Notifications → your browser. Turn off any Focus.</td></tr>
       <tr><td><b>Browser never asked</b></td><td>Look for a <b>bell icon</b> in the address bar and click it. Private windows and some work computers block notifications.</td></tr>
-      <tr><td><b>Flight not found</b></td><td>Check the flight number and the arrival airport.</td></tr>
+      <tr><td><b>Flight not found</b></td><td>Add the arrival airport and check the flight number.</td></tr>
       <tr><td><b>No D-ATIS or advisories</b></td><td>In <b>Source</b>, check that <b>Use FAA Data Relay</b> is on, then use <b>Connection test</b>.</td></tr>
       <tr><td><b>My flights are missing</b></td><td>The list is saved only in the browser you used. Private windows do not keep it.</td></tr>
     </table>
   </div>
   <p class="warnline" style="margin:14px 0 0">For reference only. Always confirm EDCTs with the airline / ATC.</p>
+</div></dialog>
+<dialog id="clrDlg" aria-labelledby="clrTtl"><div class="card" style="margin:0">
+  <h2 id="clrTtl" style="margin:0 0 8px">Clear all flights?</h2>
+  <p id="clrMsg" style="margin:0 0 14px"></p>
+  <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
@@ -625,12 +628,14 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.10';
-const APP_CHANNEL = '';   // FAA AADC times only
-const BETA_ONLY = [];
+const APP_VERSION = '2.7.12';
+const APP_CHANNEL = '';
+const BETA_ONLY = [], TEST_ONLY = [];
+const MIX = false;   // FAA AADC; FAA SWIM only while AADC is not taking requests
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.12', date: '2026-12-31', notes: [ 'When FAA AADC limits or refuses requests, the page stops asking it for a while (2 to 30 min) and uses FAA SWIM through the FAA Data Relay, every minute. A SWIM time is only used when it is newer than the last AADC time, and each flight shows which source its time is from. It goes back to AADC by itself.', 'An open Details box now updates together with its flight in the list.', 'The arrival airport is optional when you add a flight: the FAA Data Relay finds it.' ] },
   { v: '2.7.10', date: '2026-12-30', notes: [ 'Advisories: the type filter is a drop-down again.', 'Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.' ] },
   { v: '2.7.8', date: '2026-12-30', notes: [ 'Advisories: Pop up new ones opens a small window with just the latest advisory whenever a new one comes in, and replaces the one before it. Your browser has to allow pop-ups for this site: ticking the box checks that.' ] },
   { v: '2.7.7', date: '2026-12-30', notes: [ 'D-ATIS and Tower Hours pop-outs open with the search box showing. 🔍 hides it, and your choice is remembered.', 'Advisories: GDP and GS share one GDP / GS checkbox, in both colors. Each advisory still has its own yellow GDP or pink GS label.' ] },
@@ -888,7 +893,7 @@ function setMode(m){
   $('gPtime').classList.toggle('hidden', m!=='manual');
   $('kbHint').classList.toggle('hidden', m!=='flight');
   $('manHint').classList.toggle('hidden', m!=='manual');
-  $('arrLbl').textContent = m === 'manual' ? 'Arrival (optional)' : 'Arrival airport';
+  $('arrLbl').textContent = 'Arrival (optional)';
   $('go').textContent = m === 'manual' ? 'ADD MANUALLY' : 'ADD';
 }
 $('tFlight').onclick = () => { setMode('flight'); $('airline').focus(); };
@@ -931,13 +936,43 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 // ---- Data fetch with a short shared cache (fast multi-add, one request per airport) ----
 const AADC_TTL = 90 * 1000;
 const aadcCache = {};   // arr -> {t, p}
+// AADC refusing (rate limit) or not answering: stop asking for a while, in every open tab. The pause grows while it keeps
+// failing. After it, one request goes first; the others wait for its answer.
+const PAUSE_MIN = [10, 20, 30];
+function aadcPause(){ try{ const s = JSON.parse(localStorage.getItem('edct_aadc_pause') || 'null'); return s && s.until - Date.now() < 31 * 60000 && s.until > Date.now() - 2 * 3600000 ? s : null; }catch{ return aadcPause.mem || null; } }
+const aadcPaused = () => { const s = aadcPause(); return s && s.until > Date.now() ? s : null; };
+function setPause(s){ aadcPause.mem = s; try{ if(s) localStorage.setItem('edct_aadc_pause', JSON.stringify(s)); else localStorage.removeItem('edct_aadc_pause'); }catch{} }
+const limitErr = until => Object.assign(new Error(`FAA AADC is not taking requests right now (it limits how often it can be read). Next try at ${hhmmZ(new Date(until))}`), { limited: true });
+function aadcRefused(net){
+  const s = aadcPause(); if(s && s.until > Date.now()) return s;      // several requests can fail together: one step only
+  const n = s ? s.n + 1 : net ? 0 : 1;                                 // no answer at all may be a short network problem: 2 min first
+  const p = { n, until: Date.now() + (n ? PAUSE_MIN[Math.min(n, PAUSE_MIN.length) - 1] : 2) * 60000 }; setPause(p); return p;
+}
+async function aadcGet(arr){
+  let r, j; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try{
+    try{ r = await fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(arr)}`, { signal: ctl.signal }); }
+    catch(e){ if(navigator.onLine === false) throw new Error('No internet connection'); throw limitErr(aadcRefused(true).until); }   // a refusal often reaches the browser as a plain network error
+    if([403, 408, 429].includes(r.status) || r.status >= 500) throw limitErr(aadcRefused(false).until);
+    if(!r.ok) throw new Error(`FAA AADC returned HTTP ${r.status} for ${arr} (airport may not be AADC-covered)`);
+    try{ j = await r.json(); }catch{ throw limitErr(aadcRefused(false).until); }     // a refusal page instead of data
+    return j;
+  }finally{ clearTimeout(to); }
+}
+let aadcProbe = null;
+async function aadcAsk(arr){
+  if(aadcProbe) await aadcProbe.catch(() => {});
+  const s = aadcPause();
+  if(s && s.until > Date.now()) throw limitErr(s.until);
+  if(!s) return aadcGet(arr);
+  if(aadcProbe) return aadcAsk(arr);
+  const p = aadcProbe = aadcGet(arr).then(j => { setPause(null); return j; }, e => { if(!e.limited && /HTTP 4/.test(e.message)) setPause(null); throw e; }).finally(() => { aadcProbe = null; });
+  return p;
+}
 function fetchAadc(arr, fresh){
   const c = aadcCache[arr];
   if(c && !fresh && Date.now() - c.t < AADC_TTL) return c.p;
-  const p = fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(arr)}`).then(r => {
-    if(!r.ok) throw new Error(`FAA AADC returned HTTP ${r.status} for ${arr} (airport may not be AADC-covered)`);
-    return r.json();
-  });
+  const p = aadcAsk(arr);
   aadcCache[arr] = { t: Date.now(), p };
   p.catch(() => { if(aadcCache[arr] && aadcCache[arr].p === p) delete aadcCache[arr]; });
   return p;
@@ -1014,7 +1049,129 @@ function findFlight(j, callsign, dep){
 }
 
 // Returns a plain, storable result object.
-async function check(q, fresh){
+// FAA SWIM first: the relay has each flight's times and the EDCTs from the delay programs' flight lists. FAA AADC (one
+// request per arrival airport) is only asked when SWIM cannot settle it. If neither knows, the SWIM times are shown
+// with "EDCT ?" (res.swim, res.found stays false).
+// SWIM sends a program's flight list when the program is issued or revised, so the relay can miss one (restart, outage).
+// True = a program may control this flight and SWIM alone cannot rule out an EDCT. Unknown counts as true.
+let ctlCache = { t: 0, p: null };
+function ctlPrograms(fresh){
+  if(ctlCache.p && Date.now() - ctlCache.t < (fresh ? 5000 : 120000)) return ctlCache.p;
+  const base = relayUrl(); if(!base) return Promise.resolve(null);
+  const get = async path => {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    try{ const r = await fetch(base.replace(/\/$/, '') + path, { cache: path === '/advisories' ? 'no-cache' : 'no-store', signal: ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally{ clearTimeout(to); }
+  };
+  const p = Promise.all([get('/advisories'), get('/health')]).then(([adv, h]) => {
+    const last = {};
+    for(const a of adv.slice().sort((x, y) => Date.parse(x.sent) - Date.parse(y.sent))){
+      if(!/^(GDP|GS|AFP|CTOP)$/.test(a.kind) || /PROPOSED/i.test(a.title) || !/GROUND DELAY|GROUND STOP|AIRSPACE FLOW|\b(GDP|GS|AFP|CTOP)\b/i.test(a.title)) continue;
+      const m = /ADVZY\s+\S+\s+([A-Z0-9]+)/i.exec(a.title || ''), el = (a.airport || (m && m[1]) || '?').toUpperCase();
+      last[a.kind + '|' + el] = { kind: a.kind, el, sent: Date.parse(a.sent), start: Date.parse(a.start), end: Date.parse(a.end), off: /CANCEL|\bCNX\b|\bCNL\b/i.test(a.title) };
+    }
+    const lists = h.edct_lists || {};
+    return Object.values(last).filter(x => !x.off && !(x.end < Date.now()))
+      .map(x => ({ ...x, listed: !!(lists[x.el] && Date.parse(lists[x.el].report) >= x.sent - 30 * 60000) }));
+  }).catch(() => { ctlCache = { t: 0, p: null }; return null; });
+  ctlCache = { t: Date.now(), p }; return p;
+}
+const mayBeCtl = (progs, arr) => !progs || progs.some(x => x.kind === 'GDP' || x.kind === 'GS' ? toLid(x.el) === arr : !x.listed);
+// Newest wins: x = an earlier answer (AADC or SWIM), w = SWIM times with the moment they were sent. AADC keeps the say on
+// whether the flight is controlled, and on a departure time it tags as controlled.
+function newest(x, w){
+  if(!x.found || x.cancelled || x.etdType === 'A' || !w.etd) return x;
+  // Left per SWIM: a later AADC snapshot can still hold the old planned time, but a departure is never undone.
+  if(w.left && !isGone(x)) return { ...x, checked: Date.now(), etd: w.etd, etdType: w.etdType || x.etdType, eta: w.eta || x.eta, etaType: w.etaType || 'E', timeAt: w.etdAt, swimNew: true, left: true };
+  // AADC's stamp has no seconds and its snapshot can miss a change sent later in that same minute: no credit for the rest of the minute.
+  const at = x.timeAt || x.dataTime || 0;
+  if(x.etdType === 'C' || !(w.etdAt > at)) return x;
+  return { ...x, checked: Date.now(), etd: w.etd, etdType: w.etdType || x.etdType, eta: w.eta || x.eta, etaType: x.etaType === 'C' ? 'C' : w.etaType || x.etaType, timeAt: w.etdAt, swimNew: true };
+}
+// Beta while AADC is paused. The last AADC answer stays unless SWIM has something sent after it. A flight AADC never answered
+// for gets its SWIM time; "EDCT ?" when SWIM cannot tell whether it is controlled. null = SWIM does not have the flight.
+async function swimBackup(q, fresh, quick, why){
+  sawPause = true;
+  const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
+  let w = swimPick(legs, q.callsign, q.dep, q.arr); const old = (getRecent().find(x => sameQ(x, q)) || {}).res, was = old && old.found && old.etd ? old : null;
+  if(!w) return was && legs && !quick ? { ...was, checked: Date.now(), backup: true } : null;
+  const gdp = nasOk && isGdp(q.arr, ''), e = w.edct && !w.edct.cancelled ? w.edct : null;      // exempt flights too: AADC also shows them as controlled
+  const act = !!e && !w.left && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element));
+  if(act){
+    const rep = Date.parse(e.report), ctd = Date.parse(e.ctd), cta = Date.parse(e.cta);
+    // A program list's EDCT: only while nothing newer is known, and not when it is old (EDCTs move).
+    if(ctd && rep > (w.etdAt || 0) && (w.etd || Date.now() - rep < 45 * 60000)) w = { ...w, etd: ctd, etdType: 'P', eta: (toLid(e.element) === q.arr && cta) || w.eta, etaType: w.etaType || 'E', etdAt: rep };
+  }
+  if(was){
+    const keep = { ...was, checked: Date.now(), backup: true };
+    if(!w.etd || was.cancelled || was.etdType === 'A' || Math.abs(w.etd - was.etd) > 12 * 3600000) return keep;
+    if(w.left) return isGone(was) && w.etdType !== 'A' ? keep : { ...newest({ ...was, left: false, etdType: 'P', etaType: 'E' }, w), backup: true };
+    if(isGone(was) || !(w.etdAt > (was.timeAt || was.dataTime || 0))) return keep;
+    const n = act ? swimRes(q, w, e, gdp) : null;
+    return { ...keep, etd: w.etd, eta: w.eta || was.eta, timeAt: w.etdAt, swimNew: true,
+      etdType: n ? n.etdType : was.etdType === 'C' ? 'C' : w.etdType || was.etdType, etaType: n ? n.etaType : was.etaType === 'C' ? 'C' : w.etaType || was.etaType };
+  }
+  if(quick) return null;
+  const none = !e && !gdp && nasOk && !mayBeCtl(progs, q.arr);
+  if(w.etd && (w.left || act || none)) return { ...swimRes(q, w, act ? e : null, gdp), backup: true };
+  return { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: why, swim: w, backup: true };
+}
+// quick = relay only (every minute): returns null when there is nothing newer to show.
+async function check(q, fresh, quick){
+  if(!MIX){
+    if(quick) return swimBackup(q, false, true);
+    try{
+      const res = await checkAadc(q, fresh), o = (getRecent().find(x => sameQ(x, q)) || {}).res;
+      // Back from a pause: AADC's data is some minutes old and can still show a flight that SWIM has seen leave. A departure is not undone.
+      if(res.found && !res.cancelled && !isGone(res) && o && o.found && isGone(o) && bySw(o) && Math.abs(res.etd - o.etd) < 12 * 3600000 && res.dataTime < o.etd + 20 * 60000) return { ...o, checked: Date.now(), backup: false };
+      return res;
+    }
+    catch(err){ if(!err.limited) throw err; const b = await swimBackup(q, fresh, false, err.message); if(!b) throw err; return b; }
+  }
+  const [legs, progs] = await Promise.all([swimLegs(q.callsign), ctlPrograms(fresh), loadNas(fresh)]);
+  let w = swimPick(legs, q.callsign, q.dep, q.arr); const old = getRecent().find(x => sameQ(x, q));
+  const had = !!(old && old.res && old.res.found && ctlOf(old));
+  const gdp = nasOk && isGdp(q.arr, '');
+  let ctlE = null;
+  if(w && w.knows){
+    const e = w.edct && !w.edct.cancelled ? w.edct : null, gone = !!w.left;
+    // Settled by SWIM: departed, or no program that could control the flight (and it had no EDCT before).
+    if(w.etd && (gone || (!e && nasOk && !gdp && !had && !mayBeCtl(progs, q.arr)))) return swimRes(q, w, null, gdp);
+    const act = !!e && ((nasOk && gdp && toLid(e.element) === q.arr) || (progs || []).some(x => x.el === e.element));
+    if(act && !e.exempt){
+      ctlE = e;
+      // The program's list (or a single-flight EDCT change) can be newer than the flight's own departure time.
+      const rep = Date.parse(e.report), ctd = Date.parse(e.ctd), cta = Date.parse(e.cta);
+      if(ctd && rep && (!w.etd || (w.etdAt && rep > w.etdAt + 60000))) w = { ...w, etd: ctd, etdType: 'P', eta: (toLid(e.element) === q.arr && cta) || w.eta, etaType: w.etaType || 'E', etdAt: rep };
+    }
+  }
+  if(quick){
+    if(!w || !w.etd || !old || !old.res || !old.res.found) return null;
+    const n = newest(old.res, w); return n === old.res ? null : n;
+  }
+  // Possibly controlled: FAA AADC too (one request per arrival airport), then the newest time of the two.
+  const bySwim = () => ({ ...swimRes(q, w, ctlE, gdp), timeAt: w.etdAt || 0 });
+  let res;
+  try{ res = await checkAadc(q, fresh); if(res.found) return w ? newest(res, w) : res; if(ctlE && w.etd) return bySwim(); }
+  catch(err){
+    if(ctlE && w.etd) return bySwim();
+    if(old && old.res && old.res.found) throw err;        // keep showing the last FAA answer, marked as an error
+    if(!w) throw err;
+    res = { checked: Date.now(), stale: false, dataTime: 0, program: 'Unknown', gdp, gdpSrc: nasOk ? 'nas' : 'aadc', aptName: q.arr, found: false, aadcErr: err.message };
+  }
+  res.swim = w;
+  return res;
+}
+function swimRes(q, w, e, gdp){
+  const slot = !!e && toLid(e.element) === q.arr && !!w.eta;      // arrival slot at the airport (CTA); a flow program controls the departure
+  return { checked: Date.now(), src: 'SWIM', stale: false, dataTime: w.updated || Date.now(), program: gdp ? 'GDP' : 'No GDP', gdp, gdpSrc: 'nas', aptName: q.arr, found: true,
+    fuzzy: w.acid !== q.callsign && fltCore(w.acid) !== q.callsign, acid: w.acid, major: '', type: w.type, origin: w.dep, dest: w.arr, center: '',
+    etd: w.etd || null, etdType: e && !slot ? 'C' : w.etdType, eta: w.eta || null, etaType: slot ? 'C' : w.etaType, cancelled: false, left: !!w.left,
+    ctl: e ? { element: e.element, program: e.program, type: e.type, report: Date.parse(e.report), ctd: Date.parse(e.ctd) || null } : null, timeAt: w.etdAt || 0 };
+}
+const swimNote = res => res.aadcErr ? 'FAA AADC could not be read, so an EDCT cannot be ruled out' : res.stale && !res.gdp ? 'no ATC program at the arrival airport' : 'not in FAA AADC, so an EDCT would not show here';
+const swimLine = (q, res) => `${q.callsign} ${res.swim.dep}→${res.swim.arr} (SWIM times; ${swimNote(res)})`;
+async function checkAadc(q, fresh){
   const [j] = await Promise.all([fetchAadc(q.arr, fresh), loadNas(fresh)]);
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day));
   const stale = aadcStale(j), dataTime = aadcTime(j);
@@ -1031,7 +1188,7 @@ async function check(q, fresh){
   }
   return res;
 }
-const depOf = r => r.dep || (r.res && r.res.origin) || '';
+const depOf = r => r.dep || (r.res && (r.res.origin || (r.res.swim && r.res.swim.dep))) || '';
 // Controlled departure time (EDCT) of a flight: tagged C by the FAA, or the departure of a flight whose arrival slot (CTA) is controlled.
 function ctlOf(r){
   const x = r && r.res; if(!x || !x.found || !x.etd) return null;
@@ -1065,6 +1222,19 @@ function renderDetail(q, res){
   const entry = getRecent().find(x => sameQ(x, q));
   const ci = entry ? changeInfo(entry) : null;
   const close = '<div class="dhead"><h2 style="margin:0">Details</h2><button class="x" data-close="1" title="Close details">×</button></div>';
+  if(!res.found && res.swim){
+    const w = res.swim, dz = tzOf(w.dep), az = tzOf(w.arr), sure = res.stale && !res.gdp;
+    out.innerHTML = `<div class="card">${close}${res.aadcErr && !res.gdp ? '' : programBanner(res)}
+      <div class="banner ${sure || isGone(w) ? 'b-ok' : 'b-warn'}">${isGone(w) ? (w.etdType === 'A' ? 'Departed (actual time from FAA SWIM).' : 'Departed (airborne per FAA SWIM).') : sure ? `No EDCT: ${esc(q.arr)} has no ATC program right now.` : `EDCT unknown: ${esc(swimNote(res))}.${res.aadcErr ? ` <span style="font-weight:400">(${esc(res.aadcErr)})</span>` : ''}`}</div>
+      <table class="kv">
+        <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(w.acid)}</span></td></tr>
+        <tr><td>Aircraft · route</td><td>${w.type ? esc(w.type) + ' · ' : ''}${esc(w.dep)} → ${esc(w.arr)}</td></tr>
+        ${w.etd ? timeRow('Departure (runway)', w.etd, w.etdType, dz, w.dep) : ''}
+        ${w.eta ? timeRow('Arrival (runway)', w.eta, w.etaType, az, w.arr) : ''}
+        <tr><td>Source</td><td class="small">FAA SWIM${w.updated ? ', last message ' + fmtHM(new Date(w.updated)) : ''}. Re-checked every 10 min.</td></tr>
+      </table></div>`;
+    return;
+  }
   if(!res.found && res.stale){
     out.innerHTML = `<div class="card">${close}${programBanner(res)}<div class="banner b-ok">${esc(q.callsign)} → ${esc(q.arr)}: no EDCT. ${esc(q.arr)} has no ATC program right now.</div>
       <div class="small">FAA AADC only lists airports with a current program. The flight stays in the list and is re-checked every 10 min, so an EDCT shows up if a program starts.</div></div>`;
@@ -1080,15 +1250,16 @@ function renderDetail(q, res){
   if(res.cancelled) banner = '<div class="banner b-bad">Flight shows cancelled</div>';
   else if(res.etdType === 'C' || isCta(res)) banner = `<div class="banner b-warn">EDCT issued: <span class="zt">${fmtZ(new Date(res.etd))}</span> <span style="font-weight:400">(${fmtAt(new Date(res.etd), depZone)})</span>${ci ? `<span class="chg" title="${esc(ci.title)}" style="background:#000;color:var(--warn)">${esc(ci.chip)}</span>` : ''}${isCta(res) ? `<br><span style="font-weight:400">Arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span></span>` : ''}</div>`;
   else if(false) banner = `<div class="banner b-warn">Controlled by ATC program: arrival slot (CTA) <span class="zt">${fmtZ(new Date(res.eta))}</span><br><span style="font-weight:400">Departure time below (ETD <span class="zt">${fmtZ(new Date(res.etd))}</span>) is the controlled departure time.</span></div>`;
-  else banner = '<div class="banner b-ok">No ATC control shown in FAA arrival demand data</div>';
+  else banner = `<div class="banner b-ok">${res.src === 'SWIM' ? 'No EDCT in FAA SWIM data' : 'No ATC control shown in FAA arrival demand data'}</div>`;
+  if(res.ctl) banner += `<div class="small" style="margin-bottom:8px">Newest FAA SWIM departure time. The flight is on the ${esc(res.ctl.element)} ${esc(res.ctl.program || res.ctl.type)} flight list. Confirm with the airline / ATC.</div>`;
   const fz = res.fuzzy ? `<div class="banner b-warn" style="font-weight:400">Matched by flight number: you entered <b>${esc(q.callsign)}</b>, the FAA feed lists <b>${esc(res.acid)}</b>. Check it is the right flight.</div>` : '';
   out.innerHTML = `<div class="card">${close}${programBanner(res)}${fz}${banner}
     <table class="kv">
       <tr><td>Callsign (ACID)</td><td><span class="cs">${esc(res.acid)}</span>${res.major && res.major !== res.acid.slice(0,3) ? ` <span class="small">for ${esc(res.major)}</span>`:''}</td></tr>
-      <tr><td>Aircraft · route</td><td>${esc(res.type)} · ${esc(res.origin)} → ${esc(res.dest)} <span class="small">(dep. center ${esc(res.center)})</span></td></tr>
+      <tr><td>Aircraft · route</td><td>${res.type ? esc(res.type) + ' · ' : ''}${esc(res.origin)} → ${esc(res.dest)} ${res.center ? `<span class="small">(dep. center ${esc(res.center)})</span>` : ''}</td></tr>
       ${timeRow('Departure (runway)', res.etd, res.etdType, depZone, res.origin, ci)}
       ${timeRow(isCta(res) ? 'Arrival (runway) · CTA' : 'Arrival (runway)', res.eta, res.etaType, arrZone, res.dest)}
-      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · FAA data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
+      <tr><td>Checked</td><td class="small">${new Date(res.checked).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})} · ${res.src === 'SWIM' ? 'FAA SWIM' : 'FAA AADC'}${res.swimNew ? `, times from a newer FAA SWIM message (${fmtHM(new Date(res.timeAt))})` : ''} data ${esc(res.dataTime ? fmtAadcTime(res.dataTime) : res.dataStamp + 'Z (DDHHMM)')}</td></tr>
     </table></div>`;
 }
 $('out').addEventListener('click', e => {
@@ -1137,6 +1308,18 @@ function logAdd(text){
   fn.el = d; return fn;
 }
 
+// Hubs searched early when the arrival is left blank (operator code -> its hubs, mainline hubs for regionals).
+const AL_HUBS = {
+  UAL: ['DEN', 'ORD', 'IAH', 'EWR', 'SFO', 'IAD', 'LAX'], SKW: ['DEN', 'ORD', 'SFO', 'LAX', 'SLC', 'IAH', 'DTW', 'MSP', 'SEA', 'PHX', 'DFW'],
+  RPA: ['ORD', 'IAD', 'EWR', 'DCA', 'LGA', 'PHL', 'CLT', 'IND'], ASH: ['IAH', 'DEN', 'ORD', 'IAD'], GJS: ['ORD', 'IAD', 'EWR', 'DEN'],
+  AAL: ['DFW', 'CLT', 'ORD', 'PHL', 'PHX', 'MIA', 'DCA', 'LAX', 'JFK', 'LGA'], ENY: ['DFW', 'ORD', 'MIA', 'LGA'], JIA: ['CLT', 'DCA', 'PHL'], PDT: ['CLT', 'PHL', 'DCA'],
+  DAL: ['ATL', 'MSP', 'DTW', 'SLC', 'JFK', 'LGA', 'BOS', 'SEA', 'LAX'], EDV: ['ATL', 'MSP', 'DTW', 'JFK', 'LGA'],
+  SWA: ['MDW', 'DEN', 'LAS', 'BWI', 'PHX', 'DAL', 'HOU', 'OAK', 'MCO', 'ATL'], ASA: ['SEA', 'PDX', 'SFO', 'LAX', 'ANC'], QXE: ['SEA', 'PDX'],
+  JBU: ['JFK', 'BOS', 'FLL', 'MCO', 'EWR'], NKS: ['FLL', 'LAS', 'MCO', 'DTW', 'EWR'], FFT: ['DEN', 'LAS', 'MCO', 'PHL', 'ATL'], AAY: ['LAS', 'MCO', 'PIE', 'AZA'],
+  FDX: ['MEM', 'IND', 'OAK'], UPS: ['SDF', 'ONT', 'PHL']
+};
+const BIG_HUBS = ['ATL', 'ORD', 'DFW', 'DEN', 'LAX', 'JFK', 'SFO', 'LAS', 'SEA', 'CLT', 'EWR', 'MCO', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'LGA',
+  'PHL', 'SLC', 'BWI', 'DCA', 'IAD', 'SAN', 'MDW', 'TPA', 'BNA', 'AUS', 'HNL', 'DAL', 'PDX', 'STL', 'HOU', 'RDU', 'MSY', 'SJC', 'SMF', 'OAK', 'SAT', 'MCI', 'CLE', 'IND', 'PIT', 'CVG', 'CMH'];
 // ---- FAA SWIM (TFMS) flight data from the relay ----
 // All legs the relay knows for a flight number. Never throws; null = relay off / unreachable.
 async function swimLegs(callsign){
@@ -1166,7 +1349,7 @@ function swimPick(legs, callsign, dep, arr){
   const all = (legs || []).filter(l => l && l.arr && l.dep).map(l => ({
     acid: l.acid, dep: swimApt(l.dep), arr: swimApt(l.arr), status: String(l.status || '').toUpperCase(), type: l.type || '',
     etd: ms(l.etd), etdType: SWIM_TYPE[l.etd && l.etd.type] || '', eta: ms(l.eta), etaType: SWIM_TYPE[l.eta && l.eta.type] || '', etdAtX: (l.etd && Date.parse(l.etd.at || "")) || 0, lst: !!(l.edct && !l.edct.cancelled),
-    t: ms(l.etd) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000
+    etdAt: ms(l.etd && { time: l.etd.at }) || 0, t: ms(l.etd) || (l.edct && Date.parse(l.edct.ctd)) || Date.parse(l.igtd || '') || 0, updated: (l.updated || 0) * 1000, knows: 'edct' in l, edct: l.edct || null
   })).filter(l => (!dep || l.dep === dep) && (!arr || l.arr === arr));
   for(const l of all) l.etdAtX = l.etdAtX || 0;
   for(const l of all) l.left = l.etdType === 'A' || (!!l.etd && l.etd <= now && (l.etdType === 'E' || l.status === 'ACTIVE'));
@@ -1183,67 +1366,74 @@ function swimPick(legs, callsign, dep, arr){
   const next = live.find(l => l !== leg && l.arr !== leg.arr && l.t < now + 18 * 3600000);
   return { ...leg, also: next ? `${next.dep}→${next.arr}` : '' };
 }
-// Hubs searched early when the arrival is left blank (operator code -> its hubs, mainline hubs for regionals).
-const AL_HUBS = {
-  UAL: ['DEN', 'ORD', 'IAH', 'EWR', 'SFO', 'IAD', 'LAX'], SKW: ['DEN', 'ORD', 'SFO', 'LAX', 'SLC', 'IAH', 'DTW', 'MSP', 'SEA', 'PHX', 'DFW'],
-  RPA: ['ORD', 'IAD', 'EWR', 'DCA', 'LGA', 'PHL', 'CLT', 'IND'], ASH: ['IAH', 'DEN', 'ORD', 'IAD'], GJS: ['ORD', 'IAD', 'EWR', 'DEN'],
-  AAL: ['DFW', 'CLT', 'ORD', 'PHL', 'PHX', 'MIA', 'DCA', 'LAX', 'JFK', 'LGA'], ENY: ['DFW', 'ORD', 'MIA', 'LGA'], JIA: ['CLT', 'DCA', 'PHL'], PDT: ['CLT', 'PHL', 'DCA'],
-  DAL: ['ATL', 'MSP', 'DTW', 'SLC', 'JFK', 'LGA', 'BOS', 'SEA', 'LAX'], EDV: ['ATL', 'MSP', 'DTW', 'JFK', 'LGA'],
-  SWA: ['MDW', 'DEN', 'LAS', 'BWI', 'PHX', 'DAL', 'HOU', 'OAK', 'MCO', 'ATL'], ASA: ['SEA', 'PDX', 'SFO', 'LAX', 'ANC'], QXE: ['SEA', 'PDX'],
-  JBU: ['JFK', 'BOS', 'FLL', 'MCO', 'EWR'], NKS: ['FLL', 'LAS', 'MCO', 'DTW', 'EWR'], FFT: ['DEN', 'LAS', 'MCO', 'PHL', 'ATL'], AAY: ['LAS', 'MCO', 'PIE', 'AZA'],
-  FDX: ['MEM', 'IND', 'OAK'], UPS: ['SDF', 'ONT', 'PHL']
-};
-const BIG_HUBS = ['ATL', 'ORD', 'DFW', 'DEN', 'LAX', 'JFK', 'SFO', 'LAS', 'SEA', 'CLT', 'EWR', 'MCO', 'PHX', 'IAH', 'MIA', 'BOS', 'MSP', 'FLL', 'DTW', 'LGA',
-  'PHL', 'SLC', 'BWI', 'DCA', 'IAD', 'SAN', 'MDW', 'TPA', 'BNA', 'AUS', 'HNL', 'DAL', 'PDX', 'STL', 'HOU', 'RDU', 'MSY', 'SJC', 'SMF', 'OAK', 'SAT', 'MCI', 'CLE', 'IND', 'PIT', 'CVG', 'CMH'];
-// Arrival left blank: find the flight's destination.
-// 1) FAA SWIM (TFMS) flight data from the relay, 2) FAA AADC airports already loaded, 3) every AADC airport.
+// Arrival left blank: find the flight's destination. FAA SWIM first (one quick request to the relay); FAA AADC only as a
+// fallback, kept small because the FAA limits how fast its airports can be read. All AADC searches share one queue, the
+// airports already read, and one limit (also across tabs): AADC_SEARCH_MAX airports per 10 min, and a pause if refused.
+const AADC_SEARCH_MAX = 30, SRCH_MS = 10 * 60000;
+const srchNone = {};     // airports AADC has no page for
+let srchQueue = Promise.resolve(), srchMem = { t: 0, n: 0, stop: 0 };
+function srchState(){
+  let st = srchMem; try{ st = JSON.parse(localStorage.getItem('edct_srch') || 'null') || srchMem; }catch{}
+  const now = Date.now();
+  if(!(now - st.t >= 0 && now - st.t < SRCH_MS)) st = { t: now, n: 0, stop: st.stop || 0 };
+  if(!(st.stop > now && st.stop <= now + SRCH_MS)) st.stop = 0;
+  return st;
+}
+function srchSave(st){ srchMem = st; try{ localStorage.setItem('edct_srch', JSON.stringify(st)); }catch{} }
 async function findArr(callsign, dep, tell){
-  const base = relayUrl();
-  if(base){
-    try{
-      const r = await fetch(base.replace(/\/$/, '') + '/flight?acid=' + encodeURIComponent(callsign), { cache: 'no-store' });
-      const j = r.ok ? await r.json() : null;
-      if(j && j.arr && (!dep || toLid(j.dep) === dep)) return { arr: toLid(j.arr), src: 'FAA SWIM' };
-    }catch{}
-  }
-  const hit = j => j && !aadcStale(j) && findFlight(j, callsign, dep);
+  const legs = await swimLegs(callsign), sw = swimPick(legs, callsign, dep);
+  if(sw) return { arr: sw.arr, src: 'FAA SWIM', also: sw.also };
+  const why = legs ? 'not in FAA SWIM' : 'FAA Data Relay off or not reachable';
+  if(!MIX) return { err: `${why}. Check the number, or enter the arrival airport` };
+  tell(`${callsign} → ${why}, waiting to check FAA AADC…`);
+  const run = srchQueue.then(() => aadcSearch(callsign, dep, tell, why));
+  srchQueue = run.catch(() => {});
+  return run;
+}
+async function aadcSearch(callsign, dep, tell, why){
+  const hit = j => j && !aadcStale(j) && findFlight(j, callsign, dep), isNew = a => !(aadcCache[a] && Date.now() - aadcCache[a].t <= SRCH_MS) && !(Date.now() - srchNone[a] <= SRCH_MS);
+  // Airports read in the last 10 min (by this or an earlier search): no new request.
+  let known = 0;
   for(const a of Object.keys(aadcCache)){
-    try{ if(hit(await aadcCache[a].p)) return { arr: a, src: 'FAA AADC' }; }catch{}
+    if(isNew(a)) continue;
+    try{ const j = await aadcCache[a].p; known++; if(hit(j)) return { arr: a, src: 'FAA AADC' }; }catch{}
   }
-  let list;
-  try{ list = await fetch('https://www.fly.faa.gov/aadc/api/airports').then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-  catch(e){ return { err: 'could not read the FAA AADC airport list (' + e.message + ')' }; }
-  // Most likely first, so the search usually ends within a few airports instead of running through all of them:
-  // airports with current programs (last Quick select scan), arrivals already in your list, this airline's hubs,
-  // the big hubs, then everything else.
-  const al = (callsign.match(/^[A-Z]{3}/) || [''])[0];
-  const pri = [
-    ...(qs.airports || []).map(x => x.apt),
-    ...getRecent().map(r => r.arr),
-    ...(AL_HUBS[al] || []),
-    ...BIG_HUBS
-  ];
-  const rank = new Map(); pri.forEach((a, i) => { if(!rank.has(a)) rank.set(a, i); });
-  const q = list.filter(a => !aadcCache[a]).sort((x, y) => (rank.has(x) ? rank.get(x) : 1e6) - (rank.has(y) ? rank.get(y) : 1e6));
-  let n = 0, found = null;
-  const worker = async () => { while(q.length && !found){
-    const a = q.shift();
+  // Most likely airports only: arrivals already in the list, this airline's hubs, airports with a program, the big hubs.
+  const al = (callsign.match(/^[A-Z]{3}/) || [''])[0], st0 = srchState();
+  const want = [...new Set([...getRecent().map(r => r.arr), ...(AL_HUBS[al] || []), ...(nasGdp || []), ...BIG_HUBS])]
+    .filter(a => a && isNew(a)).slice(0, AADC_SEARCH_MAX), wanted = want.length;
+  const q = st0.stop ? [] : want.slice(0, Math.max(0, AADC_SEARCH_MAX - st0.n));
+  const total = q.length; let n = 0, found = null, refused = 0;
+  const worker = async () => { while(q.length && !found && !refused){
+    const a = q.shift(), st = srchState();
+    if(st.stop || st.n >= AADC_SEARCH_MAX){ q.length = 0; break; }       // another tab used up the limit
+    srchSave({ ...st, n: st.n + 1 });
     try{
-      const j = await fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(a)}`).then(r => r.ok ? r.json() : null);
-      if(!found && hit(j)){ found = a; aadcCache[a] = { t: Date.now(), p: Promise.resolve(j) }; }
-    }catch{}
-    n++; if(!found) tell(`${callsign} → searching FAA arrival data… ${n}/${q.length + n}`);
+      const r = await fetch(`https://www.fly.faa.gov/aadc/api/airports/${encodeURIComponent(a)}`);
+      if(r.status === 403 || r.status === 429 || r.status === 503){ refused = r.status; break; }
+      const j = r.ok ? await r.json() : null;
+      if(j) aadcCache[a] = { t: Date.now(), p: Promise.resolve(j) }; else srchNone[a] = Date.now();     // kept for the next search
+      if(!found && hit(j)) found = a;
+    }catch{ refused = 'no answer'; break; }     // a rate-limited reply often reaches the browser as a plain network error
+    n++; if(!found && !refused){ tell(`${callsign} → ${why}, checking FAA AADC… ${n}/${total}`); await new Promise(r => setTimeout(r, 200)); }
   }};
-  await Promise.all(Array.from({ length: 6 }, worker));
-  return found ? { arr: found, src: 'FAA AADC', n } : null;
+  await Promise.all([worker(), worker()]);
+  if(found) return { arr: found, src: 'FAA AADC' };
+  if(refused) srchSave({ ...srchState(), stop: Date.now() + SRCH_MS });
+  const st = srchState(), min = Math.max(1, Math.ceil(((st.stop || st.t + SRCH_MS) - Date.now()) / 60000));
+  return { err: st.stop ? `${why}, and FAA AADC stopped answering (search paused for ${min} min). Enter the arrival airport`
+    : n < wanted ? `${why}, and the FAA AADC search limit is used up for ${min} min. Enter the arrival airport`
+    : `${why}, and not found at ${known + n} likely airports in FAA AADC. Enter the arrival airport` };
 }
 async function lookup(q, opts = {}){
   const gen = clrGen;       // Clear all pressed while this runs: drop the result
+  let also = '';
   if(!q.arr){
     const d0 = logAdd(`${q.callsign} → searching…`), tell = t => { d0.el.textContent = '… ' + t; };
     const f = await findArr(q.callsign, q.dep, tell);
-    if(!f || f.err){ d0(false, `${q.callsign}: ${f && f.err ? f.err : 'not found in FAA arrival data. Only flights into FAA AADC airports can be found; enter the arrival airport'}`); return; }
+    if(f.err){ d0(false, `${q.callsign}: ${f.err}`); return; }
     d0.el.remove();
+    also = f.also ? ` · also flies ${f.also} (type a departure to pick)` : '';
     q = { ...q, arr: f.arr };
   }
   const done = logAdd(`${q.callsign} → ${q.arr}`);
@@ -1255,7 +1445,7 @@ async function lookup(q, opts = {}){
     saveRecent(evaluateChange(prev, {callsign:q.callsign, dep:q.dep, arr:q.arr, res}));
     if(opts.show !== false) renderDetail(q, res);
     const t = res.found ? ((res.etdType === 'C' || isCta(res)) ? ` EDCT ${hhmmZ(new Date(res.etd))}` : '') : '';
-    done(res.found || res.stale, res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`);
+    done(res.found || res.stale || !!res.swim, (res.swim ? swimLine(q, res) : res.found ? `${q.callsign} ${res.origin}→${res.dest}${t}` : res.stale ? `${q.callsign} → ${q.arr}: no program at ${q.arr} right now (kept, re-checked every 10 min)` : `${q.callsign} → ${q.arr}: not found (kept, re-checked every 10 min)`) + also);
   }catch(e){
     if(gen !== clrGen){ done(false, `${q.callsign}: list cleared`); return; }
     const prev = getRecent().find(x => sameQ(x, q));
@@ -1288,7 +1478,7 @@ function migrateStorage(){
 migrateStorage();
 // The list (flights, order, p-times) is shared by main / beta / test. What each page found out is its own: their sources
 // differ, and one page's time must never become another page's baseline for an alert or a "was 2008Z" note.
-const OWN_KEY = 'edct_res_' + (APP_CHANNEL || 'main'), OWN = ['res', 'err', 'base', 'baseK', 'ack'];
+const OWN_KEY = 'edct_res_main', OWN = ['res', 'err', 'base', 'baseK', 'ack'];
 const splitOwn = r => { const c = {...r}, o = {}; for(const f of OWN){ if(c[f] !== undefined) o[f] = c[f]; delete c[f]; } return [c, o]; };
 let recentMem = null, lastRefresh = 0, refreshing = false;
 const sameQ = (a, b) => a.callsign === b.callsign && (a.dep || '') === (b.dep || '') && a.arr === b.arr;
@@ -1424,12 +1614,16 @@ function startDrag(e, tr){
   window.addEventListener('blur', up);
 }
 
+// While AADC is paused: where this flight's time is from, and from when.
+const srcTag = res => !res.backup ? '' : `<i class="brk"></i><span class="small" title="${bySw(res) ? 'FAA SWIM sent this time after the last FAA AADC data' : 'Last FAA AADC data. FAA SWIM has sent nothing newer for this flight'}">${bySw(res) ? 'SWIM' : 'AADC'} · as of ${hhmmZ(new Date((bySw(res) && res.timeAt) || res.dataTime))}</span>`;
+const bySw = res => res.src === 'SWIM' || !!res.swimNew;
 function statusPill(r){
   if(r.manual) return '<span class="pill p-none" title="Added manually: not looked up in FAA data">Manual</span>';
   if(r.err) return `<span class="pill p-miss" title="${esc(r.err)}">Error</span>`;
   const res = r.res;
   if(!res) return '<span class="pill p-none">—</span>';
   if(!res.cancelled && isGone(res.swim) && !(res.found && res.etdType === 'A')) return `<span class="pill p-none" title="Departed, per FAA SWIM">${res.swim.etdType === 'A' ? 'A · Actual' : 'Departed'}</span>`;
+  if(!res.found && res.swim && !(res.stale && !res.gdp)) return `<span class="pill p-none" title="Times from FAA SWIM: ${esc(swimNote(res))}">SWIM · EDCT ?</span>`;
   if(!res.found && res.stale) return '<span class="pill p-none" title="No ATC program at the arrival airport right now">No program</span>';
   if(!res.found) return '<span class="pill p-miss">Not found</span>';
   if(res.cancelled) return '<span class="pill p-miss">Cancelled</span>';
@@ -1566,7 +1760,7 @@ function drawRecent(){
   $('emptyMsg').classList.toggle('hidden', !!list.length);
   $('clearAll').hidden = !list.length;
   $('rCount').textContent = list.length ? `(${list.length})` : '';
-  const compact = list.length > 5;
+  const compact = list.length > 5; drawPause();
   $('recent').classList.toggle('compact', compact);
   $('recent').innerHTML = list.map(r => {
     const res = r.res, d0 = depOf(r), zone = tzOf(d0);
@@ -1576,7 +1770,10 @@ function drawRecent(){
       const zt = `<span class="zt">${fmtZ(new Date(res.etd))}</span>`;
       dep = `<div class="dp">${ci ? `<mark class="chgt">${zt}</mark>` : zt}${ci ? `<span class="chg" title="${esc(ci.title)}">${esc(ci.chip)}</span>` : ''}
         ${compact ? '' : '<i class="brk"></i>'}<span class="lt">${zone ? fmtAt(new Date(res.etd), zone) : 'local time zone unknown'}</span>
-        ${isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}</div>`;
+        ${isCta(res) ? `<i class="brk"></i><span class="small">CTA ${hhmmZ(new Date(res.eta))} at ${esc(res.dest)}</span>` : ''}${srcTag(res)}</div>`;
+    }
+    else if(res && res.swim && res.swim.etd){
+      dep = `<span class="zt">${fmtZ(new Date(res.swim.etd))}</span>${compact ? '' : '<br>'}<span class="lt">${zone ? fmtAt(new Date(res.swim.etd), zone) : 'local time zone unknown'}</span>`;
     }
     // Show the regular flight number; a stub-amended / re-filed callsign (UAL123L) goes small underneath.
     const act = (res && res.found && res.acid) || r.callsign, shown = fltCore(r.callsign) || r.callsign;
@@ -1613,7 +1810,12 @@ function drawRecent(){
   updateStatus();
 }
 
+function drawPause(){
+  const s = !MIX && getRecent().some(r => !r.manual && ((r.res && r.res.backup) || /not taking requests/.test(r.err || ''))) && aadcPause();
+  $('pauseNote').hidden = !s; if(s) $('pauseNote').innerHTML = `⚠️ <b>FAA AADC is not taking requests.</b> Using newer FAA SWIM times where there are any; they can be incomplete. ${s.until > Date.now() ? `Next AADC try at ${hhmmZ(new Date(s.until))}.` : 'Trying AADC again…'}`;
+}
 function updateStatus(){
+  drawPause();
   if(refreshing){ $('rStatus').textContent = '· refreshing…'; return; }
   if(!lastRefresh){ $('rStatus').textContent = ''; return; }
   const next = Math.max(0, Math.ceil((lastRefresh + REFRESH_MS - Date.now()) / 60000));
@@ -1760,6 +1962,11 @@ function evaluateChange(prev0, next){
   if(!prev) return {...out, ack: now};
   return {...out, ack};
 }
+function redrawDetail(before){
+  const k = $('out').dataset.k; if(!k) return;
+  const r = getRecent().find(x => keyOf(x) === k), o = before.find(x => keyOf(x) === k);
+  if(r && r.res && !r.err && r.res !== (o && o.res)) renderDetail(r, r.res);
+}
 function changeInfo(r){
   const now = edctOf(r);
   if(now == null || (r.ack != null && Math.abs(now - r.ack) < 60000)) return null;
@@ -1858,13 +2065,39 @@ async function refreshAll(){
     putRecent(current.map(c => {
       let u = updated.find(x => sameQ(x, c)); if(!u) return c;
       if(u.err) u = {...c, err: u.err};             // failed: keep what the list holds now (it may have changed meanwhile)
-      else if(u.res && !u.res.found && isGone(c.res) && c.res.found && c.res.etd > Date.now() - 20 * 3600000) u = {...c, err: undefined, res: {...c.res, checked: Date.now()}};   // landed and dropped by the FAA: still departed
+      else if(u.res && !u.res.found && isGone(c.res) && c.res.found && c.res.etd > Date.now() - 20 * 3600000) u = {...c, err: undefined, res: {...c.res, checked: Date.now(), backup: !!u.res.backup}};   // landed and dropped by the FAA: still departed
       else if(u.res && c.res && isGone(c.res.swim) && c.res.swim.etd > Date.now() - 20 * 3600000 && pInst(c) != null && hasLeft({...c, res: {swim: c.res.swim}})) u = {...u, res: {...u.res, swim: c.res.swim}};   // still departed per SWIM
       try{ return evaluateChange(c, u); }catch(e){ console.error('evaluateChange failed', e); return u; }
     }));
+    redrawDetail(current);
   }catch(e){ console.error('refreshAll failed', e); }
   finally{ lastRefresh = Date.now(); refreshing = false; $('refresh').disabled = false; updateStatus(); }
 }
+// Every minute, relay only: newer SWIM times and departures. Never asks FAA AADC.
+let ticking = false, sawPause = false;
+async function swimTick(){
+  if(POPWIN || ticking || refreshing || !relayUrl()) return;
+  if(!MIX){
+    if(aadcPaused()) sawPause = true;
+    else{ if(sawPause){ sawPause = false; await refreshAll(); } return; }      // pause just ended (or another tab got through): one refresh, not one a minute
+  }
+  const list = getRecent().filter(r => !r.manual && r.arr && r.res && r.res.found && r.res.etdType !== 'A' && (MIX || r.res.backup));
+  if(!list.length) return;
+  ticking = true;
+  try{
+    const got = (await Promise.all(list.map(async r => { try{ const res = await check(r, false, true); return res && { r, res }; }catch{ return null; } }))).filter(Boolean);
+    if(!got.length || refreshing) return;
+    let changed = false;
+    const next = getRecent().map(c => {
+      const g = got.find(x => sameQ(x.r, c)); if(!g || !c.res || c.res.checked !== g.r.res.checked) return c;
+      if(g.res.etd === c.res.etd && g.res.eta === c.res.eta && g.res.etdType === c.res.etdType && g.res.etaType === c.res.etaType) return c;
+      changed = true;
+      try{ return evaluateChange(c, { callsign: c.callsign, dep: c.dep, arr: c.arr, res: g.res }); }catch(e){ console.error('evaluateChange failed', e); return c; }
+    });
+    if(changed){ const before = getRecent(); putRecent(next); redrawDetail(before); }
+  }finally{ ticking = false; }
+}
+setInterval(() => swimTick().catch(e => console.error('swimTick failed', e)), 60 * 1000);
 $('refresh').onclick = refreshAll;
 $('sort').value = sortMode;
 $('sort').onchange = e => setSort(e.target.value);
@@ -1877,7 +2110,7 @@ document.addEventListener('visibilitychange', () => {
 // Enter adds and keeps focus; Tab moves through the boxes in their normal order.
 $('f').onsubmit = e => {
   e.preventDefault();
-  const dep = toLid($('dep').value), arr = toLid($('arr').value);
+  const dep = toLid($('dep').value), arr = toLid($('arr').value);   // blank arrival = search for the flight
   let callsign;
   if(mode === 'flight'){
     const al = toIcaoAirline($('airline').value), num = $('flight').value.trim().toUpperCase();
@@ -1893,7 +2126,6 @@ $('f').onsubmit = e => {
     else $('mPtime').focus();
     return;
   }
-  if(!arr){ $('arr').focus(); logAdd('')(false, `${callsign}: enter the arrival airport`); return; }   // required for now: the search reads too many AADC airports
   lookup({callsign, dep, arr});
   // Keep airline + arrival, clear flight number (and departure), stay in the flight-number box
   if(mode === 'flight'){ $('flight').value = ''; $('dep').value = ''; $('flight').focus(); }
@@ -1924,28 +2156,6 @@ $('qsIntl').onchange = e => { showIntl = e.target.checked; try{ localStorage.set
 try{ $('qsBox').open = localStorage.getItem('edct_qs_open') === '1'; }catch{}
 $('qsBox').ontoggle = e => { try{ localStorage.setItem('edct_qs_open', e.target.open ? '1' : '0'); }catch{} if(e.target.open) loadPrograms(); };
 // Active FAA programs from the ATCSCC advisories the relay keeps (last 24 h). No FAA AADC requests.
-let ctlCache = { t: 0, p: null };
-function ctlPrograms(fresh){
-  if(ctlCache.p && Date.now() - ctlCache.t < (fresh ? 5000 : 120000)) return ctlCache.p;
-  const base = relayUrl(); if(!base) return Promise.resolve(null);
-  const get = async path => {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
-    try{ const r = await fetch(base.replace(/\/$/, '') + path, { cache: path === '/advisories' ? 'no-cache' : 'no-store', signal: ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-    finally{ clearTimeout(to); }
-  };
-  const p = Promise.all([get('/advisories'), get('/health')]).then(([adv, h]) => {
-    const last = {};
-    for(const a of adv.slice().sort((x, y) => Date.parse(x.sent) - Date.parse(y.sent))){
-      if(!/^(GDP|GS|AFP|CTOP)$/.test(a.kind) || /PROPOSED/i.test(a.title) || !/GROUND DELAY|GROUND STOP|AIRSPACE FLOW|\b(GDP|GS|AFP|CTOP)\b/i.test(a.title)) continue;
-      const m = /ADVZY\s+\S+\s+([A-Z0-9]+)/i.exec(a.title || ''), el = (a.airport || (m && m[1]) || '?').toUpperCase();
-      last[a.kind + '|' + el] = { kind: a.kind, el, sent: Date.parse(a.sent), start: Date.parse(a.start), end: Date.parse(a.end), off: /CANCEL|\bCNX\b|\bCNL\b/i.test(a.title) };
-    }
-    const lists = h.edct_lists || {};
-    return Object.values(last).filter(x => !x.off && !(x.end < Date.now()))
-      .map(x => ({ ...x, listed: !!(lists[x.el] && Date.parse(lists[x.el].report) >= x.sent - 30 * 60000) }));
-  }).catch(() => { ctlCache = { t: 0, p: null }; return null; });
-  ctlCache = { t: Date.now(), p }; return p;
-}
 let qs = { airports: [], busy: false };
 async function loadPrograms(force){
   if(qs.busy) return;
@@ -2007,7 +2217,7 @@ async function drawQsFlights(){
   const apt = $('qsApt').value, sel = $('qsFlt'), none = t => { qs.fl = null; $('qsHits').hidden = true; sel.disabled = true; sel.innerHTML = `<option value="">${t}</option>`; };
   if(!apt) return none('Pick an airport first');
   let j;
-  try{ j = await fetchAadc(apt); }catch(e){ if($('qsApt').value === apt) none(/covered/.test(e.message) ? `${esc(apt)} has no FAA AADC flight list: type the flight above` : `Could not load ${esc(apt)} from FAA AADC`); return; }
+  try{ j = await fetchAadc(apt); }catch(e){ if($('qsApt').value === apt) none(e.limited ? esc(e.message) : /covered/.test(e.message) ? `${esc(apt)} has no FAA AADC flight list: type the flight above` : `Could not load ${esc(apt)} from FAA AADC`); return; }
   if($('qsApt').value !== apt) return;
   if(aadcStale(j)) return none(`No current program at ${esc(apt)} (FAA data from ${esc(fmtAadcTime(aadcTime(j)))})`);
   const ref = new Date(Date.UTC(+j.year, +j.month - 1, +j.day)), nr = f => parseInt(f.acid.slice(3), 10) || 0;
@@ -4471,7 +4681,8 @@ $('advOld').onchange = () => { advSave({ old: $('advOld').checked }); advRender(
 $('advWhat').onchange = e => {
   const kinds = e.target.id === 'advAllKinds' ? (e.target.checked ? ADV_KINDS : [])       // All ticks or clears every type
     : [...document.querySelectorAll('#advWhat [data-nk]')].filter(b => b.checked).map(b => b.dataset.nk);
-  advSave({ kinds: kinds.includes('GDP') ? [...kinds, 'GS'] : kinds, kv: 4 }); advWhatDraw();
+  advSave({ kinds: kinds.includes('GDP') ? [...kinds, 'GS'] : kinds, kv: 4 });      // GS too: the main page still has it as its own box
+  advWhatDraw();
 };
 $('nAdv').onchange = async () => { $('advNotify').checked = $('nAdv').checked; await $('advNotify').onchange(); };
 $('nAdvPick').onclick = () => $('advBtn').click();
@@ -5026,9 +5237,9 @@ $('atisFull').onclick = e => { e.preventDefault(); const u = new URL(location.hr
 addEventListener('resize', () => { clearTimeout(applyAtisView.t); applyAtisView.t = setTimeout(applyAtisView, 150); });
 
 // ---- Start ----
-$('ver').textContent = 'v' + VER_NAME;
+$('ver').textContent = 'v' + VER_NAME; $('testTag').hidden = APP_CHANNEL !== 'test'; if(!MIX){ $('srcFlt').innerHTML = '<a href="https://www.fly.faa.gov/aadc/" target="_blank" rel="noopener">FAA AADC</a>, read live every 10 min. FAA SWIM only while AADC is not taking requests.'; }
 $('ver2').textContent = `v${VER_NAME} (${CHANGELOG[0].date})`;
-$('changelog').innerHTML = (BETA_ONLY.length ? `<p style="margin:8px 0 2px"><b>Different from main</b></p><ul style="margin:0;padding-left:18px">${BETA_ONLY.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
+$('changelog').innerHTML = (BETA_ONLY.length ? `<p style="margin:8px 0 2px"><b>Different from main</b></p><ul style="margin:0;padding-left:18px">${(MIX ? TEST_ONLY : BETA_ONLY).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + CHANGELOG.map(c => `<p style="margin:8px 0 2px"><b>v${esc(c.v)}</b> — ${esc(c.date)}</p><ul style="margin:0;padding-left:18px">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('');
 const KEY_NOTES = {
   A: 'The event happened: wheels-off (departure) or wheels-on (arrival) recorded.',
   C: 'Assigned by ATC traffic management. On a departure this is the EDCT; on an arrival it is the CTA (controlled arrival slot).',
@@ -5046,6 +5257,7 @@ $('timeKey').innerHTML = `<p style="margin:6px 0">The letter before a time (or i
   <table>
     <tr><td><span class="pill p-edct">EDCT</span></td><td>Departure time controlled: an EDCT (C on the departure) or a CTA arrival slot.</td></tr>
     <tr><td><span class="pill p-none">E · Estimated</span></td><td>Not controlled; letter + source of the departure time.</td></tr>
+    <tr><td><span class="pill p-none">SWIM · EDCT ?</span></td><td>Times from FAA SWIM, but neither SWIM nor FAA AADC could say whether the flight has an EDCT.</td></tr>
     <tr><td><span class="pill p-none">Manual</span></td><td>Added by hand, no FAA data; release tracking only.</td></tr>
     <tr><td><span class="pill p-miss">Not found</span></td><td>No FAA arrival record for that callsign / airports (re-checked every 10 min).</td></tr>
     <tr><td><span class="cs rel-exp">UAL123</span></td><td>Yellow flight number: release (2 h after the p-time) is about to expire.</td></tr>
@@ -5091,9 +5303,9 @@ setMode('flight');
 applyAtisView();
 drawRecent();
 checkRelease();
-refreshAll();
-if($('qsBox').open) loadPrograms();
 try{ ['edct_scan', 'edct_scan_at'].forEach(k => localStorage.removeItem(k)); }catch{}   // left over from the AADC scan
+if($('qsBox').open && !POPWIN) loadPrograms();
+refreshAll();
 $('airline').focus();
 </script>
 </body>

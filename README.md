@@ -4,7 +4,7 @@ FAA EDCT / ground delay program lookup with release (p-time) tracking, tower hou
 
 | Build | Version | Date | Open |
 |-------|---------|------|------|
-| **Main** | **2.7.10** | 2026-12-30 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
+| **Main** | **2.7.12** | 2026-12-31 | [https://dingthings.github.io/EDCT-Checker/](https://dingthings.github.io/EDCT-Checker/) |
 | **Beta** | **2.7.15 beta** | 2026-12-31 | [https://dingthings.github.io/EDCT-Checker/beta/](https://dingthings.github.io/EDCT-Checker/beta/) |
 
 All pages share one version number. A page that has not had the latest update yet keeps its older number.
@@ -18,6 +18,11 @@ All pages share one version number. A page that has not had the latest update ye
 
 ## Recent changes in main
 
+### v2.7.12 (2026-12-31)
+- When FAA AADC limits or refuses requests, the page stops asking it for a while (2 to 30 min) and uses FAA SWIM through the FAA Data Relay, every minute. A SWIM time is only used when it is newer than the last AADC time, and each flight shows which source its time is from. It goes back to AADC by itself.
+- An open Details box now updates together with its flight in the list.
+- The arrival airport is optional when you add a flight: the FAA Data Relay finds it.
+
 ### v2.7.10 (2026-12-30)
 - Advisories: the type filter is a drop-down again.
 - Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.
@@ -28,16 +33,6 @@ All pages share one version number. A page that has not had the latest update ye
 ### v2.7.7 (2026-12-30)
 - D-ATIS and Tower Hours pop-outs open with the search box showing. 🔍 hides it, and your choice is remembered.
 - Advisories: GDP and GS share one GDP / GS checkbox, in both colors. Each advisory still has its own yellow GDP or pink GS label.
-
-### v2.7.6 (2026-12-30)
-- Clear split: main shows FAA AADC times only, beta shows FAA SWIM times only, and test mixes both.
-- Main, beta and test no longer mix up their results: each page keeps its own times and alerts. The flight list, order and p-times are still shared, and a change on one open page now shows on the others.
-- Flight rows wrap neatly in a narrow window.
-- Advisories: the type filter is now checkboxes, so you can show several types at once.
-- Fixed: no more "ETD control removed" alert when a flight from another country takes off.
-- Fixed: a release no longer alerts after the flight has left, when FAA SWIM already shows it airborne.
-- Advisories use much less data (needs the relay update).
-- Fixed: a flight that departed stays on the list as departed instead of changing to Not found after it lands.
 
 ---
 <sub>Data: FAA ATCSCC AADC (live), FAA NASR runways and tower hours (28-day cycle, updated by the FAA Data Relay), FAA SWIM via FAA Data Relay. For reference only, not for operational use. This README is updated with each version.</sub>
