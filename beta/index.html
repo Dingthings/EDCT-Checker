@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.12">
+<meta name="app-version" content="2.7.13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -144,7 +144,7 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .adv summary{cursor:pointer;padding:7px 10px;display:flex;gap:8px;align-items:baseline;list-style:none}
 #advList:not(.nohl) .adv.cnx{background:color-mix(in srgb,#16a34a 9%,transparent);border-color:color-mix(in srgb,#16a34a 35%,var(--line))}.adv .cx{font-weight:inherit}#advList:not(.nohl) .adv .cx{font-weight:700;color:color-mix(in srgb,#16a34a 65%,var(--fg))}
 #advList:not(.nohl) .adv.gdp{background:color-mix(in srgb,#ea580c 9%,transparent);border-color:color-mix(in srgb,#ea580c 35%,var(--line))}
-#updBox{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 28px);padding:9px 10px 9px 14px;background:var(--card);color:var(--fg);border:1px solid var(--pri);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-size:13px}
+#updBox{display:flex;align-items:center;gap:10px;max-width:100%;box-sizing:border-box;padding:9px 10px 9px 14px;background:var(--card);color:var(--fg);border:1px solid var(--pri);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.28);font-size:13px}
 #updBox[hidden]{display:none}#updBox .btn{width:auto;background:var(--pri);color:var(--pri-fg);white-space:nowrap}#updBox .x{flex:none}
 .adv summary::-webkit-details-marker{display:none}
 .adv .an{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--mut);white-space:nowrap}
@@ -165,7 +165,19 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 .advIn label{display:inline-flex;align-items:center;gap:5px}
 .advIn input[type=checkbox]{width:auto}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
-dialog#xwDlg::backdrop{background:rgba(0,0,0,.45)}
+dialog#xwDlg::backdrop,dialog#tcDlg::backdrop{background:rgba(0,0,0,.45)}
+dialog#tcDlg{border:0;padding:0;background:transparent;width:min(640px,94vw);color:var(--fg)}
+#tcRow{flex-wrap:nowrap}#tcA{flex:1;min-width:0}#tcRow label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;white-space:nowrap;flex:none}#tcE{width:78px}
+#tcPage{display:none}body.tc-only #tcPage{display:block;padding:10px 12px;max-width:560px;margin:0 auto}body.tc-only>header,body.tc-only>.layout,body.tc-only #tcPop,body.tc-only #tcClose{display:none!important}body.tc-only #tcPage>.card{border:0;padding:0;background:transparent;box-shadow:none}
+#tcOut td{vertical-align:baseline}#tcOut tr:last-child td{border-bottom:0}#tcOut .tcDiv td{width:auto;padding:12px 0 4px;border-bottom:0}#tcOut .tcDiv span{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--mut)}#tcOut .tcDiv span::before,#tcOut .tcDiv span::after{content:'';flex:1;border-top:2px solid var(--line)}#tcOut tr:has(+.tcDiv) td{border-bottom:0}
+@media (max-width:440px){#tcRow{flex-wrap:wrap;gap:10px}#tcA{flex:1 1 100%}#tcPop{margin-left:auto}#tcPop[data-tip]::after{right:0}}
+@media (max-width:560px){.tcHd{margin:0 0 10px!important;align-items:flex-start!important}.tcHd .refonly{display:block;margin:4px 0 0}
+#tcOut .banner{margin-bottom:4px}#tcOut td{height:40px;box-sizing:border-box;padding:0;vertical-align:middle;line-height:1.2}#tcOut .kv td:first-child{width:27%}#tcOut .tcDiv td{height:36px;padding:0}}
+/* bottom right: the Help bubble, and under it the update box when there is one */
+#brStack{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:calc(100vw - 28px);pointer-events:none}#brStack>*{pointer-events:auto}
+#helpBtn{width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--pri);color:var(--pri-fg);font-size:26px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.32);transition:transform 120ms ease-out}#helpBtn[hidden]{display:none}
+#helpBtn:active{transform:scale(.94)}#helpBtn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}@media (hover:hover) and (pointer:fine){#helpBtn:hover{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#helpBtn{transition:none;transform:none!important}}
+body:not(.adv-only):not(.atis-only) .layout{padding-bottom:84px}
 #xwDlg a{color:var(--pri)}
 .xwIn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
 .xwIn label{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
@@ -308,19 +320,19 @@ header.h-ver #ver,header.h-sw #betaSwitch .hl,header.h-sw #themeBtn .hl,header.h
 @media (prefers-reduced-motion:reduce){#darkPanel{animation:none}}
 /* 2.6.30 motion (Emil Kowalski's rules: only where it helps, short, ease-out, off for reduced motion) */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
-dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg{opacity:0;transform:scale(.97);transition:opacity 120ms ease-in,transform 120ms ease-in,overlay 120ms allow-discrete,display 120ms allow-discrete}
-dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:1;transform:none;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete}
-@starting-style{dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:0;transform:scale(.97)}}
-dialog#advDlg::backdrop,dialog#xwDlg::backdrop,dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{transition:opacity 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete;opacity:1}
-@starting-style{dialog#advDlg[open]::backdrop,dialog#xwDlg[open]::backdrop,dialog#twrDlg[open]::backdrop,dialog#atisDlg[open]::backdrop{opacity:0}}
-dialog#advDlg:not([open])::backdrop,dialog#xwDlg:not([open])::backdrop,dialog#twrDlg:not([open])::backdrop,dialog#atisDlg:not([open])::backdrop{opacity:0}
+dialog#advDlg,dialog#xwDlg,dialog#tcDlg,dialog#twrDlg,dialog#atisDlg{opacity:0;transform:scale(.97);transition:opacity 120ms ease-in,transform 120ms ease-in,overlay 120ms allow-discrete,display 120ms allow-discrete}
+dialog#advDlg[open],dialog#xwDlg[open],dialog#tcDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:1;transform:none;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete}
+@starting-style{dialog#advDlg[open],dialog#xwDlg[open],dialog#tcDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{opacity:0;transform:scale(.97)}}
+dialog#advDlg::backdrop,dialog#xwDlg::backdrop,dialog#tcDlg::backdrop,dialog#twrDlg::backdrop,dialog#atisDlg::backdrop{transition:opacity 180ms var(--ease-out),overlay 180ms allow-discrete,display 180ms allow-discrete;opacity:1}
+@starting-style{dialog#advDlg[open]::backdrop,dialog#xwDlg[open]::backdrop,dialog#tcDlg[open]::backdrop,dialog#twrDlg[open]::backdrop,dialog#atisDlg[open]::backdrop{opacity:0}}
+dialog#advDlg:not([open])::backdrop,dialog#xwDlg:not([open])::backdrop,dialog#tcDlg:not([open])::backdrop,dialog#twrDlg:not([open])::backdrop,dialog#atisDlg:not([open])::backdrop{opacity:0}
 body.atis-only dialog#atisDlg{opacity:1;transform:none;transition:none}
 .chg.pulse{animation:chgPulse 900ms var(--ease-out)}
 @keyframes chgPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 85%,transparent);transform:scale(.92)}35%{transform:scale(1.06)}100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--warn) 0%,transparent);transform:none}}
 details.adv.advnew{animation:dropflash 1.4s ease-out}
 #xwOut{transition:opacity 150ms ease}
 #xwOut.busy{opacity:.5}
-@media (prefers-reduced-motion:reduce){dialog#advDlg,dialog#xwDlg,dialog#twrDlg,dialog#atisDlg,dialog#advDlg[open],dialog#xwDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{transition:none;transform:none}.chg.pulse,details.adv.advnew,tr.dropped td{animation:none}#xwOut{transition:none}}
+@media (prefers-reduced-motion:reduce){dialog#advDlg,dialog#xwDlg,dialog#tcDlg,dialog#twrDlg,dialog#atisDlg,dialog#advDlg[open],dialog#xwDlg[open],dialog#tcDlg[open],dialog#twrDlg[open],dialog#atisDlg[open]{transition:none;transform:none}.chg.pulse,details.adv.advnew,tr.dropped td{animation:none}#xwOut{transition:none}}
 #recent tr.row:nth-child(even) td{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 @media (hover:hover) and (pointer:fine){#recent tr.row:hover td{background:var(--hover)}}
 #recent .stub{display:block;font-size:12px;color:var(--mut);line-height:1.25}
@@ -355,8 +367,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <button id="twrBtn" type="button" title="Tower Hours"><span class="ic">🗼</span><span class="hl">&nbsp;Tower Hours</span></button>
   <button id="atisBtn" type="button" title="D-ATIS"><span class="ic">📻</span><span class="hl">&nbsp;D-ATIS</span></button>
   <button id="xwBtn" type="button" title="Wind Calc"><span class="ic">💨</span><span class="hl">&nbsp;Wind Calc</span></button>
+  <button id="tcBtn" type="button" title="Time Calc"><span class="ic">🕒</span><span class="hl">&nbsp;Time Calc</span></button>
   <button id="advBtn" type="button" title="Advisories"><span class="ic">📋</span><span class="hl">&nbsp;Advisories</span><span id="advDot" class="advdot" hidden></span></button>
-  <button id="helpBtn" type="button" title="Help"><span class="ic">❓</span><span class="hl">&nbsp;Help</span></button>
   </span>
   <button id="betaSwitch" type="button"></button>
   <button id="themeBtn" type="button" title="Theme: Auto → Light → Dark"><span class="ic tic"></span><span class="hl">&nbsp;Auto</span></button>
@@ -475,8 +487,9 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   </div>
 </div>
 </div>
-<div id="updBox" role="status" hidden><span id="updTxt"></span><button class="btn" id="updGo" type="button">↻ Update</button><button class="x" id="updX" type="button" title="Not now">×</button></div>
+<div id="brStack"><button id="helpBtn" type="button" title="Help" aria-label="Help">?</button><div id="updBox" role="status" hidden><span id="updTxt"></span><button class="btn" id="updGo" type="button">↻ Update</button><button class="x" id="updX" type="button" title="Not now">×</button></div></div>
 <div id="advPage"></div>
+<div id="tcPage"></div>
 <div id="atisPage">
   <div class="dhead" style="margin:0 0 8px"><div class="ptabs" role="tablist"><button class="ptab on" id="popTabAtis" type="button" role="tab">📻 D-ATIS</button><button class="ptab" id="popTabTwr" type="button" role="tab">🗼 Tower Hours</button><span class="refonly">⚠️ For reference only</span></div><span class="popBtns"><button class="btn popLean" type="button" style="width:auto">🔍</button><button class="btn" id="atisTheme" type="button" title="Theme: Auto → Light → Dark" style="width:auto">◐</button></span></div>
   <div id="popAtis">
@@ -576,6 +589,8 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
     </table>
     <p>D-ATIS and Tower Hours share one window, with buttons at the top to switch. <b>Advisories</b> pop out the same way: the newest is open, the rest are closed below it.</p>
     <p><b>🪟 Pop up new ones</b> (in Advisories) opens a small window with just the latest advisory each time one comes in. Allow pop-ups for this site when it asks. Keep this page open.</p>
+    <h3>🕒 Time Calc</h3>
+    <p>Type an airport and the arrival ETA in Zulu to see the local time there; daylight saving time is included. For local to Zulu, type <b>844p</b> or <b>2044L</b> as the ETA. With no ETA, it shows the time now.</p>
     <h3>💨 Wind Calc</h3>
     <p>Enter airports, like <b>DEN COS APA</b>, to see crosswind and tailwind for each runway. Set your limits, or add an <b>ETA</b> to use the TAF.</p>
     <h3>📋 Advisories</h3>
@@ -597,6 +612,11 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   <h2 id="clrTtl" style="margin:0 0 8px">Clear all flights?</h2>
   <p id="clrMsg" style="margin:0 0 14px"></p>
   <div class="row2" style="justify-content:flex-end"><button class="btn" id="clrNo" type="button" autofocus>Cancel</button><button class="btn danger" id="clrYes" type="button">Clear all</button></div>
+</div></dialog>
+<dialog id="tcDlg"><div class="card" style="margin:0;outline:0" tabindex="-1" autofocus>
+  <div class="dhead tcHd"><h2 style="margin:0">Time Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="tcClose" type="button" title="Close">×</button></div>
+  <div class="row2" id="tcRow"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Airport (e.g. SFO)" aria-label="Airport"><label title="Arrival ETA in Zulu">ETA <input id="tcE" autocomplete="off" spellcheck="false" maxlength="9" placeholder="HHMM" aria-label="Arrival ETA in Zulu"> Z</label><button class="btn" id="tcPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button></div>
+  <div id="tcOut" style="margin-top:10px" aria-live="polite"></div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
@@ -628,7 +648,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.12';
+const APP_VERSION = '2.7.13';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -638,6 +658,7 @@ const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest win
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.13', date: '2026-12-31', notes: [ 'New 🕒 Time Calc in the top bar: type an airport and its arrival ETA in Zulu to get the local time there, daylight saving time included. It can pop out into its own window.', 'Help is now the round ? button at the bottom right.' ] },
   { v: '2.7.12', date: '2026-12-30', notes: [ 'Beta: when FAA AADC limits or refuses requests, the page stops asking it for a while (2 to 30 min) and uses FAA SWIM through the FAA Data Relay, every minute. A SWIM time is only used when it is newer than the last AADC time, and each flight shows which source its time is from. It goes back to AADC by itself.', 'An open Details box now updates together with its flight in the list.' ] },
   { v: '2.7.11', date: '2026-12-30', notes: [ 'Beta: flight times and EDCTs come from FAA AADC again, the same as on main. FAA SWIM was missing or late with too many times. The relay is still used for D-ATIS, advisories, weather, and to find the arrival airport when you leave it blank.' ] },
   { v: '2.7.10', date: '2026-12-30', notes: [ 'Advisories: the type filter is a drop-down again.', 'Pop up new ones: the window opens as soon as you tick the box, and Show now opens it at any time.', 'Beta: when FAA SWIM has no current departure time and only an old CTD (over 45 min), the flight now says No current time in SWIM instead of showing the old CTD as its EDCT. The old CTD is in small print, and it does not cause alerts.' ] },
@@ -807,10 +828,11 @@ let mode = 'flight';
 const THEME_SVG = {"auto": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3a9 9 0 0 1 0 18z\" fill=\"currentColor\"/></svg>", "light": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><path d=\"M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8\"/></svg>", "dark": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\"><path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/></svg>"};
 const THEMES = ['auto', 'light', 'dark'], THEME_LABEL = { auto: '🌗 Auto', light: '☀️ Light', dark: '🌙 Dark' };
 // A popped-out ATIS window has its own theme setting, separate from the main tool.
+let TIME_POP = false; try{ TIME_POP = new URLSearchParams(location.search).has('time'); }catch{}   // Time Calculator pop-out window or tab
 let POPWIN = false, ADV_POP = false, ADV_ONE = false;   // ADV_ONE: the window that shows only the latest advisory
 try{ ADV_ONE = new URLSearchParams(location.search).get('adv') === 'latest'; }catch{}
 try{ ADV_POP = new URLSearchParams(location.search).has('adv'); }catch{}   // Advisories pop-out window or tab
-try{ POPWIN = ADV_POP || new URLSearchParams(location.search).has('atis') || (sessionStorage.getItem('edct_atis_pop') === '1' && window.name === 'edct_atis'); }catch{}
+try{ POPWIN = ADV_POP || TIME_POP || new URLSearchParams(location.search).has('atis') || (sessionStorage.getItem('edct_atis_pop') === '1' && window.name === 'edct_atis'); }catch{}
 const THEME_KEY = POPWIN ? 'edct_theme_pop' : 'edct_theme';
 let theme = 'auto';
 try{ theme = localStorage.getItem(THEME_KEY) || 'auto'; }catch{}
@@ -1874,7 +1896,7 @@ $('nOn').onchange = e => { nSet.enabled = e.target.checked; saveNSet(); drawNoti
 $('pOn').onchange = e => { nSet.pOn = e.target.checked; saveNSet(); };
 
 let unseen = 0;
-const baseTitle = () => ADV_POP ? (($('advDot').hidden ? '' : `(${$('advDot').textContent}) `) + 'Advisories') : `DX Toolbox v${VER_NAME}`;
+const baseTitle = () => TIME_POP ? 'Time Calculator' : ADV_POP ? (($('advDot').hidden ? '' : `(${$('advDot').textContent}) `) + 'Advisories') : `DX Toolbox v${VER_NAME}`;
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ unseen = 0; document.title = baseTitle(); } });
 
 function alertUser(title, body, tag, kind, force, quietRepeat){
@@ -4477,6 +4499,82 @@ function xwInit(){
   $('xwGust').checked = s.gust;
   $('xwSrc').innerHTML = `<div>Runways: <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/${RWY_EFF_STR}/" target="_blank" rel="noopener">FAA NASR 28-day data</a>, effective ${RWY_EFF_STR}.${rwyStale() ? ' <b class="no">Out of date: a newer FAA cycle is out (turn on the FAA Data Relay and it updates automatically).</b>' : ''}</div><div id="xwWxSrc"></div><div>H = headwind · T = tailwind · X = crosswind (kt)</div><div>Wind components corrected for magnetic heading and variation.</div>`;   // filled by srcLinesShow() once the relay setting is loaded
 }
+// ---- Time calculator: airport + Zulu ETA -> local time there ----
+// Also several airports, a local time in the ETA box (844p, 2044L) back to Zulu, and no time = now.
+function tcParse(x){                               // -> { m: minutes, loc } | null
+  const q = /^(\d{1,2}?):?(\d{2})?(?:([AP])M?|([LZ]))?$/.exec(x); if(!q || (!q[2] && !q[3])) return null;
+  let h = +q[1]; const mi = +(q[2] || 0);
+  if(q[3]){ if(h < 1 || h > 12) return null; h = h % 12 + (q[3] === 'P' ? 12 : 0); }
+  return h > 23 || mi > 59 ? null : { m: h * 60 + mi, loc: !!q[3] || q[4] === 'L' };
+}
+const tcJoin = x => x.toUpperCase().replace(/(\d)\s+([AP]M?)(?=\s|$)/g, '$1$2').trim();
+function tcRead(){
+  const e = tcJoin($('tcE').value), t = tcParse(e);
+  return { apts: [...new Set($('tcA').value.toUpperCase().split(/[^A-Z0-9]+/).filter(x => x.length >= 3))].slice(0, 8), time: t, bad: !t && (/^\d{1,2}:\d?$/.test(e) ? false : /^\d{1,3}$/.test(e) ? e.length > 2 : e) ? e : '', part: !t && !!e };
+}
+const tcWall = (ms, zone) => ms + (zoneOffsetMin(zone, new Date(ms)) || 0) * 60000;   // the local clock, written as if it were UTC
+const tcIso = ms => new Date(ms).toISOString().slice(0, 10);
+// Local clock time -> every real time it can be: none when clocks jump ahead over it, two when they go back.
+function tcFromLocal(wall, zone){
+  const c = [-1440, 0, 1440].map(x => wall - (zoneOffsetMin(zone, new Date(wall + x * 60000)) || 0) * 60000);
+  return [...new Set(c)].filter(t => tcWall(t, zone) === wall).sort((a, b) => a - b);
+}
+function tcZone(code){ const l = toLid(code), zone = tzOf(code) || tzOf(l); return zone ? { code: l, zone } : null; }
+const tcHM = ms => min2hm(Math.floor(ms / 60000) % 1440);
+function tcDraw(){
+  const q = tcRead(), ok = q.apts.map(tcZone).filter(Boolean), bad = q.apts.filter(c => !tcZone(c)), out = $('tcOut'), say = h => `<div class="banner b-warn">${h}</div>`;
+  if(q.bad) return void (out.innerHTML = say(`${esc(q.bad)} is not a time. Use HHMM, e.g. 1432.`));
+  if(q.part) return void (out.innerHTML = '');      // still typing the time
+  let t = Math.floor(Date.now() / 60000) * 60000, note = '';
+  if(q.time){
+    const zone = q.time.loc ? ok[0] && ok[0].zone : 'UTC'; if(!zone) return void (out.innerHTML = say('For a local time, type the airport too.'));
+    // The next time it is that time, or up to 6 h ago: 0344 typed at 2200Z is tomorrow.
+    const now = tcWall(Date.now(), zone); let d = Date.parse(tcIso(now) + 'T00:00Z') + q.time.m * 60000;
+    if(d < now - 6 * 3600000) d += 864e5; else if(d >= now + 18 * 3600000) d -= 864e5;
+    const all = tcFromLocal(d, zone);
+    if(!all.length) return void (out.innerHTML = say('That local time does not exist: clocks go ahead over it that night (daylight saving time starts).'));
+    if(all.length > 1) note = `This local time happens twice that night, because daylight saving time ends: ${all.map(x => hhmmZ(new Date(x))).join(' and ')}. The first one is shown.`;
+    t = all[0];
+  }
+  const when = zone => {
+    const w = tcWall(t, zone), d = new Date(w), h = d.getUTCHours();
+    return zone === 'UTC' ? { hm: tcHM(w) + 'Z' } : { hm: tcHM(w), ab: zoneAbbr(zone, new Date(t)), ap: `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` };
+  };
+  const row = (name, zone, cls) => { const x = when(zone); return `<tr><td>${name}</td><td><span class="${cls || ''}">${x.hm}</span>${x.ab ? ` <span class="small">${esc(x.ab)} · ${x.ap}</span>` : ''}</td></tr>`; };
+  const one = x => { const w = when(x.zone); return `${esc(x.code)}: ${w.hm} ${esc(w.ab)} · ${w.ap}`; };
+  const has = new Set(ok.map(x => x.code));
+  const fl = []; for(const r of getRecent()) for(const c of [depOf(r), r.arr || (r.res && r.res.dest)]){ const z = c && tcZone(c); if(z && !has.has(z.code) && fl.length < 6){ has.add(z.code); fl.push(z); } }
+  const US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
+  const warn = h => `<div class="banner b-warn">${h}</div>`;
+  $('tcOut').innerHTML = (note ? warn(note) : '') + (bad.length ? warn(`No time zone known for ${bad.map(esc).join(', ')}. Outside the US, use the 4-letter code, e.g. EGLL.`) : '') + (ok.length ? `<div class="banner b-ok">${ok.map(one).join('<br>')}</div>` : '')
+    + `<table class="kv">${row(q.time ? 'Zulu' : 'Zulu now', 'UTC', 'zt')}${ok.map(x => row(esc(x.code), x.zone, 'zt')).join('')}<tr class="tcDiv"><td colspan="2"><span>Other time zones</span></td></tr>${fl.map(x => row(esc(x.code), x.zone)).join('')}${US.map(x => row(x[0], x[1])).join('')}</table>`;
+}
+$('tcA').oninput = () => {
+  const m = /(?:^|\s)(\d{4})Z?(?=\s|$)/i.exec($('tcA').value);      // "SFO 0344" typed or pasted here: the time goes to its own box
+  if(m){ $('tcE').value = m[1]; $('tcA').value = $('tcA').value.replace(m[0], ' ').trim(); }
+  try{ localStorage.setItem('edct_tc_apts', tcRead().apts.join(' ')); }catch{} tcDraw();
+};
+$('tcE').oninput = tcDraw;
+$('tcA').onkeydown = e => { if(e.key === 'Enter'){ $('tcE').focus(); $('tcE').select(); } };
+$('tcA').onfocus = $('tcE').onfocus = e => e.target.select();
+function tcLast(){ try{ $('tcA').value = localStorage.getItem('edct_tc_apts') || ''; }catch{} }
+function tcOpen(){ tcLast(); $('tcE').value = ''; tcDraw(); $('tcDlg').showModal(); softFocus($($('tcA').value ? 'tcE' : 'tcA')); }
+$('tcPop').onclick = e => {
+  const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('time', 'pop'); for(const [k, i] of [['apt', 'tcA'], ['eta', 'tcE']]) if($(i).value.trim()) u.searchParams.set(k, $(i).value.trim());
+  const w = e.ctrlKey || e.metaKey ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_time', 'width=480,height=560');
+  if(w) $('tcDlg').close();
+};
+setInterval(() => { if((TIME_POP || $('tcDlg').open) && !$('tcE').value.trim()) tcDraw(); }, 5000);   // no ETA: the time now keeps running
+if(TIME_POP){
+  $('tcPage').appendChild($('tcDlg').firstElementChild); document.body.classList.add('tc-only');
+  const q = new URLSearchParams(location.search); tcLast(); if(q.get('apt')) $('tcA').value = q.get('apt').slice(0, 60); $('tcE').value = (q.get('eta') || '').slice(0, 9);
+  const keep = () => { const u = new URL(location.href); for(const [k, i] of [['apt', 'tcA'], ['eta', 'tcE']]){ if($(i).value.trim()) u.searchParams.set(k, $(i).value.trim()); else u.searchParams.delete(k); } history.replaceState(null, '', u); };   // a reload keeps what is typed
+  $('tcA').addEventListener('input', keep); $('tcE').addEventListener('input', keep);
+  setTimeout(() => { tcDraw(); softFocus($($('tcA').value ? 'tcE' : 'tcA')); }, 0);       // after the whole page script has run
+}
+$('tcBtn').onclick = tcOpen; $('helpBtn').hidden = POPWIN;   // not in the pop-out windows
+$('tcClose').onclick = () => $('tcDlg').close();
+$('tcDlg').addEventListener('click', e => { if(e.target === $('tcDlg')) $('tcDlg').close(); });
 $('xwBtn').onclick = () => { $('xwDlg').showModal(); softFocus($('xwApts')); if($('xwApts').value && !$('xwOut').innerHTML) xwRun(); };
 $('xwClose').onclick = () => $('xwDlg').close();
 $('xwDlg').addEventListener('click', e => { if(e.target === $('xwDlg')) $('xwDlg').close(); });
