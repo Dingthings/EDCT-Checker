@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Version: see APP_VERSION + CHANGELOG in the script. Bump on every revision (SemVer: MAJOR.MINOR.PATCH); file name is edct_lookup_v<version>.html (main) or -beta.html (beta and test). -->
-<meta name="app-version" content="2.7.16">
+<meta name="app-version" content="2.7.17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap">
@@ -167,12 +167,17 @@ dialog#advDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#xwDlg{border:0;padding:0;background:transparent;width:min(860px,96vw);color:var(--fg)}
 dialog#xwDlg::backdrop,dialog#tcDlg::backdrop{background:rgba(0,0,0,.45)}
 dialog#tcDlg{border:0;padding:0;background:transparent;width:min(360px,94vw);color:var(--fg)}
-#tcRow{flex-wrap:nowrap}#tcA{flex:1;min-width:0}#tcRow label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;white-space:nowrap;flex:none}#tcE{width:74px}#tcRow .btn{white-space:nowrap}.tcHd h2{white-space:nowrap}@media (max-width:374px){.tcHd .refonly{display:block;margin:4px 0 0}#tcE{width:66px}}
+.tcHd h2{white-space:nowrap}@media (max-width:374px){.tcHd .refonly{display:block;margin:4px 0 0}.tcK .tcSub{padding-left:0;font-size:11.5px;letter-spacing:-.01em}#tcE{font-size:23px;padding-left:7px;padding-right:22px}}
+.tcTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.tcK{display:grid;grid-template-rows:32px 42px 18px;row-gap:5px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px}.tcHi{background:color-mix(in srgb,var(--pri) 10%,transparent);border-color:color-mix(in srgb,var(--pri) 45%,var(--line))}
+.tcK label{margin:0;padding-left:10px;align-self:center;font-size:13px;color:var(--mut)}.tcK input{width:100%;min-width:0;box-sizing:border-box;margin:0}#tcA{height:32px;padding:2px 9px;font-size:16px;font-weight:600;text-transform:uppercase}#tcA::placeholder{text-transform:none;font-weight:400}
+.tcBig{align-self:center;padding-left:10px;font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.tcZB{position:relative}#tcE{height:42px;padding:2px 26px 2px 9px;font-size:26px;font-weight:700;text-transform:uppercase;font-variant-numeric:tabular-nums}#tcE.sm{font-size:19px;padding-right:6px}#tcE::placeholder{color:var(--mut);opacity:.75}.tcZB span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:19px;color:var(--mut);pointer-events:none}
+.tcSub{padding-left:10px;font-size:12.5px;line-height:18px;color:var(--mut);white-space:nowrap}.tcSub.er{color:var(--fg);font-weight:600}
+.tcFour{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:9px}.tcFour>div{padding:8px 2px;text-align:center;font-size:12px;line-height:1.35;color:var(--mut);white-space:nowrap}.tcFour>div+div{border-left:1px solid var(--line)}.tcFour strong{display:block;font-size:18px;line-height:1.4;color:var(--fg);font-variant-numeric:tabular-nums}
+.tcFt{display:flex;justify-content:flex-end;margin-top:10px}.tcFt .btn{width:auto}body.tc-only .tcFt{display:none}
 #tcPage{display:none}body.tc-only #tcPage{display:block;padding:10px 12px;max-width:360px;margin:0 auto}body.tc-only>header,body.tc-only>.layout,body.tc-only #tcPop,body.tc-only #tcClose{display:none!important}body.tc-only #tcPage>.card{border:0;padding:0;background:transparent;box-shadow:none}
-#tcOut .banner{margin-bottom:6px}#tcOut .tcDiv{height:2px;background:var(--mut);opacity:.55;margin:0}.tcL>div{display:flex;justify-content:space-between;align-items:center;height:40px;box-sizing:border-box;border-bottom:1px solid var(--line);color:var(--mut);white-space:nowrap}.tcL>div:last-child{border-bottom:0}.tcL>.tcMsg{justify-content:flex-start;white-space:normal;font-size:13px;line-height:1.2;color:var(--fg)}.tcL span:last-child{display:flex;align-items:baseline;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}.tcL strong{font-size:16px;font-weight:600;color:var(--fg);min-width:54px}.tcL b{color:var(--fg);font-weight:600}.tcL i{min-width:31px;font-style:normal}.tcL u{min-width:64px;text-align:right;text-decoration:none}
 /* bottom right: the Help bubble, and under it the update box when there is one */
 #brStack{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:calc(100vw - 28px);pointer-events:none}#brStack>*{pointer-events:auto}
-#helpBtn{width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--pri);color:var(--pri-fg);font-size:26px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.32);transition:transform 120ms ease-out}#helpBtn[hidden]{display:none}
+#helpBtn{width:52px;height:52px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.32);transition:transform 120ms ease-out}#helpBtn[hidden]{display:none}
 #helpBtn:active{transform:scale(.94)}#helpBtn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}@media (hover:hover) and (pointer:fine){#helpBtn:hover{transform:scale(1.06)}}@media (prefers-reduced-motion:reduce){#helpBtn{transition:none;transform:none!important}}
 body:not(.adv-only):not(.atis-only) .layout{padding-bottom:84px}
 #xwDlg a{color:var(--pri)}
@@ -484,7 +489,7 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
   </div>
 </div>
 </div>
-<div id="brStack"><button id="helpBtn" type="button" title="Help" aria-label="Help">?</button><div id="updBox" role="status" hidden><span id="updTxt"></span><button class="btn" id="updGo" type="button">↻ Update</button><button class="x" id="updX" type="button" title="Not now">×</button></div></div>
+<div id="brStack"><button id="helpBtn" type="button" title="Help" aria-label="Help">❓</button><div id="updBox" role="status" hidden><span id="updTxt"></span><button class="btn" id="updGo" type="button">↻ Update</button><button class="x" id="updX" type="button" title="Not now">×</button></div></div>
 <div id="advPage"></div>
 <div id="tcPage"></div>
 <div id="atisPage">
@@ -612,8 +617,12 @@ details.adv.advnew{animation:dropflash 1.4s ease-out}
 </div></dialog>
 <dialog id="tcDlg"><div class="card" style="margin:0;outline:0" tabindex="-1" autofocus>
   <div class="dhead tcHd"><h2 style="margin:0">Time Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="tcClose" type="button" title="Close">×</button></div>
-  <div class="row2" id="tcRow"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Airport" aria-label="Airport"><label title="Arrival ETA in Zulu">ETA <input id="tcE" autocomplete="off" spellcheck="false" maxlength="9" placeholder="HHMM" aria-label="Arrival ETA in Zulu"> Z</label><button class="btn" id="tcPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button></div>
-  <div id="tcOut" style="margin-top:10px" aria-live="polite"></div>
+  <div class="tcTwo">
+    <div class="tcK tcHi"><input id="tcA" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Airport" aria-label="Airport"><output class="tcBig" id="tcRes"></output><div class="tcSub" id="tcResSub"></div></div>
+    <div class="tcK"><label for="tcE" id="tcZL">Zulu now</label><div class="tcZB"><input id="tcE" autocomplete="off" spellcheck="false" maxlength="8" aria-label="Arrival ETA in Zulu"><span id="tcZU" aria-hidden="true">Z</span></div><div class="tcSub" id="tcZSub"></div></div>
+  </div>
+  <div class="tcFour" id="tcOut" aria-live="polite"></div>
+  <div class="tcFt"><button class="btn" id="tcPop" type="button" data-tip="Click: small window&#10;Ctrl+click: browser tab">⧉ Pop out</button></div>
 </div></dialog>
 <dialog id="xwDlg"><div class="card" style="margin:0">
   <div class="dhead"><h2 style="margin:0">Wind Calculator <span class="refonly">⚠️ For reference only</span></h2><button class="x" id="xwClose" type="button" title="Close">×</button></div>
@@ -645,7 +654,7 @@ const $ = id => document.getElementById(id);
 // Files: edct_lookup_v<number>.html (main) and edct_lookup_v<number>-beta.html (beta and test).
 // Add a CHANGELOG entry at the TOP and keep the <meta name="app-version"> tag in sync.
 // Bump STORAGE_SCHEMA only when the saved data format changes, and add a step to migrateStorage().
-const APP_VERSION = '2.7.16';
+const APP_VERSION = '2.7.17';
 // Beta and test are the same file: the address says which one this is.
 const APP_CHANNEL = /\/test(\/|$)/i.test(location.pathname) ? 'test' : 'beta';
 // What this build has that main does not. Remove a line once main has it.
@@ -655,6 +664,7 @@ const MIX = APP_CHANNEL === 'test';   // test: FAA SWIM and FAA AADC, newest win
 const VER_NAME = APP_VERSION + (APP_CHANNEL && ' ' + APP_CHANNEL);
 const STORAGE_SCHEMA = 2;
 const CHANGELOG = [
+  { v: '2.7.17', date: '2027-01-01', notes: [ 'Time Calc: new layout. Type the airport and the ETA right into the two big boxes; the four US time zones are in one row below.', 'The Help button shows the ❓ emoji.' ] },
   { v: '2.7.16', date: '2026-12-31', notes: [ 'Time Calc: Zulu now changes to the ETA once you type one, with the airport below it, and the window keeps its size while you type.' ] },
   { v: '2.7.15', date: '2026-12-31', notes: [ 'Time Calc: simpler layout. Your airport is at the top and the four US time zones are below it, with the times together on the right.' ] },
   { v: '2.7.14', date: '2026-12-31', notes: [ 'Time Calc: Other time zones shows only the four US ones, not the airports in your flight list.' ] },
@@ -4521,36 +4531,36 @@ function tcFromLocal(wall, zone){
 }
 function tcZone(code){ const l = toLid(code), zone = tzOf(code) || tzOf(l); return zone ? { code: l, zone } : null; }
 const tcHM = ms => min2hm(Math.floor(ms / 60000) % 1440);
-// Always the same rows (Zulu, airport, then the four US zones), so the window keeps its size while you type.
 function tcDraw(){
-  const q = tcRead(), ok = q.apts.map(tcZone).filter(Boolean), bad = q.apts.filter(c => !tcZone(c));
-  let t = Math.floor(Date.now() / 60000) * 60000, msg = '', alt = '';
-  if(q.bad){ t = null; msg = `${esc(q.bad)} is not a time. Use HHMM, e.g. 1432.`; }
+  const q = tcRead(), code = q.apts[0], ap = code ? tcZone(code) : null, US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
+  let t = Math.floor(Date.now() / 60000) * 60000, err = '', zs = '';
+  $('tcE').placeholder = tcHM(t);                   // no ETA: the box shows the Zulu time now, in grey
+  if(q.bad){ t = null; err = 'Not a time'; }
   else if(q.part) t = null;                         // still typing the time
   else if(q.time){
-    const zone = q.time.loc ? ok[0] && ok[0].zone : 'UTC';
-    if(!zone){ t = null; msg = 'Type the airport too for a local time.'; }
+    const zone = q.time.loc ? ap && ap.zone : 'UTC';
+    if(!zone){ t = null; err = 'Add the airport'; }
     else{
       // The next time it is that time, or up to 6 h ago: 0344 typed at 2200Z is tomorrow.
       const now = tcWall(Date.now(), zone); let d = Date.parse(tcIso(now) + 'T00:00Z') + q.time.m * 60000;
       if(d < now - 6 * 3600000) d += 864e5; else if(d >= now + 18 * 3600000) d -= 864e5;
       const all = tcFromLocal(d, zone);
-      if(all.length) t = all[0]; else{ t = null; msg = 'Clocks skip that time: DST starts that night.'; }
-      if(all.length > 1) alt = `or ${hhmmZ(new Date(all[1]))}`;      // DST ends: that local time happens twice
+      if(all.length) t = all[0]; else{ t = null; err = 'DST skips it'; }
+      if(q.time.loc && all.length) zs = '= ' + all.map(x => hhmmZ(new Date(x))).join(' or ');      // DST ends: that local time happens twice
     }
   }
   const when = zone => {
-    if(t === null) return { hm: '––' };
+    if(t === null) return { hm: '––', ab: '', ap: ' ' };
     const w = tcWall(t, zone), d = new Date(w), h = d.getUTCHours();
-    return zone === 'UTC' ? { hm: tcHM(w) + 'Z', ap: alt } : { hm: tcHM(w), ab: zoneAbbr(zone, new Date(t)), ap: `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` };
+    return { hm: tcHM(w), ab: zoneAbbr(zone, new Date(t)), ap: `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` };
   };
-  const row = (name, zone) => { const x = when(zone); return `<div><span>${name}</span><span><strong>${x.hm}</strong> <i>${esc(x.ab || '')}</i> <u>${x.ap || ''}</u></span></div>`; };
-  const note = h => `<div class="tcMsg">⚠️ ${h}</div>`, eta = q.time || q.part;
-  // Row 1: Zulu now, or the ETA once there is one. Row 2: the airport.
-  const top = (msg ? note(msg) : row(eta ? 'Zulu ETA' : 'Zulu now', 'UTC'))
-    + (ok.map(x => row(`<b>${esc(x.code)}</b>`, x.zone)).join('') + (bad.length ? note(`${esc(bad[0])} not found. Try the 4-letter code (EGLL).`) : '') || '<div><span>Airport</span><span><strong>––</strong> <i></i> <u></u></span></div>');
-  const US = [['Eastern', 'America/New_York'], ['Central', 'America/Chicago'], ['Mountain', 'America/Denver'], ['Pacific', 'America/Los_Angeles']];
-  $('tcOut').innerHTML = `<div class="tcL">${top}</div><div class="tcDiv"></div><div class="tcL">${US.map(x => row(x[0], x[1])).join('')}</div>`;
+  const loc = !!(q.time && q.time.loc), a = ap ? when(ap.zone) : { hm: '––' };
+  $('tcZL').textContent = !$('tcE').value.trim() ? 'Zulu now' : loc ? 'Local ETA' : 'Zulu ETA';
+  $('tcZU').hidden = loc; $('tcE').classList.toggle('sm', $('tcE').value.length > 5);
+  $('tcZSub').textContent = err || zs || ($('tcE').value.trim() ? '' : 'Type an ETA'); $('tcZSub').classList.toggle('er', !!err);
+  $('tcRes').textContent = a.hm;
+  $('tcResSub').textContent = code && !ap ? 'Try ICAO code' : a.ab ? `${a.ab} · ${a.ap}` : ''; $('tcResSub').classList.toggle('er', !!code && !ap);
+  $('tcOut').innerHTML = US.map(([n, z]) => { const x = when(z); return `<div>${n}<strong>${x.hm}</strong>${x.ap}</div>`; }).join('');
 }
 $('tcA').oninput = () => {
   const m = /(?:^|\s)(\d{4})Z?(?=\s|$)/i.exec($('tcA').value);      // "SFO 0344" typed or pasted here: the time goes to its own box
@@ -4564,7 +4574,7 @@ function tcLast(){ try{ $('tcA').value = localStorage.getItem('edct_tc_apts') ||
 function tcOpen(){ tcLast(); $('tcE').value = ''; tcDraw(); $('tcDlg').showModal(); softFocus($($('tcA').value ? 'tcE' : 'tcA')); }
 $('tcPop').onclick = e => {
   const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('time', 'pop'); for(const [k, i] of [['apt', 'tcA'], ['eta', 'tcE']]) if($(i).value.trim()) u.searchParams.set(k, $(i).value.trim());
-  const w = e.ctrlKey || e.metaKey ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_time', 'width=380,height=360');
+  const w = e.ctrlKey || e.metaKey ? window.open(u.toString(), '_blank') : window.open(u.toString(), 'edct_time', 'width=390,height=290');
   if(w) $('tcDlg').close();
 };
 setInterval(() => { if((TIME_POP || $('tcDlg').open) && !$('tcE').value.trim()) tcDraw(); }, 5000);   // no ETA: the time now keeps running
